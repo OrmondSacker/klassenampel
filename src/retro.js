@@ -66,7 +66,7 @@ function createRetroWorldRenderer(canvas) {
     if(active)for(let i=0;i<9;i++)sprite(fish,(t*40+i*37)%530-30,30+i%3*16,{1:'#deab68',2:'#f1db9c',3:'#b77b59',4:'#153e56'},1,true);
   }
   function city(t,n,active,c){
-    rect(0,0,480,270,c[0]);stars(t,'#8793b3',30);rect(354,27,21,21,'#e4caa2');rect(349,23,20,19,c[0]);
+    rect(0,0,480,270,c[0]);stars(t,'#8793b3',30);for(let dy=-12;dy<=12;dy++){const span=Math.floor(Math.sqrt(144-dy*dy));rect(365-span,37+dy,span*2+1,1,'#e4caa2');}rect(359,32,4,3,'#c3b693');rect(369,40,3,4,'#c3b693');rect(359,41,2,2,'#d1bf9a');
     for(let i=0;i<16;i++){const x=i*33-7,h=27+hash(i+5)*51;rect(x,198-h,27,h,c[1]);for(let j=0;j<3;j++)rect(x+5+j*7,211-h,2,2,'#566177');}
     rect(0,211,480,13,'#4e5d6b');rect(0,224,480,24,'#242b43');rect(0,224,480,2,'#a3a292');for(let i=0;i<16;i++)rect(i*33,237,13,1,'#9ca69e');
     water(251,270,t,'#203f58');rect(0,248,480,3,'#728a91');

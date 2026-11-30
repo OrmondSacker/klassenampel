@@ -144,6 +144,34 @@ async function verify() {
       for(const world of ['aquarium','city','space','fantasy','nature']){await click('[data-world='+world+']');await change('unlockPreview','value','12');await step(.1);assert((await evaluate('document.documentElement.scrollWidth'))<=390);await shot('retro-mobile-'+world);}
       assert.deepEqual(errors,[]);console.log('0.6.0: independent retro scenes, all 65 progression states, motion/actions, separate consequence profiles, legacy views, HTML/link and mobile verified.');return;
     }
+    if(process.env.DROP_CROP_ONLY) {
+      await click('#swapFocus');await evaluate("document.getElementById('whiteboardCanvas').scrollIntoView({block:'center'})");
+      const rect=selector=>evaluate(`(()=>{const r=document.querySelector(${JSON.stringify(selector)}).getBoundingClientRect();return {x:r.x,y:r.y,width:r.width,height:r.height}})()`);
+      const photo=await evaluate("(()=>{const c=document.createElement('canvas');c.width=400;c.height=200;const g=c.getContext('2d');g.fillStyle='red';g.fillRect(0,0,200,200);g.fillStyle='blue';g.fillRect(200,0,200,200);return c.toDataURL('image/png').split(',')[1]})()");
+      const photoPath=path.join(profile,'colors.png');fs.writeFileSync(photoPath,Buffer.from(photo,'base64'));
+      async function drop(file){const r=await rect('#whiteboardCanvas');for(const type of ['dragEnter','dragOver','drop'])await send('Input.dispatchDragEvent',{type,x:r.x+r.width*.5,y:r.y+r.height*.5,data:{items:[],files:[file],dragOperationsMask:1}});}
+      await drop(photoPath);for(let i=0;i<30&&!(await evaluate('whiteboard.snapshot().objects.length'));i++)await sleep(100);
+      assert.equal(await evaluate('whiteboard.snapshot().objects.length'),1);const original=await evaluate('whiteboard.snapshot().objects[0]');
+      const handle=await rect('[data-image-corner=se]');const x=handle.x+handle.width/2,y=handle.y+handle.height/2;
+      await send('Input.dispatchMouseEvent',{type:'mousePressed',x,y,button:'left',clickCount:1});await send('Input.dispatchMouseEvent',{type:'mouseMoved',x:x+35,y:y+20,button:'left',buttons:1});await send('Input.dispatchMouseEvent',{type:'mouseReleased',x:x+35,y:y+20,button:'left',clickCount:1});
+      const resized=await evaluate('whiteboard.snapshot().objects[0]');assert(resized.width>original.width);assert(Math.abs(resized.width/resized.height-2)<.001);
+      await click('#whiteboardCrop');await sleep(150);assert.equal(await evaluate("document.getElementById('cropDialog').open"),true);
+      const crop=await rect('#cropPreview');await send('Input.dispatchMouseEvent',{type:'mousePressed',x:crop.x+crop.width*.5,y:crop.y+2,button:'left',clickCount:1});await send('Input.dispatchMouseEvent',{type:'mouseMoved',x:crop.x+crop.width-2,y:crop.y+crop.height-2,button:'left',buttons:1});await send('Input.dispatchMouseEvent',{type:'mouseReleased',x:crop.x+crop.width-2,y:crop.y+crop.height-2,button:'left',clickCount:1});await shot('crop-dialog');await click('#cropApply');
+      const cropped=await evaluate('whiteboard.snapshot().objects[0]');assert(cropped.crop.x>.49);assert(cropped.crop.width<.51);assert.equal(cropped.src,original.src);assert(cropped.width<resized.width*.52);
+      const pixel=await evaluate("Array.from(document.querySelector('.whiteboard-object-layer').getContext('2d').getImageData(20,20,1,1).data)");assert(pixel[2]>180&&pixel[0]<80,JSON.stringify(pixel));
+      const saved=await evaluate('whiteboard.snapshot()');await evaluate('whiteboard.restore('+JSON.stringify(saved)+')');assert.deepEqual(await evaluate('whiteboard.snapshot()'),saved);
+      await change('whiteboardObjects','value','0');await click('#whiteboardCrop');await sleep(100);await click('#cropReset');await click('#cropCancel');assert.deepEqual(await evaluate('whiteboard.snapshot()'),saved);
+      await click('#whiteboardCrop');await sleep(100);await click('#cropReset');await click('#cropApply');assert.equal(await evaluate('whiteboard.snapshot().objects[0].crop'),undefined);await click('#whiteboardUndo');assert.deepEqual(await evaluate('whiteboard.snapshot()'),saved);
+      const streams=['q 1 0 0 rg 30 40 100 50 re f Q BT /F1 24 Tf 30 150 Td (PDF Seite 1) Tj ET','q 0 0 1 rg 30 40 100 50 re f Q BT /F1 24 Tf 30 150 Td (PDF Seite 2) Tj ET'];
+      const pdfObjects=['<< /Type /Catalog /Pages 2 0 R >>','<< /Type /Pages /Kids [3 0 R 5 0 R] /Count 2 >>','<< /Type /Page /Parent 2 0 R /MediaBox [0 0 300 200] /Resources << /Font << /F1 7 0 R >> >> /Contents 4 0 R >>','<< /Length '+streams[0].length+' >>\nstream\n'+streams[0]+'\nendstream','<< /Type /Page /Parent 2 0 R /MediaBox [0 0 300 200] /Resources << /Font << /F1 7 0 R >> >> /Contents 6 0 R >>','<< /Length '+streams[1].length+' >>\nstream\n'+streams[1]+'\nendstream','<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>'];
+      let pdf='%PDF-1.4\n',offsets=[0];for(let i=0;i<pdfObjects.length;i++){offsets.push(Buffer.byteLength(pdf));pdf+=(i+1)+' 0 obj\n'+pdfObjects[i]+'\nendobj\n';}const xref=Buffer.byteLength(pdf);pdf+='xref\n0 8\n0000000000 65535 f \n'+offsets.slice(1).map(n=>String(n).padStart(10,'0')+' 00000 n \n').join('')+'trailer\n<< /Size 8 /Root 1 0 R >>\nstartxref\n'+xref+'\n%%EOF';
+      const pdfPath=path.join(profile,'board.pdf');fs.writeFileSync(pdfPath,pdf);
+
+      await drop(pdfPath);for(let i=0;i<80&&(await evaluate("document.getElementById('pdfInsert').disabled"));i++)await sleep(100);assert.equal(await evaluate("document.getElementById('pdfInsert').disabled"),false,await label('pdfStatus'));await click('#pdfInsert');await click('#pdfClose');assert.equal(await evaluate('whiteboard.snapshot().objects.length'),2);
+      await click('#whiteboardCrop');await sleep(100);await change('cropLeft','value','25');await change('cropWidth','value','50');await click('#cropApply');assert.equal(await evaluate('whiteboard.snapshot().objects[1].crop.width'),.5);
+      const exported=await evaluate('classroomView.exportHtml()');const expected=await evaluate('whiteboard.snapshot()');const file=path.join(__dirname,'drop-crop-test.html');fs.writeFileSync(file,exported);await send('Page.navigate',{url:pathToFileURL(file).href});await sleep(900);assert.deepEqual(await evaluate('whiteboard.snapshot()'),expected);assert.equal(await evaluate("document.getElementById('cropDialog').open"),false);
+      await send('Emulation.setDeviceMetricsOverride',{width:390,height:844,deviceScaleFactor:1,mobile:false});await sleep(200);assert((await evaluate('document.documentElement.scrollWidth'))<=390);await shot('drop-crop-mobile');assert.deepEqual(errors,[]);console.log('0.6.1: native image/PDF drops, proportional mouse resize, visual crop, pixel output, cancel/reset/undo and standalone restore verified.');return;
+    }
     if(process.env.BOARD_PLUS_ONLY) {
       await click('#demo');await click('#play');await click('#countdownStart');await step(1);
       const oldTime=await label('timeLeft');
@@ -272,7 +300,7 @@ async function verify() {
       assert.deepEqual(errors,[]);console.log('Bibliothek: mehrere Ansichten, direktes Öffnen mit Tafel/Layout/Timer, Rückgängig, Umbenennen/Ersetzen/Löschen, Speicherfehler, Neustart und Altdatenübernahme geprüft.');return;
     }
     if(process.env.VERSION5_ONLY) {
-      assert.equal(await evaluate("document.title"),'KlassenAmpel 0.6.0');
+      assert.equal(await evaluate("document.title"),'KlassenAmpel 0.6.1');
       assert.equal(await evaluate("document.querySelectorAll('[data-board]').length"),5);
       assert(await evaluate("document.querySelector('[data-board=mainScreen]').contains(document.getElementById('roundSettings'))"));
       assert(await evaluate("document.querySelector('[data-board=mainScreen]').contains(document.querySelector('.discovery'))"));

@@ -2,6 +2,14 @@
 
 Stand ist der 27. November 2026. Diese Roadmap wurde nach der Bestandsaufnahme in Codex priorisiert. Sie unterscheidet bestehende Nutzeranforderungen, empfohlene Wartungsarbeiten und unverbindliche Ideen.
 
+## Version 0.6.1 – Dateiablage und Bildausschnitte
+
+Umgesetzt am 30. November 2026: Retro-Stadt mit rundem Pixelmond und Kratern. Lokale Bilder (PNG/JPEG/WebP/GIF/AVIF bis 12 MB) und PDFs (bis 20 MB) auf die Tafel ziehen; mehrere Dateien werden nacheinander verarbeitet, eine PDF bleibt zur Seitenauswahl geöffnet. Animierte Bilddateien werden als Standbild übernommen. Keine Uploads. Vier sichtbare Eckgriffe skalieren Bilder und PDF-Seiten proportional mit Maus/Touch; Pfeiltasten sind ebenfalls nutzbar.
+
+Zuschneiden öffnet das Original mit einem ziehbaren Auswahlrahmen, Eckgriffen und optionalen Prozentfeldern. Abbrechen verändert nichts. Ganzes Bild und erneutes Anwenden können den Ausschnitt wieder erweitern. Das Bildmodell behält src und ergänzt optional crop mit normalisierten x/y/width/height. Rückgängig, lokale Speicherung, Bibliothek und exportierte Ansichten erhalten die Ausschnitte. Das gespeicherte Original ist die beim Import verkleinerte Bilddatei beziehungsweise die gerenderte PDF-Seite, nicht die ursprüngliche PDF-Datei.
+
+Gezielt geprüft: echte Dateiablage und Maus-Ziehgriffe im Browser, sichtbarer Zuschnitt samt Pixelkontrolle, Abbrechen/Reset/Rückgängig, Wiederherstellung und exportierte Einzeldatei, mobile Breite. Die bestehenden Tafel-, Retro- und Kernprüfungen werden erneut ausgeführt. Reale Touchgeräte bleiben eine Geräteprüfung.
+
 ## Zuletzt umgesetzte Nutzeranforderungen
 
 ### Version 0.6.0 – unabhängige Grafikstile

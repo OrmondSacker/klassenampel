@@ -37,6 +37,8 @@ Diese Datei liegt seit der Zusammenführung am 26. November 2026 an der Reposito
 
 Neue eigenständige Module mit einer stabilen data-board-Kennung für die allgemeine Modulbedienung registrieren. Der frei positionierte Hauptscreen bleibt auf der Hintergrundebene, damit überlagerte Module beim Verschieben erreichbar bleiben.
 
+26. Version 0.6.1: Bilder und PDFs per Dateiablage auf der Tafel einfügen. Vier sichtbare, auch per Touch bedienbare Eckgriffe skalieren proportional. Zuschnitt nicht destruktiv als normalisierte Originalbild-Koordinaten speichern, einschließlich Undo, Bibliothek und Export. PDF-Seiten benutzen dieselben Bildwerkzeuge. Der Retro-Stadthimmel enthält einen erkennbaren runden Pixelmond.
+
 ## Gestaltung und Nutzerpräferenzen
 
 - Der Nutzer bevorzugt klare, zusammenhängende Szenen mit räumlicher Tiefe und sichtbarer Entwicklung.

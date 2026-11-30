@@ -364,3 +364,22 @@ details.movable-module > summary { padding-left: 30px; padding-right: 24px; min-
 .pixel .world::before {background:none;}
 .pixel.city-view .world-heading p,.pixel.city-view .style-name {color:#e0edf2;text-shadow:none;}
 .pixel .world {border-color:#607c92;}
+
+/* 0.6.1: file drop, visible image handles and non-destructive cropping. */
+#whiteboardImageSelection {position:absolute;z-index:100000;pointer-events:none;border:2px solid #258f9b;box-sizing:border-box;}
+[data-image-corner],[data-crop-corner] {position:absolute;width:26px;height:26px;min-height:26px;padding:0;border:2px solid #e5f4ef;background:#258f9b;color:#fff;border-radius:4px;pointer-events:auto;touch-action:none;user-select:none;}
+[data-image-corner=nw],[data-crop-corner=nw] {left:-12px;top:-12px;cursor:nwse-resize;}
+[data-image-corner=ne],[data-crop-corner=ne] {right:-12px;top:-12px;cursor:nesw-resize;}
+[data-image-corner=sw],[data-crop-corner=sw] {left:-12px;bottom:-12px;cursor:nesw-resize;}
+[data-image-corner=se],[data-crop-corner=se] {right:-12px;bottom:-12px;cursor:nwse-resize;}
+#whiteboardDropHint {position:absolute;inset:0;z-index:110000;pointer-events:none;display:grid;place-items:center;background:#163e48cc;color:#fff;border:3px dashed #8aead7;border-radius:10px;font-size:1.2rem;text-align:center;}
+.file-drop-target {outline:3px dashed #8aead7;outline-offset:3px;}
+#cropDialog {width:min(850px,calc(100vw - 24px));max-height:calc(100dvh - 24px);overflow:auto;background:#192c42;color:#f0f7fc;border:1px solid #64879b;border-radius:16px;}
+#cropDialog::backdrop {background:#06121cc0;}
+#cropStage {position:relative;margin:20px 14px;overflow:hidden;touch-action:none;user-select:none;}
+#cropPreview {display:block;width:100%;height:auto;touch-action:none;}
+#cropFrame {position:absolute;pointer-events:none;border:2px solid #8aead7;box-shadow:0 0 0 2000px #06121c99;}
+[data-crop-corner] {width:22px;height:22px;min-height:22px;}
+.crop-values {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;}
+.crop-values input {width:100%;font:inherit;padding:8px;}
+@media(max-width:575px){.crop-values{grid-template-columns:1fr 1fr;}}

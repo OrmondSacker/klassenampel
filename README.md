@@ -1,8 +1,10 @@
 # KlassenAmpel
 
-Version 0.6.0, Stand 27. November 2026. Die bisherige Version 0.4 wurde in fünf zusammengehörige Arbeitsmodule und ein zentrales Menü überführt.
+Version 0.6.1, Stand 30. November 2026. Die bisherige Version 0.4 wurde in fünf zusammengehörige Arbeitsmodule und ein zentrales Menü überführt.
 
 Die KlassenAmpel ist eine deutschsprachige Web-App für den Unterricht. Sie verbindet eine Mikrofon-Lautstärkeampel mit einer Spielrunde, gemeinsamem Fortschritt, Aufgabenfeld und unabhängigem Aufgaben-Countdown. Sie richtet sich an unterschiedliche Lerngruppen und soll auf Unterrichtsrechnern, interaktiven Tafeln sowie mobilen Geräten nutzbar sein.
+
+Bilder und PDFs können direkt auf die Tafel gezogen werden. Bild auswählen und an einem der vier Eckgriffe proportional skalieren. Unter „Objekte & Text gestalten → Zuschneiden“ lässt sich ein Ausschnitt aufziehen oder genau in Prozent einstellen. „Ganzes Bild“ stellt den Originalausschnitt wieder her; erst „Zuschnitt anwenden“ übernimmt die Änderung. PDF-Seiten werden weiterhin einzeln ausgewählt.
 
 ## Übergabe lesen
 
