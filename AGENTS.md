@@ -39,6 +39,8 @@ Neue eigenständige Module mit einer stabilen data-board-Kennung für die allgem
 
 26. Version 0.6.1: Bilder und PDFs per Dateiablage auf der Tafel einfügen. Vier sichtbare, auch per Touch bedienbare Eckgriffe skalieren proportional. Zuschnitt nicht destruktiv als normalisierte Originalbild-Koordinaten speichern, einschließlich Undo, Bibliothek und Export. PDF-Seiten benutzen dieselben Bildwerkzeuge. Der Retro-Stadthimmel enthält einen erkennbaren runden Pixelmond.
 
+27. Version 0.6.2: Verbindungen ausschließlich visuell über gemeinsame farbige Ränder kennzeichnen; keine sichtbaren Status-Texte oder Textkacheln für „Lose/Verbunden“. Unterschiedliche Gruppen unterscheiden. Bei Einschieben eines Moduls zwischen Nachbarn während des Ziehens Platz schaffen; kleine Module dürfen einander nicht überdecken. Ausschließlich Spielwelt und Tafel dürfen bewusst abgelegte Vordergrundmodule aufnehmen. Ihre Kinder mitführen, auf der tatsächlichen Inhaltsfläche halten und in Speicher/Export erhalten. Fixierte Nachbarn nicht verschieben. Abbrechen und Anordnungs-Rückgängig müssen alle verdrängten Module wiederherstellen.
+
 ## Gestaltung und Nutzerpräferenzen
 
 - Der Nutzer bevorzugt klare, zusammenhängende Szenen mit räumlicher Tiefe und sichtbarer Entwicklung.

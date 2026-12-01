@@ -383,3 +383,9 @@ details.movable-module > summary { padding-left: 30px; padding-right: 24px; min-
 .crop-values {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;}
 .crop-values input {width:100%;font:inherit;padding:8px;}
 @media(max-width:575px){.crop-values{grid-template-columns:1fr 1fr;}}
+
+/* Shared border colours identify connected groups without additional labels. */
+.movable-module.module-connected {border-color:var(--connection-color)!important;box-shadow:inset 0 0 0 1px var(--connection-color);}
+.module-connected.module-selected {outline-color:var(--connection-color);}
+#whiteboardSurface.drop-target {outline:3px solid #8aead7;outline-offset:-3px;}
+html {scrollbar-gutter:stable;}

@@ -1,10 +1,12 @@
 # KlassenAmpel
 
-Version 0.6.1, Stand 30. November 2026. Die bisherige Version 0.4 wurde in fünf zusammengehörige Arbeitsmodule und ein zentrales Menü überführt.
+Version 0.6.2, Stand 1. Dezember 2026. Die bisherige Version 0.4 wurde in fünf zusammengehörige Arbeitsmodule und ein zentrales Menü überführt.
 
 Die KlassenAmpel ist eine deutschsprachige Web-App für den Unterricht. Sie verbindet eine Mikrofon-Lautstärkeampel mit einer Spielrunde, gemeinsamem Fortschritt, Aufgabenfeld und unabhängigem Aufgaben-Countdown. Sie richtet sich an unterschiedliche Lerngruppen und soll auf Unterrichtsrechnern, interaktiven Tafeln sowie mobilen Geräten nutzbar sein.
 
 Bilder und PDFs können direkt auf die Tafel gezogen werden. Bild auswählen und an einem der vier Eckgriffe proportional skalieren. Unter „Objekte & Text gestalten → Zuschneiden“ lässt sich ein Ausschnitt aufziehen oder genau in Prozent einstellen. „Ganzes Bild“ stellt den Originalausschnitt wieder her; erst „Zuschnitt anwenden“ übernimmt die Änderung. PDF-Seiten werden weiterhin einzeln ausgewählt.
+
+Verbundene Module erkennt man an derselben Randfarbe. Lose Module behalten ihren normalen Rand; es gibt dafür keine zusätzlichen Textanzeigen. Beim Einschieben zwischen zwei Module öffnet sich die Lücke schon während des Ziehens. Kleine Module können einander nicht überlagern. Nur die beiden großen Flächen (Tafel und Spielwelt) nehmen bewusst abgelegte Module vor sich auf; eingebettete Module werden mitgeführt. Fixierte Nachbarn bleiben stehen. „Anordnung zurück“ nimmt die gesamte Verschiebung zurück.
 
 ## Übergabe lesen
 
@@ -38,7 +40,7 @@ Arbeitsmodule lassen sich am Griff ⠿ bewegen und am Pfeil ↘ skalieren. Griff
 
 „Automatisch anordnen“ verteilt ausschließlich ganze Gruppen in ein bis drei Spalten und passt sie bei Fenstergrößenänderung an. Innenmodule bleiben bei ihrem Elternmodul. Die Vorlagen „Spielwelt im Mittelpunkt“, „Aufgabe & Uhr“ und „Tafel im Mittelpunkt“ priorisieren die entsprechenden Arbeitsmodule. „Anordnung zurück“ nimmt Layoutänderungen zurück; eine Positionsfixierung schützt ein Modul vor Bewegung und automatischem Anordnen.
 
-Magnetische Außenkanten halten zwölf Pixel Abstand. Oben/unten wird die Breite angeglichen; seitlich bleiben inhaltsgerechte Höhen erhalten. Alt unterdrückt das Einrasten. Aufgabe, Countdown und Tafel können bewusst vollständig in der Spielszene abgelegt werden; die Zielmarkierung zeigt das Einbetten an. Zufällige Überdeckung anderer Module erzeugt keine neue Gruppe.
+Magnetische Außenkanten halten zwölf Pixel Abstand. Oben/unten wird die Breite angeglichen; seitlich bleiben inhaltsgerechte Höhen erhalten. Alt unterdrückt das Einrasten. Module können bewusst vollständig auf der Spielszene oder Tafelfläche abgelegt werden; die Zielmarkierung zeigt das Einbetten an. Zufällige Überdeckung anderer Module erzeugt keine neue Gruppe.
 
 Das eigenständige Modul „Tafel“ bietet Stift, Radierer, Textfelder direkt auf der Tafel und lokale Fotos. „Textfeld hinzufügen“ oder das Textfeldwerkzeug erzeugt ein bearbeitbares Feld auf der Zeichenfläche. Darin lässt sich mehrzeilig schreiben. Eigene Griffe verschieben und vergrößern die Felder. Ein separates Texteingabefeld oberhalb der Tafel gibt es nicht. „Verschieben“ wählt Bilder und Striche aus. „Auswahl löschen“ entfernt einzelne Objekte; Textfelder haben zusätzlich ein ×. Ein ausgewähltes Foto lässt sich mit „Fotogröße“ oder seiner unteren rechten Ecke proportional skalieren. „Transparenz“ wirkt auf das ausgewählte Tafelobjekt. Rückgängig stellt auch gelöschte Objekte wieder her.
 

@@ -2,6 +2,16 @@
 
 Stand ist der 27. November 2026. Diese Roadmap wurde nach der Bestandsaufnahme in Codex priorisiert. Sie unterscheidet bestehende Nutzeranforderungen, empfohlene Wartungsarbeiten und unverbindliche Ideen.
 
+## Version 0.6.2 – sichtbare Verbindungen und Einschieben
+
+Umgesetzt am 1. Dezember 2026: Verbundene Komponenten aus magnetischen Kanten und bewusst eingebetteten Modulen teilen eine Randfarbe. Getrennte Gruppen verwenden verschiedene Farben. Lose Module behalten ihren normalen Rand. Der zunächst erwogene Ansatz zusätzlicher sichtbarer Statusbeschriftungen wurde vom Nutzer ausdrücklich verworfen; keine „Lose/Verbunden“-Textkacheln ergänzen. Zugängliche Griffnamen bleiben erhalten, Verbindungsdetails sind nur als Griff-Tooltip verfügbar.
+
+Während des Ziehens werden vertikale/horizontale Lücken zwischen Nachbarn erkannt und geöffnet. Die Vorschau wird aus derselben Ausgangsanordnung neu berechnet, um kumulatives Wegschieben zu vermeiden. Ausgerichtetes Einschieben teilt die magnetische Kante in eine neue Kette. Andere unerlaubte Überschneidungen werden durch Ausweichen benachbarter Module aufgelöst, auch bei Größenänderungen und tatsächlicher Fensterverkleinerung. Fehlt seitlich Platz, wird nach unten ausgewichen. Fixierte Nachbarn bleiben stehen. Bereits gespeicherte Anordnungen werden nicht pauschal beim Laden neu gepackt.
+
+Bewusste Vordergrundablage ist ausschließlich auf Spielwelt und Tafel zulässig, nicht auf den kleinen Modulen. Beide großen Module bleiben hinter den kleinen. Neue Einbettungen speichern im bestehenden Layoutformat 2 optional parent.surface:true; x/y beziehen sich dann auf die eigentliche Spiel-/Tafelfläche statt auf die gesamte Box. Dadurch bleiben Kinder bei responsive umbrochenen Tafelwerkzeugen auf der Inhaltsfläche. Alte Elternkoordinaten bleiben lesbar. Ein bloßes Überdecken durch Bewegung eines großen Moduls übernimmt keine fremden Module.
+
+Abbrechen stellt die vollständige Ausgangsanordnung wieder her; Anordnung zurück, lokale Ansicht, Bibliothek, HTML und Link verwenden die bestehenden Speicherwege. Keine neuen fachlichen Arbeitsmodule. Spielregeln, Mikrofon und Zeiten bleiben unverändert. Geprüft werden echte Mausbewegungen, vertikales/horizontales Einschieben, Ränder, Fixierung, Vergrößern, Abbrechen/Rückgängig, Tafeleinbettung, Export und schmale Ansicht sowie die bestehenden Bedienwege. Touch auf tatsächlichen Unterrichtsgeräten bleibt eine Geräteprüfung.
+
 ## Version 0.6.1 – Dateiablage und Bildausschnitte
 
 Umgesetzt am 30. November 2026: Retro-Stadt mit rundem Pixelmond und Kratern. Lokale Bilder (PNG/JPEG/WebP/GIF/AVIF bis 12 MB) und PDFs (bis 20 MB) auf die Tafel ziehen; mehrere Dateien werden nacheinander verarbeitet, eine PDF bleibt zur Seitenauswahl geöffnet. Animierte Bilddateien werden als Standbild übernommen. Keine Uploads. Vier sichtbare Eckgriffe skalieren Bilder und PDF-Seiten proportional mit Maus/Touch; Pfeiltasten sind ebenfalls nutzbar.
