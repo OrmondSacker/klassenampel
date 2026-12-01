@@ -102,3 +102,7 @@ Neue eigenständige Module mit einer stabilen data-board-Kennung für die allgem
 - Keine bereits erledigte Funktion erneut als bloßes Angebot stehenlassen.
 
 Diese Vorgaben sind keine pauschale Erlaubnis für irreversible Veröffentlichungen oder die Verarbeitung personenbezogener Schülerdaten. Für solche Schritte gilt der konkrete Nutzerauftrag.
+
+33. Version 0.6.5: Spielrunde optional ohne Zeitlimit, mit verstrichener Spielzeit. Aufgaben-Countdown unabhängig erhalten. Dauerhafte Aquarium-Freischaltungen (24) dürfen nicht zeitweise verschwinden; keine Endlosschleife identischer Scheinfreischaltungen nach vollständigem Ausbau. Vorschau und alle Speicherwege müssen die zusätzlichen Stufen sowie unbegrenzte Spielzeit erhalten. Die bestehenden 30 Punkte pro Stufe bleiben erhalten.
+
+34. Version 0.6.6: Direkte kompakte Weltauswahl über „Welten“ in der Kopfzeile. Fünf Spielwelten, Neutral und Lavalampe sowie beide Grafikstile erreichbar halten; aktuelle Auswahl visuell markieren. Weltwechsel darf Punkte, laufende Zeiten und Layout nicht zurücksetzen. Auswahl per Escape/X schließen; auf 320 px nutzbar halten. Keine Umbenennung: ClassTL bleibt offene Namensfrage.

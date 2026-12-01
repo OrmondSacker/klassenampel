@@ -426,3 +426,20 @@ main {padding-top:8px;}
 .masthead .brand-mark {display:block;width:34px;height:30px;flex:none;}
 @media(max-width:650px){.masthead .brand{display:flex;flex:none;}.masthead .brand > div{display:none;}.masthead .actions{flex:1;min-width:0;width:auto;}}
 @media(max-width:380px){.masthead .brand-mark{width:28px;height:28px;}.masthead .actions{gap:4px;}.masthead .actions button{font-size:.8rem;padding:4px 6px;}#swapFocus::after{font-size:.8rem;}}
+
+/* Direct world selection is one compact dialog, never another movable module. */
+#worldPickerDialog {width:min(440px,calc(100vw - 24px));max-height:calc(100dvh - 24px);padding:16px;overflow:auto;background:#172c40;color:#edf6f6;border:1px solid #6f96a8;border-radius:16px;box-shadow:0 20px 70px #0007;}
+#worldPickerDialog::backdrop {background:#06121caf;}
+.world-picker-heading {position:sticky;top:-16px;display:flex;align-items:center;justify-content:space-between;gap:12px;margin:-16px -16px 14px;padding:12px 16px;background:#172c40;z-index:1;border-bottom:1px solid #48627a;}
+.world-picker-heading h2 {margin:0;font-size:1.05rem;}
+.world-picker-heading button {width:38px;padding:0;min-height:38px;font-size:1.4rem;}
+.quick-world-grid {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;}
+.quick-world-grid button {display:flex;align-items:center;gap:9px;text-align:left;min-width:0;min-height:64px;padding:10px;font-size:.95rem;}
+.quick-world-grid svg {width:32px;height:32px;flex:none;}
+.world-check {margin-left:auto;visibility:hidden;color:#a1efdc;}
+.quick-world-grid [aria-pressed=true] .world-check {visibility:visible;}
+.quick-style {display:flex;gap:8px;margin-top:16px;padding-top:12px;border-top:1px solid #48627a;}
+.quick-style button {flex:1;}
+@media(max-width:380px){.masthead .actions{gap:3px;}.masthead .actions button{padding:4px 5px;font-size:.75rem;}#swapFocus::after{font-size:.75rem;}.masthead{gap:5px;padding-inline:5px;}}
+
+@media(max-width:450px){.quick-world-grid button{position:relative;flex-direction:column;justify-content:center;gap:4px;padding:8px;min-height:88px;font-size:.88rem;text-align:center;}.quick-world-grid .world-check{position:absolute;top:5px;right:8px;}}

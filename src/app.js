@@ -23,7 +23,7 @@
     penaltyProfile:modes.includes(saved.penaltyProfile)?saved.penaltyProfile:modes.includes(saved.age)?saved.age:'primary',
     work:Object.hasOwn(profiles,saved.work)?saved.work:'silent',
     score:Number.isFinite(saved.score)?Math.floor(clamp(saved.score,0,999999)):0,
-    remaining:900, elapsed:0, green:0, fraction:0, phase:'ready',
+    remaining:900, unlimited:false, elapsed:0, green:0, fraction:0, phase:'ready',
     level:0, signal:'idle', red:0, cooldown:0, lastPenalty:0, penaltyText:'',previewCount:null
   };
   let pen = {...defaults};
@@ -32,7 +32,7 @@
   let last=performance.now(), lastUpdate=-1000;
   const render = createWorldRenderer($('scene'));
   const format = n => String(n).padStart(2,'0');
-  const discoveries = () => Math.floor(state.score/DISCOVERY);
+  const discoveries = () => Math.min(discoveryLimit(state.world),Math.floor(state.score/DISCOVERY));
   const hasDiscoveries = (world=state.world) => worlds[world].finds.length>0;
   const hasInput = () => Boolean(demo || (audio?.ctx.state==='running' && !audio.track.muted && audio.track.readyState==='live'));
 
@@ -42,19 +42,21 @@
   }
   function announce(message) { $('announcement').textContent=message; }
   function update() {
-    const total=discoveries(), mod=state.score%DISCOVERY, time=Math.ceil(state.remaining);
+    const total=discoveries(), mod=state.score%DISCOVERY, time=Math.floor(state.unlimited?state.elapsed:Math.ceil(state.remaining));
     const label={idle:'Bereit',green:'Grün · passende Lautstärke',yellow:'Gelb · etwas leiser',red:'Rot · zu laut'}[state.signal];
     const findName=i=>discoveryName(state.world,i);
     $('worldProgress').textContent=state.previewCount===null?total+' Entdeckungen':'Vorschau · '+state.previewCount+' Entdeckungen';
     $('worldDesc').textContent=!hasDiscoveries()?'':state.previewCount!==null?'Vorschau · '+(state.previewCount?findName(state.previewCount-1):'Leere Welt'):total?'Zuletzt entdeckt · '+findName(total-1):worlds[state.world].cue;
+    $('gameTimeLabel').textContent=state.unlimited?'Spielzeit':'Restzeit';
     $('timeLeft').textContent=format(Math.floor(time/60))+':'+format(time%60);
     $('pointsBadge').textContent=state.score+' Punkte';
     $('score').textContent=state.score;
     $('items').textContent=total;
     $('greenPct').textContent=state.elapsed?Math.round(state.green/state.elapsed*100)+' %':'–';
-    $('next').textContent=mod+' / '+DISCOVERY;
-    $('nextItem').textContent=findName(total);
-    $('progress').value=mod;
+    const complete=total>=discoveryLimit(state.world);
+    $('next').textContent=complete?'Vollständig':mod+' / '+DISCOVERY;
+    $('nextItem').textContent=complete?'Alle Freischaltungen erreicht':findName(total);
+    $('progress').value=complete?DISCOVERY:mod;
     $('level').textContent=Math.round(state.level)+' %';
     $('meter').value=state.level;
     $('meter').dataset.signal=state.signal;
@@ -72,6 +74,18 @@
     $('penStatus').textContent=penaltyLabel;
     $('undoPenalty').disabled=!state.lastPenalty;
   }
+  const worldPicker=$('worldPickerDialog');
+  worldPicker.removeAttribute('open');
+  $('worldPickerToggle').setAttribute('aria-expanded','false');
+  $('worldPickerToggle').onclick=()=>{
+    $('workspaceMenu').hidden=true;$('menuToggle').setAttribute('aria-expanded','false');
+    worldPicker.showModal();$('worldPickerToggle').setAttribute('aria-expanded','true');
+    worldPicker.querySelector('[data-world="'+state.world+'"]').focus();
+  };
+  $('worldPickerClose').onclick=()=>worldPicker.close();
+  worldPicker.addEventListener('close',()=>{$('worldPickerToggle').setAttribute('aria-expanded','false');$('worldPickerToggle').focus();});
+  worldPicker.addEventListener('click',event=>{if(event.target===worldPicker){const r=worldPicker.getBoundingClientRect();if(event.clientX<r.left||event.clientX>r.right||event.clientY<r.top||event.clientY>r.bottom)worldPicker.close();}});
+  document.querySelectorAll('[data-quick-style]').forEach(button=>button.onclick=()=>{$('age').value=button.dataset.quickStyle;$('age').dispatchEvent(new Event('change'));});
   function setWorld(world) {
     if (state.world!==world) {
       worldEvent=null;
@@ -81,11 +95,12 @@
     state.previewCount=null;
     $('unlockPreview').replaceChildren(new Option('Aktueller Spielstand','live'));
     $('unlockPreview').add(new Option('Leere Welt','0'));
-    if(hasDiscoveries(world)) for(let i=1;i<=12;i++) $('unlockPreview').add(new Option(i+' · '+discoveryName(world,i-1),String(i)));
+    if(hasDiscoveries(world)) for(let i=1;i<=discoveryLimit(world);i++) $('unlockPreview').add(new Option(i+' · '+discoveryName(world,i-1),String(i)));
     $('unlockPreview').disabled=!hasDiscoveries(world);
     $('previewStatus').textContent=!hasDiscoveries(world)?'Diese Ansicht hat keine Freischaltungen.':'Die Vorschau verändert den Punktestand nicht.';
     document.body.classList.toggle('neutral',!hasDiscoveries(world));
     document.body.classList.toggle('city-view',world==='city');
+    $('worldPickerToggle').title='Welt wählen · '+worlds[world].title;
     $('worldTitle').textContent=worlds[world].title;
     $('worldAction').textContent=worlds[world].action;
     document.querySelectorAll('[data-world]').forEach(button=>{
@@ -133,8 +148,8 @@
     announce(state.penaltyText);
   }
   function advance(dt, sampled) {
-    const seconds=Math.min(dt,state.remaining);
-    state.remaining=state.remaining-seconds<1e-8?0:state.remaining-seconds;
+    const seconds=state.unlimited?dt:Math.min(dt,state.remaining);
+    if(!state.unlimited) state.remaining=state.remaining-seconds<1e-8?0:state.remaining-seconds;
     state.elapsed+=seconds;
     state.cooldown=Math.max(0,state.cooldown-seconds);
     if (sampled&&pen.enabled&&(pen.points||pen.world)&&state.signal==='red') {
@@ -151,12 +166,12 @@
         state.fraction=Math.max(0,state.fraction-earned);
         save();
         if (discoveries()>before&&hasDiscoveries()) {
-          announce((before<12?'Neu entdeckt · ':'Weltereignis · ')+discoveryName(state.world,before));
-          if (before===5||before>=11) worldAction();
+          announce('Neu entdeckt · '+discoveryName(state.world,before));
+          if(state.world!=='aquarium'&&(before===5||before===11)) worldAction();
         }
       }
     }
-    if (!state.remaining) {
+    if (!state.unlimited&&!state.remaining) {
       state.phase='done';
       announce('Runde beendet. '+state.score+' Punkte.');
       update();
@@ -277,7 +292,8 @@
     }
   }
   function resetClock() {
-    state.remaining=+$('duration').value*60;
+    state.unlimited=$('duration').value==='unlimited';
+    state.remaining=state.unlimited?0:+$('duration').value*60;
     state.elapsed=state.green=state.fraction=state.red=state.cooldown=0;
     state.lastPenalty=0;
     state.penaltyText='';
@@ -311,6 +327,7 @@
   function setMode() {
     document.body.classList.toggle('pixel',$('age').value==='college');
     $('styleName').textContent=state.age==='college'?'Retro':'Verspielt';
+    document.querySelectorAll('[data-quick-style]').forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.quickStyle===state.age)));
   }
   $('age').value=state.age;
   $('work').value=state.work;
@@ -377,7 +394,7 @@
     readLevel(0);
     update();
   });
-  document.querySelectorAll('[data-world]').forEach(button=>button.onclick=()=>setWorld(button.dataset.world));
+  document.querySelectorAll('[data-world]').forEach(button=>button.onclick=()=>{setWorld(button.dataset.world);if(worldPicker.open)worldPicker.close();});
   $('play').onclick=play;
   $('worldAction').onclick=worldAction;
   $('unlockPreview').onchange=()=>{
@@ -427,21 +444,24 @@
   setWorld(state.world);
   loadPenalty();
   window.klassenampel={
-    snapshot:()=>({world:state.world,style:state.age==='college'?'retro':'playful',penaltyProfile:state.penaltyProfile,score:state.score,remaining:state.remaining,elapsed:state.elapsed,green:state.green,previewCount:state.previewCount}),
+    snapshot:()=>({world:state.world,style:state.age==='college'?'retro':'playful',penaltyProfile:state.penaltyProfile,score:state.score,unlimited:state.unlimited,remaining:state.remaining,elapsed:state.elapsed,green:state.green,previewCount:state.previewCount}),
     restore:game=>{
       if(['playful','retro'].includes(game.style)){state.age=game.style==='retro'?'college':'primary';$('age').value=state.age;setMode();}
       if(modes.includes(game.penaltyProfile)&&state.penaltyProfile!==game.penaltyProfile){state.penaltyProfile=game.penaltyProfile;$('penaltyProfile').value=state.penaltyProfile;loadPenalty();}
       if(Object.hasOwn(worlds,game.world)) setWorld(game.world);
       if(Number.isFinite(game.score)) state.score=Math.floor(clamp(game.score,0,999999));
+      state.unlimited=game.unlimited===true;
+      if(state.unlimited) $('duration').value='unlimited';
+      else if($('duration').value==='unlimited') $('duration').value='15';
       if(Number.isFinite(game.remaining)) state.remaining=clamp(game.remaining,0,3600);
       if(Number.isFinite(game.elapsed)) state.elapsed=Math.max(0,game.elapsed);
       if(Number.isFinite(game.green)) state.green=clamp(game.green,0,state.elapsed);
       state.previewCount=null;$('unlockPreview').value='live';
-      if(hasDiscoveries()&&Number.isInteger(game.previewCount)&&game.previewCount>=0&&game.previewCount<=12) {
+      if(hasDiscoveries()&&Number.isInteger(game.previewCount)&&game.previewCount>=0&&game.previewCount<=discoveryLimit(state.world)) {
         state.previewCount=game.previewCount;
         $('unlockPreview').value=String(game.previewCount);
       }
-      state.phase=state.remaining>0?'paused':'done';
+      state.phase=state.unlimited||state.remaining>0?'paused':'done';
       save();update();
     }
   };

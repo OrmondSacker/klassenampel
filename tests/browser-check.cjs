@@ -105,6 +105,52 @@ async function verify() {
     assert.equal(await value('penDelay'),'5');
     assert.equal(await value('penStrength'),'medium');
     assert.equal(await value('penCooldown'),'20');
+    if(process.env.WORLD_PICKER_ONLY) {
+      async function tap(selector){const r=await evaluate('(()=>{const r=document.querySelector('+JSON.stringify(selector)+').getBoundingClientRect();return {x:r.x+r.width/2,y:r.y+r.height/2}})()');await send('Input.dispatchMouseEvent',{type:'mousePressed',...r,button:'left',clickCount:1});await send('Input.dispatchMouseEvent',{type:'mouseReleased',...r,button:'left',clickCount:1});}
+      await change('duration','value','unlimited');await click('#demo');await click('#play');await click('#countdownStart');
+      const layout=await evaluate('moduleLayout.snapshot()'),initial=await evaluate('klassenampel.snapshot()');
+      for(const world of ['city','space','fantasy','nature','aquarium','lava','neutral']){
+        await tap('#worldPickerToggle');assert.equal(await evaluate('document.getElementById("worldPickerDialog").open'),true);
+        assert.equal(await evaluate('document.activeElement.dataset.world'),await evaluate('klassenampel.snapshot().world'));
+        await tap('#worldPickerDialog [data-world='+world+']');
+        assert.equal(await evaluate('klassenampel.snapshot().world'),world);assert.equal(await evaluate('document.getElementById("worldPickerDialog").open'),false);
+        assert.equal(await label('play'),'Pause');assert.equal(await label('countdownStart'),'Countdown pausieren');
+        assert.equal(await score(),initial.score);assert.deepEqual(await evaluate('moduleLayout.snapshot()'),layout);
+        assert.equal(await evaluate('document.activeElement.id'),'worldPickerToggle');
+      }
+      await tap('#worldPickerToggle');await tap('[data-quick-style=college]');assert.equal(await value('age'),'college');assert.equal(await evaluate('document.getElementById("worldPickerDialog").open'),true);
+      await tap('#worldPickerDialog [data-world=aquarium]');await step(.1);assert.equal(await evaluate('document.getElementById("scene").dataset.renderer'),'retro');
+      await tap('#worldPickerToggle');await shot('world-picker-desktop');
+      await send('Input.dispatchKeyEvent',{type:'keyDown',key:'Escape',code:'Escape',windowsVirtualKeyCode:27,nativeVirtualKeyCode:27});await send('Input.dispatchKeyEvent',{type:'keyUp',key:'Escape',code:'Escape',windowsVirtualKeyCode:27,nativeVirtualKeyCode:27});await sleep(100);assert.equal(await evaluate('document.getElementById("worldPickerDialog").open'),false);
+      await tap('#worldPickerToggle');assert.equal(await evaluate('new DOMParser().parseFromString(classroomView.exportHtml(),"text/html").getElementById("worldPickerDialog").hasAttribute("open")'),false);await tap('#worldPickerClose');
+      await click('#saveView');await tap('#worldPickerToggle');await tap('#worldPickerDialog [data-world=city]');await click('#loadView');assert.equal(await evaluate('klassenampel.snapshot().world'),'aquarium');
+      await tap('#worldPickerToggle');assert.equal(await evaluate('document.querySelector("#worldPickerDialog [aria-pressed=true][data-world]").dataset.world'),'aquarium');await tap('#worldPickerClose');
+      for(const width of [360,320]){await send('Emulation.setDeviceMetricsOverride',{width,height:800,deviceScaleFactor:1,mobile:true});await step(.1);assert.equal(await evaluate('document.documentElement.scrollWidth'),width);await tap('#worldPickerToggle');const size=await evaluate('(()=>{const d=document.getElementById("worldPickerDialog"),r=d.getBoundingClientRect();return {left:r.left,right:r.right,scroll:d.scrollWidth,width:d.clientWidth}})()');assert(size.left>=0&&size.right<=width);assert.equal(size.scroll,size.width);await shot('world-picker-mobile-'+width);await tap('#worldPickerClose');}
+      await click('[data-world=neutral]');await click('#startScreensaver');assert.equal(await evaluate('document.body.classList.contains("screensaver")'),true);await tap('#worldPickerToggle');await tap('#worldPickerDialog [data-world=nature]');assert.equal(await evaluate('document.body.classList.contains("screensaver")'),false);
+      assert.deepEqual(errors,[]);console.log('WORLD_PICKER_ONLY: real clicks, seven worlds, style sync, focus/Escape, timers/layout, saved views/export, 320/360 px and screensaver verified.');return;
+    }
+    if(process.env.AQUARIUM_ONLY) {
+      await change('duration','value','unlimited');await click('#demo');await click('#play');
+      await evaluate('jump(7201)');await step(.1);
+      assert.equal(await label('play'),'Pause');assert.equal(await label('gameTimeLabel'),'Spielzeit');assert.equal(await label('timeLeft'),'120:01');
+      assert.equal(await label('items'),'24');assert.equal(await label('nextItem'),'Alle Freischaltungen erreicht');
+      const saved=await evaluate('window.klassenampel.snapshot()');assert.equal(saved.unlimited,true);assert.equal(saved.remaining,0);
+      const view=await evaluate('window.classroomView.snapshot()');assert.equal(view.game.unlimited,true);assert.equal(view.controls.duration,'unlimited');
+      const exported=await evaluate('window.classroomView.exportHtml()');assert(exported.includes('unlimited\":true'));
+
+      await click('#play');const paused=await score();await step(3);assert.equal(await score(),paused);
+      await evaluate('window.klassenampel.restore('+JSON.stringify(saved)+')');assert.equal(await value('duration'),'unlimited');assert.equal(await label('play'),'Fortsetzen');
+      for(const style of ['primary','college']){
+        await change('age','value',style);
+        for(let stage=0;stage<=24;stage++){await change('unlockPreview','value',String(stage));await step(.1);}
+        await shot('aquarium-065-'+style);await click('#worldAction');await step(7);await shot('aquarium-065-'+style+'-after');
+      }
+      await evaluate('window.klassenampel.restore({world:"aquarium",score:720,remaining:300,elapsed:0,green:0})');
+      assert.equal(await label('gameTimeLabel'),'Restzeit');assert.equal(await label('timeLeft'),'05:00');
+      await change('unlockPreview','value','live');await click('#play');await click('[data-demo="red"]');await step(5.1);assert.equal(await score(),705);await click('#undoPenalty');assert.equal(await score(),720);
+      await send('Emulation.setDeviceMetricsOverride',{width:360,height:800,deviceScaleFactor:1,mobile:true});await step(.1);assert.equal(await evaluate('document.documentElement.scrollWidth'),360);await shot('aquarium-065-mobile');
+      assert.equal(errors.length,0,JSON.stringify(errors));console.log('AQUARIUM_ONLY passed: unlimited, pause, restore, finite migration, 25 stages x 2 styles, penalty/undo');return;
+    }
     if(process.env.RETRO_ONLY) {
       assert.deepEqual(await evaluate("[...document.getElementById('age').options].map(option=>option.textContent)"),['Verspielt','Retro']);
       await change('penStrength','value','mild');await change('penEnabled','checked',false);await click('#demo');await click('#play');await click('#countdownStart');
@@ -368,7 +414,7 @@ async function verify() {
       assert.deepEqual(errors,[]);console.log('Bibliothek: mehrere Ansichten, direktes Öffnen mit Tafel/Layout/Timer, Rückgängig, Umbenennen/Ersetzen/Löschen, Speicherfehler, Neustart und Altdatenübernahme geprüft.');return;
     }
     if(process.env.VERSION5_ONLY) {
-      assert.equal(await evaluate("document.title"),'KlassenAmpel 0.6.4');
+      assert.equal(await evaluate("document.title"),'KlassenAmpel 0.6.6');
       assert.equal(await evaluate("document.querySelectorAll('[data-board]').length"),5);
       assert(await evaluate("document.querySelector('[data-board=mainScreen]').contains(document.getElementById('roundSettings'))"));
       assert(await evaluate("document.querySelector('[data-board=mainScreen]').contains(document.querySelector('.discovery'))"));

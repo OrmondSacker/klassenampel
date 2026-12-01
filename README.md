@@ -1,6 +1,18 @@
 # KlassenAmpel
 
-Version 0.6.4, Stand 1. Dezember 2026. Die bisherige Version 0.4 wurde in fünf zusammengehörige Arbeitsmodule und ein zentrales Menü überführt.
+## Version 0.6.6 – direkte Weltauswahl
+
+Umgesetzt am 1. Dezember 2026: Eigener Knopf „Welten“ in der schmalen Kopfzeile. Öffnet eine kompakte Auswahl aller fünf Spielwelten, Neutral und Lavalampe mit kleinen eingebetteten SVG-Symbolen. Aktuelle Welt und Grafikstil sind markiert; Verspielt/Retro können direkt umgeschaltet werden. Auswahl schließt nach dem Weltwechsel, Escape und Schließen-X funktionieren. Punkte, laufende Spielrunde, Aufgaben-Countdown und Modulanordnung bleiben beim Wechsel erhalten. Beim Verlassen von Neutral endet der neutrale Bildschirmschoner. Bestehende Auswahl in den Einstellungen bleibt erhalten. Kein zusätzliches bewegliches Modul. Export startet mit geschlossener Weltauswahl.
+
+Stand der Welten: Aquarium 24 dauerhafte Ausbaustufen, Städtebau/Weltraum/Fantasy/Natur jeweils zwölf; unbegrenzte Spielzeit für alle. Ein gleichwertiger längerfristiger Ausbau der übrigen Welten ist eine offene Weiterentwicklung, hier noch nicht implementiert. Die Namensfrage bleibt ausdrücklich offen; ClassTL ist lediglich Kandidat, keine beschlossene Umbenennung.
+
+
+## Version 0.6.5 – dauerhaftes Aquarium und freie Spielzeit
+
+Umgesetzt: Die Spielrunde bietet „Ohne Zeitlimit“ und zeigt dann die verstrichene Spielzeit. Pause, Wiederherstellung und Ansichtsexport erhalten diese Wahl; alte Ansichten bleiben zeitbegrenzt. Der separate Aufgaben-Countdown bleibt unverändert. Das Aquarium besitzt 24 dauerhafte Freischaltungen, weiterhin alle 30 Grünpunkte. Fischschwarm, Röhrenwürmer, Seesterne, Anemonenwiese, Putzerfische, Fächerkorallen, Höhlenbewohner, Quallenpaar, Seeigel, Schildkrötenjunges, Schwarmnachwuchs und lebendiges Riff ergänzen die bisherigen zwölf Stufen. Beide Grafikstile stellen diese eigenständig dar. Die Grotte gehört zur Felsbank. Freischaltungen lösen keine wiederkehrenden kurzzeitigen Schwärme mehr aus. Nach vollständigem Ausbau bleiben Bewohner und Dekoration erhalten; Punkte und Spielzeit laufen weiter. Die anderen vier Spielwelten behalten ihre zwölf Ausbaustufen, ohne wiederholte Scheinfreischaltungen. Mehr langfristige Ausbaustufen dieser Welten sind noch offen.
+
+
+Version 0.6.6, Stand 1. Dezember 2026. Die bisherige Version 0.4 wurde in fünf zusammengehörige Arbeitsmodule und ein zentrales Menü überführt.
 
 Die KlassenAmpel ist eine deutschsprachige Web-App für den Unterricht. Sie verbindet eine Mikrofon-Lautstärkeampel mit einer Spielrunde, gemeinsamem Fortschritt, Aufgabenfeld und unabhängigem Aufgaben-Countdown. Sie richtet sich an unterschiedliche Lerngruppen und soll auf Unterrichtsrechnern, interaktiven Tafeln sowie mobilen Geräten nutzbar sein.
 

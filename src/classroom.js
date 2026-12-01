@@ -65,7 +65,7 @@
     $('exitScreensaver').hidden=!active;
     if(active) $('exitScreensaver').focus();
   }
-  function syncNeutralOptions(){ $('neutralOptions').hidden=window.klassenampel.snapshot().world!=='neutral'; }
+  function syncNeutralOptions(){ const neutral=window.klassenampel.snapshot().world==='neutral';$('neutralOptions').hidden=!neutral;if(!neutral&&document.body.classList.contains('screensaver'))screensaver(false); }
   document.querySelectorAll('[data-world]').forEach(button=>button.addEventListener('click',syncNeutralOptions));
   $('startScreensaver').onclick=()=>{
     if(window.klassenampel.snapshot().world!=='neutral')return;
@@ -279,7 +279,7 @@
   function snapshot() {
     countdown();
     return {
-      version:1,appVersion:'0.6.4',task:task.value,followUpTask:$('followUpTask').value,layout,moduleState,countdownMinutes:Number($('countdownMinutes').value),remaining,countdownTotal,
+      version:1,appVersion:'0.6.6',task:task.value,followUpTask:$('followUpTask').value,layout,moduleState,countdownMinutes:Number($('countdownMinutes').value),remaining,countdownTotal,
       game:window.klassenampel.snapshot(),
       controls:Object.fromEntries(controls.map(id=>[id,$(id).type==='checkbox'?$(id).checked:$(id).value])),
       projector:document.body.classList.contains('projector'),
@@ -401,6 +401,7 @@
     window.moduleLayout?.prepareExport(clone);
     window.whiteboard?.prepareExport(clone);
     clone.querySelector('#viewConfig')?.remove();
+    clone.querySelector('#worldPickerDialog').removeAttribute('open');clone.querySelector('#worldPickerToggle').setAttribute('aria-expanded','false');
     const data=document.createElement('script');data.id='viewConfig';data.type='application/json';
     data.textContent=JSON.stringify(snapshot()).replaceAll('<','\\u003c');
     clone.querySelector('head').append(data);

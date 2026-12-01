@@ -9,8 +9,8 @@ const worlds = {
     title: 'Aquarium', cue: 'Ein Riff voller Leben',
     sky: ['#167fa2','#083660'], ground: ['#246b84','#12465f','#e2a66d'],
     finds: ['Clownfisch','Korallengarten','Qualle','Schildkröte','Schatztruhe','Mantarochen'],
-    extras: ['Seegraswiese','Korallenbogen','Perlenpfad','Muschelbank','Riffhöhle','Leuchtplankton'],
-    action: 'Fischschwarm rufen', event: 'Der Schwarm zieht in einer Runde über das Riff!'
+    extras: ['Seegraswiese','Korallenbogen','Perlenpfad','Muschelbank','Riffhöhle','Leuchtplankton','Goldener Fischschwarm','Röhrenwürmer','Seesterne','Anemonenwiese','Putzerfische','Fächerkorallen','Höhlenbewohner','Quallenpaar','Seeigel','Schildkrötenjunges','Schwarmnachwuchs','Lebendiges Riff'],
+    action: 'Fischschwarm rufen', event: 'Der Schwarm schimmert kurz im goldenen Licht.'
   },
   city: {
     title: 'Städtebau', cue: 'Vom Dorf zur Stadt',
@@ -42,9 +42,10 @@ const worlds = {
   }
 };
 
+function discoveryLimit(world) { return worlds[world].finds.length+worlds[world].extras.length; }
 function discoveryName(world,index) {
   return [...worlds[world].finds,...worlds[world].extras][index]
-    ?? worlds[world].action.replace(/ (rufen|einschalten|starten|senden|locken)$/,'');
+    ?? 'Riff vollständig entwickelt';
 }
 
 function createWorldRenderer(canvas) {
@@ -615,9 +616,23 @@ function createWorldRenderer(canvas) {
         const x=585+i*17,y=530+Math.sin(i)*5;
         oval(x,y,9,5,'#c78c87');trail([[x-6,y],[x,y-4],[x+6,y]],'#edc9ac',1);
       }
-      if(extra>=5) {oval(785,472,34,27,'#31525a');oval(785,480,23,20,'#112f3e');}
+      if(extra>=5) {
+        // A low grotto belongs to the left rock bank, clear of the coral arch.
+        oval(121,494,55,34,'#315964');oval(126,504,30,23,'#102e40');
+        trail([[73,490],[91,472],[119,466],[149,479]],'#638782',5);
+      }
+      if(count>=14) for(let i=0;i<7;i++){const x=277+i*10;trail([[x,535],[x,525-i%3*3]],'#c5b7a0',2);oval(x,524-i%3*3,4,2,'#de9d89');}
+      if(count>=15) for(const [x,y] of [[169,531],[203,539],[234,533]]){g.save();g.translate(x,y);for(let i=0;i<5;i++){g.rotate(Math.PI*2/5);trail([[0,0],[0,-9]],'#d59b79',4);}g.restore();}
+      if(count>=16) for(let i=0;i<10;i++){const x=333+i*9;trail([[x,546],[x+Math.sin(t+i)*3,535]],'#b988a0',3);oval(x,534,4,3,'#d7b1b2');}
+      if(count>=18) for(const x of [839,872]){trail([[x,519],[x,476]],'#698b89',3);for(let i=0;i<7;i++)trail([[x,510],[x-19+i*6,477+Math.abs(3-i)*3]],'#b99aa0',2);}
+      if(count>=19) at(124+Math.sin(t*.4)*9,507,.28,()=>fish(0,t,'#c9b57d'));
+      if(count>=21) for(const x of [73,93,901]){oval(x,539,7,5,'#546d70');for(let i=0;i<7;i++){const a=i*Math.PI/6;trail([[x,539],[x+Math.cos(a)*10,539-Math.sin(a)*10]],'#75918b',1);}}
+      if(count>=24) for(let i=0;i<12;i++) glow(300+i*36,470+Math.sin(i)*17,3,'#bdeacb55');
       if(extra>=6) for(let i=0;i<18;i++) glow(140+rnd(i+8)*720,368+rnd(i+90)*115,5,'#bdeacb66');
       const residents=[];
+      if(count>=17) residents.push({type:0,x:225+Math.sin(t*.4)*35,y:447,s:.45,c:'#8fc0c2'});
+      if(count>=20) residents.push({type:2,x:695+Math.sin(t*.28)*35,y:281+Math.sin(t*.7)*12,s:.65,c:'#c0bccc'});
+      if(count>=22) residents.push({type:3,x:553+Math.sin(t*.30)*130,y:446+Math.sin(t*.6)*22,s:.48,c:'#a5bd8c'});
       if(count>=1) residents.push({type:0,x:358+Math.sin(t*.48)*105,y:392+Math.sin(t)*14,s:1.1,c:'#e7a66c'});
       if(count>=3) residents.push({type:2,x:646+Math.sin(t*.28)*45,y:313+Math.sin(t*.7)*19,s:1,c:'#d5b7bb'});
       if(count>=4) residents.push({type:3,x:563+Math.sin(t*.30)*130,y:415+Math.sin(t*.6)*22,s:1.1,c:'#86a98b'});
@@ -626,11 +641,11 @@ function createWorldRenderer(canvas) {
         if(Math.cos(t*.3)<0&&animal.type!==2) g.scale(-1,1);
         fish(animal.type,t*.7,animal.c);
       });
-      for(let i=0;i<(active?13:3);i++) {
-        const a=t*.55+i*.15;
+      for(let i=0;i<(count>=23?17:count>=13?11:3);i++) {
+        const a=t*.23+i*.15;
         at(310+Math.sin(a)*180+i*8,370+Math.cos(a)*35+i*5,.42,()=>{
           if(Math.cos(a)<0)g.scale(-1,1);
-          fish(0,t,'#d6c593');
+          fish(0,t,active?'#e6d7a1':'#d6c593');
         });
       }
     }

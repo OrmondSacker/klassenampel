@@ -61,9 +61,20 @@ function createRetroWorldRenderer(canvas) {
     if(n>=8){for(let i=0;i<7;i++)rect(7+i*7,208-Math.sin(i/6*Math.PI)*30,9,13,'#4a7d80');rect(8,221,8,10,'#346575');rect(48,221,8,10,'#346575');}
     if(n>=9)for(let i=0;i<8;i++)rect(159+i*9,233+Math.sin(i)*3,3,2,'#eee3bc');
     if(n>=10)for(let i=0;i<4;i++){rect(20+i*11,225,9,4,'#b3a4ad');rect(22+i*11,223,5,2,'#e5d3c9');}
-    if(n>=11){poly([[398,220],[403,179],[426,161],[457,177],[474,220]],'#285366');poly([[414,220],[417,195],[430,186],[447,197],[452,220]],'#0b293e');rect(409,183,13,4,'#4d7f86');}
+    if(n>=11){poly([[405,231],[408,214],[425,200],[447,204],[465,231]],'#285366');poly([[420,231],[422,218],[434,213],[446,220],[450,231]],'#0b293e');rect(413,211,12,3,'#4d7f86');}
     if(n>=12)for(let i=0;i<24;i++)rect(hash(i+220)*470,75+hash(i+260)*125,1,2,(i+Math.floor(t))%4?'#4fa0ab':'#b7ead1');
-    if(active)for(let i=0;i<9;i++)sprite(fish,(t*40+i*37)%530-30,30+i%3*16,{1:'#deab68',2:'#f1db9c',3:'#b77b59',4:'#153e56'},1,true);
+    if(n>=14)for(let i=0;i<7;i++){rect(180+i*5,226-i%3*3,1,7+i%3*3,'#b2b69a');rect(178+i*5,224-i%3*3,5,2,'#d5a48b');}
+    if(n>=15)for(const x of [100,121,142]){rect(x,236,7,2,'#d59578');rect(x+3,233,2,8,'#d59578');}
+    if(n>=16)for(let i=0;i<9;i++){rect(261+i*5,244,2,6,'#a67f9c');rect(260+i*5,242,4,3,'#d3afb8');}
+    if(n>=17)sprite(fish,77+Math.sin(t*.4)*19,148,{1:'#92b6b9',2:'#c3ddd0',3:'#688e9c',4:'#17374b'});
+    if(n>=18)for(const x of [375,389]){rect(x,207,2,23,'#779e95');for(let i=0;i<5;i++)rect(x-9+i*4,208+Math.abs(2-i)*2,2,12,'#ba9da5');}
+    if(n>=19)sprite(fish,430+Math.sin(t*.4)*5,208,{1:'#d5b584',2:'#dbd5a3',3:'#8f9878',4:'#183d50'},.6);
+    if(n>=20){rect(307,55+Math.sin(t)*3,10,5,'#b9becf');for(let i=0;i<3;i++)rect(308+i*3,60+Math.sin(t)*3,1,8,'#7fa6b6');}
+    if(n>=21)for(const x of [63,76,458]){rect(x,238,6,4,'#537776');rect(x+2,235,2,9,'#7f9b85');}
+    if(n>=22){const x=155+Math.sin(t*.18)*58;rect(x,184,11,7,'#8eac83');rect(x+11,186,4,3,'#bdcd9c');}
+    if(n>=24)for(let i=0;i<12;i++)rect(170+i*17,203+i%3*3,1,1,'#a5e1c0');
+    // Residents remain present; calling the school changes its color, never its population.
+    for(let i=0;i<(n>=23?15:n>=13?9:3);i++){const a=t*.23+i*.18;sprite(fish,210+Math.sin(a)*92+i*3,43+Math.cos(a)*12+i%3*8,{1:active?'#e3ce94':'#bca77c',2:'#dbd9a8',3:'#8f9878',4:'#153e56'},1,Math.cos(a)>0);}
   }
   function city(t,n,active,c){
     rect(0,0,480,270,c[0]);stars(t,'#8793b3',30);for(let dy=-12;dy<=12;dy++){const span=Math.floor(Math.sqrt(144-dy*dy));rect(365-span,37+dy,span*2+1,1,'#e4caa2');}rect(359,32,4,3,'#c3b693');rect(369,40,3,4,'#c3b693');rect(359,41,2,2,'#d1bf9a');
@@ -158,7 +169,7 @@ function createRetroWorldRenderer(canvas) {
   const scenes={aquarium,city,space,fantasy,nature};
   return function renderRetro(now,key,count,event){
     const cssWidth=canvas.clientWidth,cssHeight=canvas.clientHeight;if(!cssWidth||!cssHeight)return;
-    const t=reduced.matches?0:Math.floor(now/140)/7,n=Math.max(0,Math.min(12,Math.floor(count))),c=palettes[key];
+    const t=reduced.matches?0:Math.floor(now/140)/7,n=Math.max(0,Math.min(key==='aquarium'?24:12,Math.floor(count))),c=palettes[key];
     const active=event?.key===key&&now-event.at>=0&&now-event.at<6200;
     p.setTransform(1,0,0,1,0,0);p.imageSmoothingEnabled=false;scenes[key](t,n,active,c);
     const width=480,height=Math.max(1,Math.round(480*cssHeight/cssWidth));
