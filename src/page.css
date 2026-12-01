@@ -421,3 +421,8 @@ main {padding-top:8px;}
 
 .menu-heading {position:sticky;top:-22px;z-index:5;margin:-22px -22px 14px;padding:12px 22px;background:#172c40;border-bottom:1px solid #48627a;}
 .menu-heading button {flex:none;}
+
+/* Approved Ruhepegel mark, kept inline for standalone/offline views. */
+.masthead .brand-mark {display:block;width:34px;height:30px;flex:none;}
+@media(max-width:650px){.masthead .brand{display:flex;flex:none;}.masthead .brand > div{display:none;}.masthead .actions{flex:1;min-width:0;width:auto;}}
+@media(max-width:380px){.masthead .brand-mark{width:28px;height:28px;}.masthead .actions{gap:4px;}.masthead .actions button{font-size:.8rem;padding:4px 6px;}#swapFocus::after{font-size:.8rem;}}

@@ -49,6 +49,8 @@ Neue eigenständige Module mit einer stabilen data-board-Kennung für die allgem
 
 31. Der Welttext-Schalter steuert Stilbezeichnung, Weltname und Beschreibung gemeinsam. Die Kopfzeile des Einstellungsfensters einschließlich Schließen-X bleibt beim Scrollen im Fenster sichtbar.
 
+32. Freigegebenes Logo: „2B – Ruhepegel“, geometrische Sprechblase mit drei nach rechts abfallenden Pegelbalken in Koralle, Amber und Mint. Kein Buch und keine drei kreisförmigen Schreibpunkte. Die Zustimmung zum Einbau erfolgte nach Vorschau und Hinweis auf nicht garantierte Alleinstellung. Als skalierbares SVG in der schmalen Kopfzeile und als eingebettetes Favicon führen; mobile Symbolversion sichtbar halten. Offline-/HTML-Export ohne externe Bildabrufe erhalten.
+
 ## Gestaltung und Nutzerpräferenzen
 
 - Der Nutzer bevorzugt klare, zusammenhängende Szenen mit räumlicher Tiefe und sichtbarer Entwicklung.

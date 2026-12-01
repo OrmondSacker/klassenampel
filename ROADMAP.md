@@ -2,6 +2,10 @@
 
 Stand ist der 27. November 2026. Diese Roadmap wurde nach der Bestandsaufnahme in Codex priorisiert. Sie unterscheidet bestehende Nutzeranforderungen, empfohlene Wartungsarbeiten und unverbindliche Ideen.
 
+## Version 0.6.4 – freigegebenes Ruhepegel-Logo
+
+Am 1. Dezember 2026 nach ausdrücklicher Freigabe eingebaut: Vorschlag 2B „Ruhepegel“ ersetzt die vorherigen drei senkrechten Ampelpunkte. Geometrische Sprechblase und drei nach rechts abfallende Pegelbalken in Koralle, Amber und Mint. Die helle Kontur entspricht der freigegebenen Variante für den dunklen App-Hintergrund. src/logo.svg ist die scharf skalierbare Produktionsfassung des gezeigten Entwurfs. Der Build bettet das SVG direkt in die Kopfzeile und zusätzlich als Base64-SVG-Favicon ein. Mobile Ansicht zeigt das Symbol neben den Bedienknöpfen; die Leiste bleibt schmal. HTML-Exporte enthalten das Logo und Favicon ohne zusätzliche Dateien oder Netzabrufe. Die vorherige Ähnlichkeitsrecherche ergab verbreitete ähnliche Grundmotive; eine Exklusivität oder rechtliche Markenfreigabe wird nicht behauptet. Keine Änderungen an Spielregeln, Zeiten oder Modulbedienung.
+
 ## Version 0.6.3 – Welttexte, Magnetregeln und Kopfzeile
 
 Umgesetzt am 1. Dezember 2026: Eigener Schalter „Texte der Spielwelt anzeigen“ unter „Anzeigen im Detail“. Schaltet die gesamte vorhandene Textgruppe aus Stilbezeichnung, Weltname und Szenenbeschreibung; kein weiteres Arbeitsmodul. Die Anzeige folgt dem Weltwechsel in beiden Grafikstilen, einschließlich Neutral und Lavalampe. Standardmäßig aus; alte Ansichten ohne controls.showWorldName bleiben ohne Namen. Der boolesche Wert gehört zum bestehenden Ansichtssnapshot und damit zu lokalem Speichern, Bibliothek, HTML und Ansichtslink. Bewusst klein gehaltene Überschrift; Stilname und Szenenbeschreibung werden gemeinsam mit dem Namen geschaltet. Browserprüfung: alle Welten, beide Stile, lokaler Neustart, HTML/Link, Altdaten und schmale Ansicht.

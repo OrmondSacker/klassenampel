@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 116" class="brand-mark" aria-hidden="true" focusable="false">
+  <path d="M34 7H94Q101 7 106 12L120 27Q124 32 124 39V76Q124 83 119 88L108 99L112 110L88 96H34Q26 96 21 91L8 78Q4 74 4 67V41Q4 34 9 29L23 14Q28 7 34 7Z" fill="#152b3f" stroke="#fff8eb" stroke-width="6" stroke-linejoin="round"/>
+  <rect x="26" y="28" width="19" height="50" rx="5" fill="#ed7b89"/>
+  <rect x="55" y="43" width="19" height="35" rx="5" fill="#f2bf75"/>
+  <rect x="84" y="54" width="19" height="24" rx="5" fill="#7ce4c7"/>
+</svg>
