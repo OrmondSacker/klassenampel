@@ -1,5 +1,14 @@
 # Weiterentwicklung
 
+## Version 0.7.1 – Timerformen und Ablage vor der Spielwelt
+
+Umgesetzt am 1. Dezember 2026: Unter „Timer einstellen → Darstellung“ stehen Digitaluhr, Kreis und Balken zur Auswahl. Kreis und Balken ersetzen die sichtbaren Ziffern. Alle drei Formen verwenden denselben Countdown samt Pause, Zeitkorrektur, Reset, Ablaufalarm und Phasenzeit. Beim Umschalten wird die Zeit weder neu gesetzt noch pausiert. In der Digitalansicht bleibt der optionale zusätzliche Restzeitbalken erhalten. Die visuelle Auswahl ist Teil des lokalen Speichers, der Bibliothek, des HTML-Exports und des Ansichtslinks; Altdaten ohne Auswahl verwenden Digitaluhr. Kreis und Balken haben zugängliche Restzeitangaben für Hilfstechnologien.
+
+Beim bewussten Ziehen eines Moduls auf Spielwelt oder Tafel genügt jetzt der Bewegungsgriff innerhalb der jeweiligen Inhaltsfläche. Vollständiges Hineinpassen war zuvor Voraussetzung und verhinderte häufig die Ablage vor der kleineren Spielwelt. Das Modul wird nun auf der gewählten Fläche ausgerichtet und bei Bedarf auf deren Größe begrenzt. Es liegt davor und wird beim Bewegen der Fläche mitgeführt. Keine automatische Übernahme allein durch zufällige Überlappung. Kleine Module können einander weiterhin nicht überlagern. Magnetische Verbindungen, Fixierung, Abbruch/Rückgängig und Speicherwege bleiben erhalten.
+
+Geprüft: alle Timerformen mit laufender Zeit, Pause/Reset/Alarm, Bibliothek, HTML, Link, Altdaten und 320-px-Ansicht. Aufgabe, Timer und Mikrofonmodul per echten Rand-Ziehbewegungen vor beiden großen Flächen abgelegt; Größenbegrenzung, Markierung, Mitführen und Export geprüft. Bestehende Phasen-, Magnet- und Aufgabenzeitprüfungen erfolgreich. Der Browser-Prüflauf wartet beim Start jetzt auf die fertig geladene App statt auf eine feste kurze Wartezeit.
+
+
 ## Version 0.7.0 – Unterrichtsphasen und Ausbau aller Spielwelten
 
 Umgesetzt am 1. Dezember 2026:

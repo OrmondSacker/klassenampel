@@ -41,13 +41,14 @@
   function contains(a,b){
     return a.width>b.width+8&&a.height>b.height+8&&b.left>=a.left-2&&b.top>=a.top-2&&b.right<=a.right+2&&b.bottom<=a.bottom+2;
   }
-  function parentFor(entry){
+  function parentFor(entry,point=null){
     const candidates=entries.filter(other=>large(other.id)&&other!==entry&&shown(other)&&canDock(entry.id,other.id)).map(other=>({entry:other,rect:areaRect(other.el),surface:areaRect(other.el.querySelector(other.id==='mainScreen'?'.world':'#whiteboardSurface'))}));
-    return candidates.filter(parent=>contains(parent.surface,areaRect(entry.el))).sort((a,b)=>a.rect.width*a.rect.height-b.rect.width*b.rect.height)[0];
+    const base=root.getBoundingClientRect();
+    return candidates.filter(parent=>contains(parent.surface,areaRect(entry.el))||(point&&parent.surface.width>96&&parent.surface.height>76&&point.x-base.left>=parent.surface.left&&point.x-base.left<=parent.surface.right&&point.y-base.top>=parent.surface.top&&point.y-base.top<=parent.surface.bottom)).sort((a,b)=>point?(Number(b.entry.el.style.zIndex)||0)-(Number(a.entry.el.style.zIndex)||0)||a.rect.width*a.rect.height-b.rect.width*b.rect.height:a.rect.width*a.rect.height-b.rect.width*b.rect.height)[0];
   }
-  function assignParent(entry){
+  function assignParent(entry,point=null){
     const p=items[entry.id];if(!p||p.dock)return;delete p.parent;
-    const parent=parentFor(entry);if(!parent)return;
+    const parent=parentFor(entry,point);if(!parent)return;
     const r=areaRect(entry.el);p.parent={target:parent.entry.id,surface:true,x:(r.left-parent.surface.left)/parent.surface.width,y:(r.top-parent.surface.top)/parent.surface.height};
   }
   function adoptChildren(){} // Group membership is explicit; overlap never adopts unrelated modules.
@@ -338,7 +339,7 @@
       }
       if(resize&&!event.altKey)snap(entry,true);
       else if(event.altKey)delete p.dock;
-      refresh();if(!resize)assignParent(entry);refresh();
+      refresh();if(!resize)assignParent(entry,{x:event.clientX,y:event.clientY});refresh();
       const inserted=!resize&&insertion(entry,drag.rects,drag.excluded);if(!inserted&&!event.altKey&&!resize){snap(entry,false,Boolean(parentFor(entry)),drag.excluded);if(!p.dock)assignParent(entry);}
       refresh();settle(entry);dropTargets(entry);
     };

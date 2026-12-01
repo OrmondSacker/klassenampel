@@ -86,7 +86,9 @@ async function verify() {
       window.confirm=()=>true;
     `});
     await send('Page.navigate',{url});
-    await sleep(800);
+    let ready=false;
+    for(let attempt=0;attempt<100&&!ready;attempt++){await sleep(100);try{ready=await evaluate('Boolean(window.classroomView&&window.moduleLayout&&window.lessonPhases)');}catch{}}
+    assert(ready,'App did not finish loading');
     const value = id=>evaluate(`document.getElementById('${id}').value`);
     const label = id=>evaluate(`document.getElementById('${id}').textContent`);
     const click = selector=>evaluate(`document.querySelector(${JSON.stringify(selector)}).click()`);
@@ -105,6 +107,34 @@ async function verify() {
     assert.equal(await value('penDelay'),'5');
     assert.equal(await value('penStrength'),'medium');
     assert.equal(await value('penCooldown'),'20');
+    if(process.env.TIMER_FORMS_ONLY) {
+      await evaluate('window.timerNow=Date.now();Date.now=()=>timerNow');await change('countdownMinutes','value','2');await click('#countdownStart');await evaluate('timerNow+=60000;classroomView.snapshot()');
+      const before=await evaluate('classroomView.snapshot().remaining');
+      for(const mode of ['circle','bar','clock','circle']){await change('countdownMode','value',mode);assert.equal(await label('countdownStart'),'Countdown pausieren');assert.equal(await evaluate('classroomView.snapshot().remaining'),before);assert.equal(await evaluate('document.getElementById("countdownDisplay").hidden'),mode!=='clock');assert.equal(await evaluate('document.getElementById("countdownCircle").hidden'),mode!=='circle');assert.equal(await evaluate('document.getElementById("countdownProgress").hidden'),mode==='circle');}
+      assert.equal(await evaluate('Number(document.getElementById("countdownRing").getAttribute("stroke-dashoffset"))'),50);await change('showCountdownProgress','checked',false);await change('countdownMode','value','bar');assert.equal(await evaluate('document.getElementById("countdownProgress").hidden'),false);assert.equal(await evaluate('document.getElementById("countdownProgress").value'),60);await shot('timer-bar');
+      await change('countdownMode','value','circle');await shot('timer-circle');await click('#countdownStart');await evaluate('timerNow+=10000;classroomView.snapshot()');assert.equal(await label('countdownDisplay'),'01:00');await click('#countdownReset');assert.equal(await evaluate('document.getElementById("countdownRing").getAttribute("stroke-dashoffset")'),'0');
+      await evaluate('window.timerAlarm=0;const create=AudioContext.prototype.createOscillator;AudioContext.prototype.createOscillator=function(){timerAlarm++;return create.call(this)}');await change('countdownMode','value','bar');await click('#countdownStart');await sleep(100);await evaluate('timerNow+=120000;classroomView.snapshot()');await sleep(100);assert.equal(await evaluate('timerAlarm'),3);assert.equal(await evaluate('document.getElementById("countdownProgress").value'),0);await evaluate('classroomView.snapshot()');assert.equal(await evaluate('timerAlarm'),3);
+      await change('countdownMode','value','circle');await click('#countdownReset');await click('#saveView');const saved=await evaluate('classroomView.snapshot()');await change('countdownMode','value','clock');await click('#loadView');assert.equal(await value('countdownMode'),'circle');await click('#shareView');const shared=await value('shareLink');fs.writeFileSync(path.join(__dirname,'timer-forms-test.html'),await evaluate('classroomView.exportHtml()'));
+      await send('Page.navigate',{url:pathToFileURL(path.join(__dirname,'timer-forms-test.html')).href});await sleep(600);assert.equal(await value('countdownMode'),'circle');assert.equal(await evaluate('document.getElementById("countdownDisplay").hidden'),true);
+      await send('Page.navigate',{url:shared});await sleep(600);assert.equal(await value('countdownMode'),'circle');await send('Page.reload');await sleep(600);assert.equal(await value('countdownMode'),'circle');
+      const legacy=structuredClone(saved);delete legacy.controls.countdownMode;await send('Page.navigate',{url:'about:blank'});await send('Page.navigate',{url:url+'#ansicht='+encodeURIComponent(JSON.stringify(legacy))});await sleep(600);assert.equal(await value('countdownMode'),'clock');
+      await send('Emulation.setDeviceMetricsOverride',{width:320,height:800,deviceScaleFactor:1,mobile:true});await change('countdownMode','value','circle');await step(.1);assert.equal(await evaluate('document.documentElement.scrollWidth'),320);await evaluate('document.getElementById("countdownModule").scrollIntoView({block:"center"})');await shot('timer-circle-mobile');assert.deepEqual(errors,[]);console.log('TIMER_FORMS_ONLY: clock/circle/bar, same running deadline, pause/reset/alarm, saved views/HTML/link/legacy and mobile verified.');return;
+    }
+    if(process.env.WORLD_SURFACE_ONLY) {
+      const rect=selector=>evaluate('(()=>{const r=document.querySelector('+JSON.stringify(selector)+').getBoundingClientRect();return {x:r.x,y:r.y,width:r.width,height:r.height,right:r.right,bottom:r.bottom}})()');
+      const item=(x,y,width,height,z=25)=>({x,y,width,height,z});
+      async function drag(id,x,y,release=true){const r=await rect('[data-board='+id+'] .move-grip');const start={x:r.x+12,y:r.y+12};await send('Input.dispatchMouseEvent',{type:'mousePressed',...start,button:'left',clickCount:1});await send('Input.dispatchMouseEvent',{type:'mouseMoved',x,y,button:'left',buttons:1});if(release)await send('Input.dispatchMouseEvent',{type:'mouseReleased',x,y,button:'left',clickCount:1});}
+      for(const host of ['mainScreen','whiteboard'])for(const child of ['task','countdown','microphone']){
+        const layout={version:2,visible:{mainScreen:host==='mainScreen',whiteboard:host==='whiteboard',task:child==='task',countdown:child==='countdown',microphone:child==='microphone'},items:{[host]:item(.01,100,.55,700,1),[child]:item(.68,130,.25,620)}};
+        await evaluate('moduleLayout.restore('+JSON.stringify(layout)+')');await evaluate('window.scrollTo(0,0)');const surface=await rect(host==='mainScreen'?'.world':'#whiteboardSurface'),hostBefore=await rect('[data-board='+host+']');
+        await drag(child,surface.right-20,surface.bottom-20,false);assert.equal(await evaluate('moduleLayout.snapshot().items.'+child+'.parent.target'),host);assert.equal(await evaluate('document.querySelector('+JSON.stringify(host==='mainScreen'?'.world':'#whiteboardSurface')+').classList.contains("drop-target")'),true);await send('Input.dispatchMouseEvent',{type:'mouseReleased',x:surface.right-20,y:surface.bottom-20,button:'left',clickCount:1});
+        const placed=await rect('[data-board='+child+']');assert(placed.x>=surface.x-1&&placed.right<=surface.right+1&&placed.y>=surface.y-1&&placed.bottom<=surface.bottom+1,JSON.stringify({host,child,placed,surface}));assert.deepEqual(await rect('[data-board='+host+']'),hostBefore);
+        assert(Number(await evaluate('document.querySelector("[data-board='+child+']").style.zIndex'))>Number(await evaluate('document.querySelector("[data-board='+host+']").style.zIndex')));
+        await evaluate('document.querySelector("[data-board='+host+'] .move-grip").dispatchEvent(new KeyboardEvent("keydown",{key:"ArrowDown",bubbles:true}))');assert(Math.abs((await rect('[data-board='+child+']')).y-placed.y-10)<1);
+        await shot('surface-'+host+'-'+child);
+      }
+      const saved=await evaluate('classroomView.snapshot()');await click('#saveView');await click('#shareView');const shared=await value('shareLink');fs.writeFileSync(path.join(__dirname,'world-surface-test.html'),await evaluate('classroomView.exportHtml()'));await send('Page.navigate',{url:pathToFileURL(path.join(__dirname,'world-surface-test.html')).href});await sleep(700);assert.deepEqual(await evaluate('moduleLayout.snapshot()'),saved.moduleLayout);await send('Page.navigate',{url:shared});await sleep(700);assert.deepEqual(await evaluate('moduleLayout.snapshot()'),saved.moduleLayout);assert.deepEqual(errors,[]);console.log('WORLD_SURFACE_ONLY: task/timer/microphone placed by real edge drops before world and board, fitted, highlighted, carried and exported.');return;
+    }
     if(process.env.WORLD_GROWTH_ONLY) {
       await send('Emulation.setEmulatedMedia',{features:[{name:'prefers-reduced-motion',value:'reduce'}]});
       const original=await score();
@@ -457,7 +487,7 @@ async function verify() {
       assert.deepEqual(errors,[]);console.log('Bibliothek: mehrere Ansichten, direktes Öffnen mit Tafel/Layout/Timer, Rückgängig, Umbenennen/Ersetzen/Löschen, Speicherfehler, Neustart und Altdatenübernahme geprüft.');return;
     }
     if(process.env.VERSION5_ONLY) {
-      assert.equal(await evaluate("document.title"),'KlassenAmpel 0.7.0');
+      assert.equal(await evaluate("document.title"),'KlassenAmpel 0.7.1');
       assert.equal(await evaluate("document.querySelectorAll('[data-board]').length"),5);
       assert(await evaluate("document.querySelector('[data-board=mainScreen]').contains(document.getElementById('roundSettings'))"));
       assert(await evaluate("document.querySelector('[data-board=mainScreen]').contains(document.querySelector('.discovery'))"));

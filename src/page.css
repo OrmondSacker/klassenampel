@@ -461,3 +461,14 @@ main {padding-top:8px;}
 .phase-dialog-actions {position:sticky;bottom:-16px;margin:10px -16px -16px;padding:12px 16px;background:#172c40;border-top:1px solid #48627a;z-index:1;}
 .phase-list-tools {gap:5px;flex-wrap:wrap;}.phase-list-tools button {padding:6px 8px;font-size:.85rem;}
 @media(max-width:550px){.phase-editor-grid{grid-template-columns:minmax(0,1fr);}#phaseList{height:135px;}.phase-heading h2{font-size:.95rem;}.phase-dialog-actions button{font-size:.82rem;padding:6px 8px;}}
+
+/* Timer forms share one deadline, alarm and set of controls. */
+.countdown-circle {width:min(100%,210px);margin:10px auto;}
+.countdown-circle svg {display:block;width:100%;height:auto;}
+.countdown-circle circle {fill:none;stroke-width:11;}
+.countdown-ring-track {stroke:#304e61;}
+#countdownRing {stroke:#8aead7;transform:rotate(-90deg);transform-origin:60px 60px;transition:stroke-dashoffset .2s linear;}
+#countdownModule[data-timer-mode=bar] #countdownProgress {height:44px;margin:20px 0;border-radius:10px;overflow:hidden;}
+#countdownProgress::-moz-progress-bar {background:#8aead7;}
+#countdownModule.finished #countdownRing {stroke:#ff8194;}
+@media(prefers-reduced-motion:reduce){#countdownRing{transition:none;}}

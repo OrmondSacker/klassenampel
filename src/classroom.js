@@ -5,7 +5,7 @@
   const defaults={taskModule:{x:.03,y:.14},countdownModule:{x:.72,y:.14}};
   const moduleState={taskModule:{collapsed:false,outside:true},countdownModule:{collapsed:false,outside:true}};
   let layout=structuredClone(defaults), remaining=300, countdownTotal=300, deadline=0, running=false, draggingId=null;
-  const controls=['age','penaltyProfile','work','duration','sensitivity','threshold','yellowLimit','penEnabled','penPoints','penWorld','penDelay','penStrength','penCooldown','showTask','showCountdown','showHud','showWorldName','showDiscovery','fontFamily','uiFontSize','taskFontSize','clockFontSize','neutralAnimation','countdownSound','showWorkMode','showFollowUp','showCountdownProgress'];
+  const controls=['age','penaltyProfile','work','duration','sensitivity','threshold','yellowLimit','penEnabled','penPoints','penWorld','penDelay','penStrength','penCooldown','showTask','showCountdown','showHud','showWorldName','showDiscovery','fontFamily','uiFontSize','taskFontSize','clockFontSize','neutralAnimation','countdownSound','showWorkMode','showFollowUp','showCountdownProgress','countdownMode'];
   let alarmContext=null,alarmVersion=0,alarmNodes=[];
   try {
     const savedSound=localStorage.getItem('klassenampel-countdown-sound');
@@ -98,6 +98,19 @@
   };
   const modules={showWorldName:$('worldText'),showTask:$('taskModule'),showCountdown:$('countdownModule'),showHud:document.querySelector('.hud'),showDiscovery:document.querySelector('.discovery')};
   function notice(text) { $('viewStatus').textContent=text; }
+  function countdownPresentation(){
+    const mode=$('countdownMode').value;
+    $('countdownModule').dataset.timerMode=mode;
+    $('countdownDisplay').hidden=mode!=='clock';
+    $('countdownCircle').hidden=mode!=='circle';
+    $('countdownProgress').hidden=mode!=='bar'&&(mode!=='clock'||!$('showCountdownProgress').checked);
+    $('countdownProgressOption').hidden=mode!=='clock';
+    const fraction=clamp(remaining/Math.max(1,countdownTotal),0,1);
+    $('countdownRing').setAttribute('stroke-dashoffset',String((1-fraction)*100));
+    $('countdownCircle').setAttribute('aria-valuemax',String(countdownTotal));
+    $('countdownCircle').setAttribute('aria-valuenow',String(Math.ceil(remaining)));
+    $('countdownCircle').setAttribute('aria-valuetext',$('countdownDisplay').textContent+' verbleibend');
+  }
   function countdown() {
     if(running) {
       remaining=Math.max(0,(deadline-Date.now())/1000);
@@ -114,7 +127,7 @@
     $('countdownMinus').disabled=remaining<=0;
     $('countdownPlus').disabled=remaining>=10800;
     document.querySelectorAll('[data-countdown-preset]').forEach(button=>button.disabled=running);
-    $('countdownProgress').hidden=!$('showCountdownProgress').checked;
+    countdownPresentation();
     $('countdownProgress').max=Math.max(1,countdownTotal);
     $('countdownProgress').value=remaining;
     $('countdownProgress').setAttribute('aria-valuetext',$('countdownDisplay').textContent+' verbleibend');
@@ -258,15 +271,15 @@
     $('workModeBadge').setAttribute('aria-label','Arbeitsform: '+label+'. Klicken zum Wechseln.');
     $('workModeBadge').hidden=!$('showWorkMode').checked;
     $('taskFollowUp').hidden=!$('showFollowUp').checked;
-    $('countdownProgress').hidden=!$('showCountdownProgress').checked;
+    countdownPresentation();
   }
   function saveTaskExtras(){
-    taskExtras();try{localStorage.setItem('klassenampel-task-extras',JSON.stringify({text:$('followUpTask').value,showFollowUp:$('showFollowUp').checked,showWorkMode:$('showWorkMode').checked,showCountdownProgress:$('showCountdownProgress').checked}));}catch{}
+    taskExtras();try{localStorage.setItem('klassenampel-task-extras',JSON.stringify({text:$('followUpTask').value,showFollowUp:$('showFollowUp').checked,showWorkMode:$('showWorkMode').checked,showCountdownProgress:$('showCountdownProgress').checked,countdownMode:$('countdownMode').value}));}catch{}
   }
   $('work').addEventListener('change',taskExtras);
   $('workModeBadge').onclick=()=>{const modes=['silent','pair','group','plenum'];$('work').value=modes[(modes.indexOf($('work').value)+1)%modes.length];$('work').dispatchEvent(new Event('change'));};
   $('followUpTask').oninput=saveTaskExtras;
-  for(const id of ['showWorkMode','showFollowUp','showCountdownProgress'])$(id).addEventListener('change',saveTaskExtras);
+  for(const id of ['showWorkMode','showFollowUp','showCountdownProgress','countdownMode'])$(id).addEventListener('change',saveTaskExtras);
   function visibility() {
     taskExtras();
     for(const [id,el] of Object.entries(modules)) el.hidden=!$(id).checked;
@@ -279,7 +292,7 @@
   function snapshot() {
     countdown();
     return {
-      version:1,appVersion:'0.7.0',task:task.value,followUpTask:$('followUpTask').value,layout,moduleState,countdownMinutes:Number($('countdownMinutes').value),remaining,countdownTotal,
+      version:1,appVersion:'0.7.1',task:task.value,followUpTask:$('followUpTask').value,layout,moduleState,countdownMinutes:Number($('countdownMinutes').value),remaining,countdownTotal,
       game:window.klassenampel.snapshot(),
       phases:window.lessonPhases?.snapshot()??{version:1,items:[],active:-1},
       controls:Object.fromEntries(controls.map(id=>[id,$(id).type==='checkbox'?$(id).checked:$(id).value])),
@@ -302,6 +315,7 @@
     $('showWorkMode').checked=config.controls?.showWorkMode!==false;
     $('showFollowUp').checked=config.controls?.showFollowUp!==false;
     $('showCountdownProgress').checked=config.controls?.showCountdownProgress!==false;
+    $('countdownMode').value=['clock','circle','bar'].includes(config.controls?.countdownMode)?config.controls.countdownMode:'clock';
     if(typeof config.task==='string') task.value=config.task.slice(0,2000);
     if(!config.controls?.penaltyProfile&&['primary','college'].includes(config.controls?.age)){$('penaltyProfile').value=config.controls.age;$('penaltyProfile').dispatchEvent(new Event('change'));}
     for(const id of controls) {
@@ -444,6 +458,7 @@
       $('showFollowUp').checked=extras?.showFollowUp!==false;
       $('showWorkMode').checked=extras?.showWorkMode!==false;
       $('showCountdownProgress').checked=extras?.showCountdownProgress!==false;
+      $('countdownMode').value=['clock','circle','bar'].includes(extras?.countdownMode)?extras.countdownMode:'clock';
       const stored=JSON.parse(localStorage.getItem('klassenampel-layout')||'null');
       for(const id of Object.keys(layout)) if(Number.isFinite(stored?.[id]?.x)&&Number.isFinite(stored?.[id]?.y)) layout[id]=stored[id];
       const prefs=JSON.parse(localStorage.getItem('klassenampel-module-state')||'null');
