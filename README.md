@@ -1,12 +1,20 @@
 # KlassenAmpel
 
-Version 0.6.2, Stand 1. Dezember 2026. Die bisherige Version 0.4 wurde in fünf zusammengehörige Arbeitsmodule und ein zentrales Menü überführt.
+Version 0.6.3, Stand 1. Dezember 2026. Die bisherige Version 0.4 wurde in fünf zusammengehörige Arbeitsmodule und ein zentrales Menü überführt.
 
 Die KlassenAmpel ist eine deutschsprachige Web-App für den Unterricht. Sie verbindet eine Mikrofon-Lautstärkeampel mit einer Spielrunde, gemeinsamem Fortschritt, Aufgabenfeld und unabhängigem Aufgaben-Countdown. Sie richtet sich an unterschiedliche Lerngruppen und soll auf Unterrichtsrechnern, interaktiven Tafeln sowie mobilen Geräten nutzbar sein.
 
 Bilder und PDFs können direkt auf die Tafel gezogen werden. Bild auswählen und an einem der vier Eckgriffe proportional skalieren. Unter „Objekte & Text gestalten → Zuschneiden“ lässt sich ein Ausschnitt aufziehen oder genau in Prozent einstellen. „Ganzes Bild“ stellt den Originalausschnitt wieder her; erst „Zuschnitt anwenden“ übernimmt die Änderung. PDF-Seiten werden weiterhin einzeln ausgewählt.
 
 Verbundene Module erkennt man an derselben Randfarbe. Lose Module behalten ihren normalen Rand; es gibt dafür keine zusätzlichen Textanzeigen. Beim Einschieben zwischen zwei Module öffnet sich die Lücke schon während des Ziehens. Kleine Module können einander nicht überlagern. Nur die beiden großen Flächen (Tafel und Spielwelt) nehmen bewusst abgelegte Module vor sich auf; eingebettete Module werden mitgeführt. Fixierte Nachbarn bleiben stehen. „Anordnung zurück“ nimmt die gesamte Verschiebung zurück.
+
+Unter „Einstellungen → Anzeigen im Detail → Texte der Spielwelt anzeigen“ lassen sich Stilbezeichnung, Weltname und Szenenbeschreibung gemeinsam ein- und ausblenden. Die Textgruppe ist zunächst ausgeblendet und gehört zur gespeicherten/exportierten Ansicht.
+
+Das Schließen-X bleibt beim Scrollen innerhalb der Einstellungen sichtbar.
+
+Die Kopfzeile ist eine schmale, beim Scrollen erreichbare Leiste; im App-Vollbild verschwindet sie (Esc beendet Vollbild). Der optionale Präsentationsschalter liegt jetzt unter „Anzeigen im Detail“. Er blendet unter anderem die Mikrofonbedienung aus und ist für die normale Nutzung nicht erforderlich.
+
+Magnetische Spalten: Beim ersten Ziehen nimmt ein Modul unten angeheftete Module mit. Nach erneutem Klick auf denselben Bewegungsgriff ist nur dieses Modul ausgewählt (gelber Griff, gestrichelter Rand). Beim Herausziehen rücken die übrigen zusammen. Ein Klick außerhalb beendet die Einzelauswahl; nach einer Einzelbewegung gilt wieder die normale Gruppenbewegung. Fixierte Nachbarn bleiben stehen.
 
 ## Übergabe lesen
 
@@ -20,13 +28,13 @@ Die Dokumentation basiert auf dem bisherigen Gespräch und den tatsächlich vorh
 
 Öffne die mitgelieferte [index.html](index.html) in einem aktuellen Browser. Die ausgelieferte App besteht aus dieser einen HTML-Datei. CSS, JavaScript und Grafikberechnung sind darin enthalten. Die App benötigt zur Laufzeit keine installierten Pakete und lädt selbst keine externen Medien oder Schriftdateien.
 
-1. Öffne „Module & Einstellungen“. Wähle unter Darstellung eine Spielwelt.
+1. Öffne „Einstellungen“. Wähle unter Darstellung eine Spielwelt.
 2. Starte für einen ersten Test die Demo. Grün, Gelb und Rot lassen sich dort manuell setzen.
 3. Starte zusätzlich eine Spielrunde, wenn Punkte und Rundenzeit laufen sollen.
 4. Trage eine Aufgabe ein und stelle den separaten Aufgaben-Countdown ein. Start/Pause und ±1 Minute sind direkt erreichbar. Unter „Uhr einstellen“ gibt es Vorgaben für 2, 5, 10 und 15 Minuten sowie einen abschaltbaren Restzeitbalken. Die Vorgaben sind während des Laufens gesperrt; ±1 Minute erhält den laufenden oder pausierten Zustand.
 5. Wähle im Menü die sichtbaren Arbeitsmodule. Aufgabe und Uhr stehen zunächst neben der Spielwelt; am Griff lassen sie sich auch in die Szene ziehen.
 
-Die Arbeitsform erscheint bei der Aufgabe als Symbol mit Text. Unter „Module & Einstellungen → Anzeigen → Anzeigen im Detail“ kannst du sie ausblenden und den Zusatzauftrag „Fertig? Dann …“ einschalten. Der Zusatzauftrag ist innerhalb der Aufgabenbox aufklappbar und wird mitgespeichert.
+Die Arbeitsform erscheint bei der Aufgabe als Symbol mit Text. Unter „Einstellungen → Anzeigen → Anzeigen im Detail“ kannst du sie ausblenden und den Zusatzauftrag „Fertig? Dann …“ einschalten. Der Zusatzauftrag ist innerhalb der Aufgabenbox aufklappbar und wird mitgespeichert.
 
 In der Kopfzeile tauscht „Tafel im Mittelpunkt“ beziehungsweise „Spielwelt im Mittelpunkt“ beide Module direkt. Der Schalter bleibt beim Scrollen erreichbar und führt zur oberen Arbeitsfläche zurück. Runde, Mikrofon und Countdown werden dabei nicht pausiert.
 
@@ -34,7 +42,7 @@ Die Arbeitsform bei der Aufgabe lässt sich per Klick durch Stillarbeit, Partner
 
 Die fünf Arbeitsmodule sind Spielwelt, Lautstärkeampel, Aufgabe, Countdown und Tafel. Punkte, Rundenrestzeit, Fortschritt, Weltaktion und Rundensteuerung bleiben fest im Spielmodul. Einstellungen besitzen keine eigenen Verschiebegriffe. Die Tafel lässt sich im Menü zuschalten.
 
-„Module & Einstellungen“ enthält eine Mehrfachauswahl der Arbeitsmodule sowie Unterricht, Darstellung und Speichern/Teilen. Das Menü bleibt bei mehreren Auswahlklicks geöffnet. Änderungen an aufgeklappten Einstellungen verschieben die Arbeitsfläche nicht.
+„Einstellungen“ enthält eine Mehrfachauswahl der Arbeitsmodule sowie Unterricht, Darstellung und Speichern/Teilen. Das Menü bleibt bei mehreren Auswahlklicks geöffnet. Änderungen an aufgeklappten Einstellungen verschieben die Arbeitsfläche nicht.
 
 Arbeitsmodule lassen sich am Griff ⠿ bewegen und am Pfeil ↘ skalieren. Griffe erscheinen bei Auswahl, Hover oder Tastaturfokus und bleiben auf Touchgeräten sichtbar. „⋯“ öffnet die zentralen Eigenschaften für Akzentfarbe, Hintergrundtransparenz und Positionsfixierung. „Positionen zurücksetzen“ stellt die normale Anordnung wieder her.
 

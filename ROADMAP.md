@@ -2,6 +2,20 @@
 
 Stand ist der 27. November 2026. Diese Roadmap wurde nach der Bestandsaufnahme in Codex priorisiert. Sie unterscheidet bestehende Nutzeranforderungen, empfohlene Wartungsarbeiten und unverbindliche Ideen.
 
+## Version 0.6.3 – Welttexte, Magnetregeln und Kopfzeile
+
+Umgesetzt am 1. Dezember 2026: Eigener Schalter „Texte der Spielwelt anzeigen“ unter „Anzeigen im Detail“. Schaltet die gesamte vorhandene Textgruppe aus Stilbezeichnung, Weltname und Szenenbeschreibung; kein weiteres Arbeitsmodul. Die Anzeige folgt dem Weltwechsel in beiden Grafikstilen, einschließlich Neutral und Lavalampe. Standardmäßig aus; alte Ansichten ohne controls.showWorldName bleiben ohne Namen. Der boolesche Wert gehört zum bestehenden Ansichtssnapshot und damit zu lokalem Speichern, Bibliothek, HTML und Ansichtslink. Bewusst klein gehaltene Überschrift; Stilname und Szenenbeschreibung werden gemeinsam mit dem Namen geschaltet. Browserprüfung: alle Welten, beide Stile, lokaler Neustart, HTML/Link, Altdaten und schmale Ansicht.
+
+Der Welttext-Schalter steuert die vollständige Textgruppe einschließlich Stil und Beschreibung. Die Einstellungs-Kopfzeile mit Schließen-X bleibt innerhalb des scrollbaren Fensters angeheftet; der Schließbutton bleibt auch auf schmalen Geräten erreichbar.
+
+### Ergänzungen der Version 0.6.3
+
+Magnetische Spalten werden für Bewegungen von oben nach unten ausgerichtet, auch bei älteren nach oben gerichteten gespeicherten Kanten. Erstes Ziehen führt die untere Kette mit. Erneuter Klick auf denselben Griff wählt nur das einzelne Modul; gelber Griff und gestrichelter Rand kennzeichnen dies, ohne neue Beschriftung. Herausziehen des obersten Moduls lässt die verbleibende Kette auf dessen Startposition aufrücken; Herausziehen eines mittleren verbindet den unteren Nachbarn direkt mit dem oberen. Einzelauswahl wird nach einer Einzelbewegung oder Klick außerhalb aufgehoben. Fixierte Nachfolger werden nicht mitgezogen. Vorschau, Abbrechen, Rückgängig und Export erhalten die neue Kette. Der Layout-Ladevorgang löst Beziehungen erst nach Einlesen aller Module auf, damit Vorwärtsverweise auf später geladene Ziele erhalten bleiben.
+
+Kopfzeile: einzeilig und schmal, am oberen Rand erreichbar, auch im neutralen Bildschirmschoner. Ausschließlich :fullscreen blendet sie aus; Esc zeigt sie wieder. Menü und Fokuswechsel bleiben erreichbar. Präsentation bietet unabhängig von Vollbild einen Nutzen (Mikrofonbedienung ausblenden, mehr Darstellungsfläche), ist aber nicht für den normalen Betrieb erforderlich. Deshalb aus der Hauptleiste nach „Anzeigen im Detail“ verschoben; der Modus und alte gespeicherte Ansichten bleiben erhalten.
+
+Zusätzliche Browserprüfungen: Gruppenmitnahme, Einzelauswahl, Lückenschluss oben/mittig, umgekehrte Altkanten, feste Nachfolger, Rückgängig/Abbrechen und HTML. Kompakte Kopfzeile auf Desktop/Mobil, tatsächlicher Vollbildeintritt und -austritt im freigegebenen Testbrowser, Bildschirmschoner, Menü und laufende Zeiten.
+
 ## Version 0.6.2 – sichtbare Verbindungen und Einschieben
 
 Umgesetzt am 1. Dezember 2026: Verbundene Komponenten aus magnetischen Kanten und bewusst eingebetteten Modulen teilen eine Randfarbe. Getrennte Gruppen verwenden verschiedene Farben. Lose Module behalten ihren normalen Rand. Der zunächst erwogene Ansatz zusätzlicher sichtbarer Statusbeschriftungen wurde vom Nutzer ausdrücklich verworfen; keine „Lose/Verbunden“-Textkacheln ergänzen. Zugängliche Griffnamen bleiben erhalten, Verbindungsdetails sind nur als Griff-Tooltip verfügbar.

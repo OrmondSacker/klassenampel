@@ -5,7 +5,7 @@
   const defaults={taskModule:{x:.03,y:.14},countdownModule:{x:.72,y:.14}};
   const moduleState={taskModule:{collapsed:false,outside:true},countdownModule:{collapsed:false,outside:true}};
   let layout=structuredClone(defaults), remaining=300, countdownTotal=300, deadline=0, running=false, draggingId=null;
-  const controls=['age','penaltyProfile','work','duration','sensitivity','threshold','yellowLimit','penEnabled','penPoints','penWorld','penDelay','penStrength','penCooldown','showTask','showCountdown','showHud','showDiscovery','fontFamily','uiFontSize','taskFontSize','clockFontSize','neutralAnimation','countdownSound','showWorkMode','showFollowUp','showCountdownProgress'];
+  const controls=['age','penaltyProfile','work','duration','sensitivity','threshold','yellowLimit','penEnabled','penPoints','penWorld','penDelay','penStrength','penCooldown','showTask','showCountdown','showHud','showWorldName','showDiscovery','fontFamily','uiFontSize','taskFontSize','clockFontSize','neutralAnimation','countdownSound','showWorkMode','showFollowUp','showCountdownProgress'];
   let alarmContext=null,alarmVersion=0,alarmNodes=[];
   try {
     const savedSound=localStorage.getItem('klassenampel-countdown-sound');
@@ -60,6 +60,7 @@
     if($('countdownSound').checked) void prepareAlarm();
   };
   function screensaver(active) {
+    if(active){$('workspaceMenu').hidden=true;$('menuToggle').setAttribute('aria-expanded','false');}
     document.body.classList.toggle('screensaver',active);
     $('exitScreensaver').hidden=!active;
     if(active) $('exitScreensaver').focus();
@@ -95,7 +96,7 @@
     for(const [id,value] of Object.entries(fontDefaults)) $(id).value=value;
     saveFonts();
   };
-  const modules={showTask:$('taskModule'),showCountdown:$('countdownModule'),showHud:document.querySelector('.hud'),showDiscovery:document.querySelector('.discovery')};
+  const modules={showWorldName:$('worldText'),showTask:$('taskModule'),showCountdown:$('countdownModule'),showHud:document.querySelector('.hud'),showDiscovery:document.querySelector('.discovery')};
   function notice(text) { $('viewStatus').textContent=text; }
   function countdown() {
     if(running) {
@@ -269,6 +270,7 @@
   function visibility() {
     taskExtras();
     for(const [id,el] of Object.entries(modules)) el.hidden=!$(id).checked;
+    $('worldTitle').hidden=!$('showWorldName').checked;
     positions();
   }
   Object.keys(modules).forEach(id=>$(id).onchange=visibility);
@@ -277,7 +279,7 @@
   function snapshot() {
     countdown();
     return {
-      version:1,appVersion:'0.6.2',task:task.value,followUpTask:$('followUpTask').value,layout,moduleState,countdownMinutes:Number($('countdownMinutes').value),remaining,countdownTotal,
+      version:1,appVersion:'0.6.3',task:task.value,followUpTask:$('followUpTask').value,layout,moduleState,countdownMinutes:Number($('countdownMinutes').value),remaining,countdownTotal,
       game:window.klassenampel.snapshot(),
       controls:Object.fromEntries(controls.map(id=>[id,$(id).type==='checkbox'?$(id).checked:$(id).value])),
       projector:document.body.classList.contains('projector'),
@@ -294,6 +296,7 @@
     window.initialModuleLayout=config.moduleLayout??(config.board?.active?config.board:{version:1,items:{}});
     window.initialWhiteboardState=config.whiteboard??{version:1,objects:[]};
     $('followUpTask').value=typeof config.followUpTask==='string'?config.followUpTask.slice(0,2000):'';
+    $('showWorldName').checked=config.controls?.showWorldName===true;
     $('showWorkMode').checked=config.controls?.showWorkMode!==false;
     $('showFollowUp').checked=config.controls?.showFollowUp===true;
     $('showCountdownProgress').checked=config.controls?.showCountdownProgress!==false;

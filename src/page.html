@@ -1,13 +1,15 @@
-<!doctype html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#102337"><title>KlassenAmpel 0.6.2</title><style>/* STYLE */</style><script id="pdfRuntime" type="application/json">/* PDF_RUNTIME */</script></head><body><main>
-<header class="masthead"><div class="brand"><span class="brand-lights" aria-hidden="true"><i></i><i></i><i></i></span><div><h1>KlassenAmpel <small>0.6.2</small></h1><p>Leise arbeiten. Welten entdecken.</p></div></div><div class="actions"><button id="menuToggle" aria-expanded="false" aria-controls="workspaceMenu">Module & Einstellungen ▾</button><button id="swapFocus" type="button" aria-label="Tafel und Spielwelt tauschen">Tafel im Mittelpunkt</button><button id="projector" aria-pressed="false">Präsentation</button><button id="fullscreen">Vollbild</button><button id="exitScreensaver" hidden aria-label="Bildschirmschoner beenden">↩</button></div></header>
+<!doctype html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#102337"><title>KlassenAmpel 0.6.3</title><style>/* STYLE */</style><script id="pdfRuntime" type="application/json">/* PDF_RUNTIME */</script></head><body><main>
+<header class="masthead"><div class="brand"><span class="brand-lights" aria-hidden="true"><i></i><i></i><i></i></span><div><h1>KlassenAmpel <small>0.6.3</small></h1><p>Leise arbeiten. Welten entdecken.</p></div></div><div class="actions"><button id="menuToggle" aria-expanded="false" aria-controls="workspaceMenu">Einstellungen ▾</button><button id="swapFocus" type="button" aria-label="Tafel und Spielwelt tauschen">Tafel im Mittelpunkt</button><button id="fullscreen">Vollbild</button><button id="exitScreensaver" hidden aria-label="Bildschirmschoner beenden">↩</button></div></header>
 <section id="workspaceMenu" class="workspace-menu" hidden aria-label="Module und Einstellungen"><div class="menu-heading"><strong>Dein Arbeitsplatz</strong><button id="menuClose" aria-label="Menü schließen">×</button></div><div class="menu-grid"><section><h2>Anzeigen</h2><div id="moduleChoices"></div><div class="actions"><button id="autoArrange">Automatisch anordnen</button><button id="layoutUndo" disabled>Anordnung zurück</button></div><label for="layoutPreset">Anordnung</label><select id="layoutPreset"><option value="world">Spielwelt im Mittelpunkt</option><option value="task">Aufgabe & Uhr</option><option value="board">Tafel im Mittelpunkt</option></select><details class="panel" data-setting="modules" id="details-modules">
         <summary>Anzeigen im Detail</summary>
         <div class="row" hidden><label for="showTask">Aufgabenbox anzeigen</label><input id="showTask" type="checkbox" checked></div>
         <div class="row" hidden><label for="showCountdown">Countdown anzeigen</label><input id="showCountdown" type="checkbox" checked></div>
+        <div class="row"><label for="showWorldName">Texte der Spielwelt anzeigen</label><input id="showWorldName" type="checkbox"></div>
         <div class="row"><label for="showHud">Spielstand anzeigen</label><input id="showHud" type="checkbox" checked></div>
         <div class="row"><label for="showDiscovery">Entdeckungen anzeigen</label><input id="showDiscovery" type="checkbox" checked></div>
         <div class="row"><label for="showWorkMode">Arbeitsform bei der Aufgabe</label><input id="showWorkMode" type="checkbox" checked></div>
         <div class="row"><label for="showFollowUp">„Fertig? Dann …“ bei der Aufgabe</label><input id="showFollowUp" type="checkbox"></div>
+        <button id="projector" aria-pressed="false" title="Mikrofonbedienung ausblenden und mehr Platz für die Darstellung nutzen">Präsentation</button>
         <button id="resetLayout">Positionen zurücksetzen</button>
         <p class="hint">Boxen am Griff in die Spielwelt oder nach außen ziehen.</p>
       </details></section><section><h2>Unterricht</h2><details class="panel" data-setting="teaching" id="details-teaching">
@@ -95,7 +97,7 @@
 
 
         <div class="world-heading">
-          <div>
+          <div id="worldText" hidden>
             <div id="styleName" class="style-name">Verspielt</div>
             <h2 id="worldTitle" hidden>Aquarium</h2>
             <p id="worldDesc">Ein Riff voller Leben</p>

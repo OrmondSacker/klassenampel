@@ -195,7 +195,7 @@ body.screensaver main { max-width: none; padding: 12px; }
 .screensaver .world { flex: 1; height: auto; min-height: 280px; }
 .screensaver #moduleDock { max-height: 35dvh; overflow: auto; flex: none; }
 .screensaver .masthead:has(#exitScreensaver) { display: contents; }
-.screensaver .masthead .brand,.screensaver .masthead .actions > :not(#exitScreensaver) { display: none; }
+.screensaver .masthead .brand { display: none; }
 .screensaver #exitScreensaver { position: fixed; right: 20px; top: 20px; z-index: 2000; width: 42px; padding: 5px; font-size: 1.3rem; }
 .screensaver .world-heading { padding-right: 45px; }
 @media (max-width: 850px) {
@@ -304,7 +304,7 @@ details.movable-module > summary { padding-left: 30px; padding-right: 24px; min-
 #whiteboardModule .whiteboard-tools {gap:7px;}
 #whiteboardModule.object-idle #whiteboardFontSize,#whiteboardModule.object-idle label[for=whiteboardFontSize],#whiteboardModule.object-idle #whiteboardOpacity,#whiteboardModule.object-idle label[for=whiteboardOpacity] {display:none;}
 #taskModule .module-body,#countdownModule .module-body {min-width:0;}
-.projector .workspace-menu,.screensaver .workspace-menu {display:none!important;}
+
 .projector #moduleLayer > [data-board=microphone] {display:none;}
 .screensaver .game-module:not(.free-module) {display:contents!important;}
 .screensaver .game-footer {display:none;}
@@ -389,3 +389,35 @@ details.movable-module > summary { padding-left: 30px; padding-right: 24px; min-
 .module-connected.module-selected {outline-color:var(--connection-color);}
 #whiteboardSurface.drop-target {outline:3px solid #8aead7;outline-offset:-3px;}
 html {scrollbar-gutter:stable;}
+
+#worldTitle {font-size:clamp(1.05rem,2.1vw,1.65rem);letter-spacing:-.02em;}
+.city-view:not(.pixel) #worldTitle {color:#293d48;text-shadow:none;}
+
+.module-solo {outline:2px dashed #ffd98d!important;outline-offset:3px;}
+.module-solo > .move-grip,.module-solo > summary > .move-grip {opacity:1;background:#ffd98d;color:#203346;}
+
+/* A single compact toolbar remains reachable until browser fullscreen is active. */
+main {padding-top:8px;}
+.masthead {position:sticky;top:0;display:flex;flex-wrap:nowrap;gap:8px;min-height:44px;margin-bottom:12px;padding:5px 8px;z-index:2000;border:1px solid #48627a;border-radius:10px;background:#152b3ff5;}
+.masthead .brand {gap:7px;min-width:0;}
+.masthead .brand p {display:none!important;}
+.masthead .brand h1 {font-size:1.05rem;white-space:nowrap;}
+.masthead .brand-lights {padding:3px;gap:2px;}
+.masthead .brand-lights i {width:5px;height:5px;}
+.masthead .actions {flex-wrap:nowrap;gap:6px;margin:0;}
+.masthead .actions button {min-height:32px;padding:4px 8px;font-size:.85rem;white-space:nowrap;}
+#swapFocus {font-size:0;}
+#swapFocus::after {content:attr(data-short);font-size:.85rem;}
+.workspace-menu {z-index:3000;top:66px;max-height:calc(100dvh - 80px);}
+.screensaver .masthead:has(#exitScreensaver) {display:flex;position:fixed;top:8px;left:12px;right:12px;}
+.screensaver .masthead .actions > :not([hidden]) {display:inline-flex;}
+.screensaver .masthead #exitScreensaver {position:static;width:32px;min-height:32px;height:32px;padding:2px;font-size:1rem;}
+.screensaver .game-module:not(.free-module) > .world {margin-top:52px;}
+.screensaver #moduleLayer > [data-board=mainScreen] {top:60px!important;height:calc(100dvh - 72px)!important;}
+:root:fullscreen .masthead {display:none!important;}
+:root:fullscreen.screensaver #moduleLayer > [data-board=mainScreen],:root:fullscreen .screensaver #moduleLayer > [data-board=mainScreen] {top:12px!important;height:calc(100dvh - 24px)!important;}
+:root:fullscreen .screensaver .game-module:not(.free-module) > .world {margin-top:0;}
+@media(max-width:650px){.masthead .brand{display:none;}.masthead .actions{width:100%;justify-content:space-between;}.workspace-menu{top:60px;max-height:calc(100dvh - 72px);}}
+
+.menu-heading {position:sticky;top:-22px;z-index:5;margin:-22px -22px 14px;padding:12px 22px;background:#172c40;border-bottom:1px solid #48627a;}
+.menu-heading button {flex:none;}

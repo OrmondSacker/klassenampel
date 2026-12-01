@@ -41,6 +41,14 @@ Neue eigenständige Module mit einer stabilen data-board-Kennung für die allgem
 
 27. Version 0.6.2: Verbindungen ausschließlich visuell über gemeinsame farbige Ränder kennzeichnen; keine sichtbaren Status-Texte oder Textkacheln für „Lose/Verbunden“. Unterschiedliche Gruppen unterscheiden. Bei Einschieben eines Moduls zwischen Nachbarn während des Ziehens Platz schaffen; kleine Module dürfen einander nicht überdecken. Ausschließlich Spielwelt und Tafel dürfen bewusst abgelegte Vordergrundmodule aufnehmen. Ihre Kinder mitführen, auf der tatsächlichen Inhaltsfläche halten und in Speicher/Export erhalten. Fixierte Nachbarn nicht verschieben. Abbrechen und Anordnungs-Rückgängig müssen alle verdrängten Module wiederherstellen.
 
+28. Version 0.6.3: Der Name der Spielwelt ist unter „Anzeigen im Detail“ einzeln schaltbar. Standardmäßig verborgen, auch bei alten Ansichten ohne diesen Wert. Sichtbarkeit in Bibliothek, HTML und Link erhalten. Kein eigenes bewegliches Modul hinzufügen. Die jüngste Entscheidung ergänzt die frühere generelle Entfernung der Weltüberschrift um diese optionale Anzeige.
+
+29. Magnetische Spalten: Normales Ziehen eines oberen Moduls führt die unten angehefteten Module mit. Erneuter Klick auf denselben Bewegungsgriff wählt nur dieses Modul. Einzelauswahl ohne neue Textkachel sichtbar machen. Herausnehmen des oberen oder mittleren Moduls schließt die Lücke durch Hochrücken und korrektes Neuverbinden der verbleibenden Kette. Abbrechen/Rückgängig stellen die gesamte Spalte wieder her. Fixierte Module nicht mitziehen. Alte nach oben gerichtete Dock-Verbindungen müssen dieselben Regeln erfüllen.
+
+30. Die Kopfzeile ist schmal, einzeilig und beim Scrollen sichtbar; sie wird ausschließlich im App-Vollbild ausgeblendet. Neutraler Bildschirmschoner darf die Kopfzeile nicht mehr entfernen. Präsentation ist optional und aus der Kopfzeile in „Anzeigen im Detail“ verlagert; Funktion erhalten, da sie Mikrofonbedienung ausblendet und die Darstellung vergrößert.
+
+31. Der Welttext-Schalter steuert Stilbezeichnung, Weltname und Beschreibung gemeinsam. Die Kopfzeile des Einstellungsfensters einschließlich Schließen-X bleibt beim Scrollen im Fenster sichtbar.
+
 ## Gestaltung und Nutzerpräferenzen
 
 - Der Nutzer bevorzugt klare, zusammenhängende Szenen mit räumlicher Tiefe und sichtbarer Entwicklung.

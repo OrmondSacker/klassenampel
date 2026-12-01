@@ -19,7 +19,7 @@
   const gap=12,snapDistance=18,sizeTolerance=12;
   const large=id=>['mainScreen','whiteboard'].includes(id);
   const shown=entry=>!entry.el.hidden&&getComputedStyle(entry.el).display!=='none'&&entry.el.getBoundingClientRect().width>0;
-  let restoring=true;
+  let restoring=true,gripFocus=null;
   function canDock(id,target){
     const visited=new Set([id]);
     for(let next=target;next;next=items[next]?.dock?.target??items[next]?.parent?.target??entries.find(e=>e.id===next)?.el.parentElement?.closest('[data-board]')?.dataset.board){
@@ -63,13 +63,13 @@
       if(numbers?.length>=3)entry.el.style.backgroundColor='rgba('+numbers.slice(0,3).join(',')+','+opacity*(numbers[3]===undefined?1:Number(numbers[3]))+')';
     }
   }
-  function snap(entry,resize,inside=false){
+  function snap(entry,resize,inside=false,excluded=new Set()){
     const p=items[entry.id],width=root.clientWidth;
     if(!resize)delete p.dock;
     const own={x:p.x*width,y:p.y,width:p.width*width,height:p.height};
     let best=null;
     for(const other of entries){
-      if((inside&&large(other.id))||other===entry||entry.el.contains(other.el)||other.el.hidden||getComputedStyle(other.el).display==='none'||!canDock(entry.id,other.id))continue;
+      if(excluded.has(other.id)||(inside&&large(other.id))||other===entry||entry.el.contains(other.el)||other.el.hidden||getComputedStyle(other.el).display==='none'||!canDock(entry.id,other.id))continue;
       const r=areaRect(other.el);
       if(resize){
         if(Math.abs(own.width-r.width)<=sizeTolerance)p.width=r.width/width;
@@ -104,7 +104,7 @@
       while(queue.length){const id=queue.shift();if(visited.has(id))continue;visited.add(id);component.push(id);queue.push(...links.get(id));}
       const connected=component.length>1,color=connected?palette[group++%palette.length]:'';
       for(const id of component){const other=entries.find(candidate=>candidate.id===id);other.el.classList.toggle('module-connected',connected);other.el.dataset.connection=connected?'connected':'loose';if(color)other.el.style.setProperty('--connection-color',color);else other.el.style.removeProperty('--connection-color');
-        const peers=[...links.get(id)].map(peer=>names[peer]),handle=other.el.querySelector('.move-grip');if(handle)handle.title=connected?'Verbunden mit '+peers.join(', ')+'. Zum Lösen wegziehen.':'Verschieben · nicht verbunden';
+        const peers=[...links.get(id)].map(peer=>names[peer]),handle=other.el.querySelector('.move-grip');other.el.classList.toggle('module-solo',gripFocus?.id===id&&gripFocus.mode==='single');if(handle){handle.title=gripFocus?.id===id&&gripFocus.mode==='single'?'Nur dieses Modul verschieben':connected?'Mit angehefteten Modulen verschieben. Erneut auf den Griff klicken, um nur dieses Modul zu lösen.':'Verschieben · nicht verbunden';handle.setAttribute('aria-description',gripFocus?.id===id&&gripFocus.mode==='single'?'Einzelauswahl':'Gruppenbewegung');}
       }
     }
   }
@@ -124,8 +124,8 @@
     if(p.parent){const host=entries.find(other=>other.id===p.parent.target),hr=areaRect(p.parent.surface?host.el.querySelector(host.id==='mainScreen'?'.world':'#whiteboardSurface'):host.el);if(p.x*root.clientWidth<hr.left||p.x*root.clientWidth+r.width>hr.right||p.y<hr.top||p.y+r.height>hr.bottom)delete p.parent;else{p.parent.x=(p.x*root.clientWidth-hr.left)/hr.width;p.parent.y=(p.y-hr.top)/hr.height;}}
     refresh();return true;
   }
-  function insertion(entry,baseline){
-    const r=areaRect(entry.el),context=containerOf(entry.id),others=entries.filter(other=>other!==entry&&shown(other)&&!ancestors(other.id).has(entry.id)&&containerOf(other.id)===context&&!allowedOverlap(entry,other));let best=null;
+  function insertion(entry,baseline,excluded=new Set()){
+    const r=areaRect(entry.el),context=containerOf(entry.id),others=entries.filter(other=>!excluded.has(other.id)&&other!==entry&&shown(other)&&!ancestors(other.id).has(entry.id)&&containerOf(other.id)===context&&!allowedOverlap(entry,other));let best=null;
     for(const a of others)for(const b of others){
       if(a===b)continue;const ar=baseline[a.id],br=baseline[b.id];if(!ar||!br)continue;
       for(const axis of ['y','x']){
@@ -170,6 +170,34 @@
   }
   function dropTargets(entry){const parent=parentFor(entry);for(const host of entries.filter(other=>large(other.id)))host.el.querySelector(host.id==='mainScreen'?'.world':'#whiteboardSurface').classList.toggle('drop-target',parent?.entry===host);}
   function clearTargets(){document.querySelectorAll('.drop-target').forEach(el=>el.classList.remove('drop-target'));}
+  function dockGroup(id){
+    const result=new Set(),queue=[id];while(queue.length){const next=queue.shift();if(result.has(next))continue;result.add(next);if(items[next]?.dock)queue.push(items[next].dock.target);for(const other of entries)if(items[other.id]?.dock?.target===next)queue.push(other.id);}return result;
+  }
+  function normalizeColumn(entry){
+    // Older layouts may attach the upper box to the lower one. Orient the same
+    // visible column from top to bottom so dragging its top always carries it.
+    const component=new Set(),queue=[entry.id];
+    while(queue.length){const id=queue.shift();if(component.has(id))continue;component.add(id);const d=items[id]?.dock;if(d&&['top','bottom'].includes(d.side))queue.push(d.target);for(const other of entries){const d=items[other.id]?.dock;if(d?.target===id&&['top','bottom'].includes(d.side))queue.push(other.id);}}
+    if(component.size<2||![...component].some(id=>items[id]?.dock?.side==='top'))return;
+    const column=entries.filter(other=>component.has(other.id)&&items[other.id]).sort((a,b)=>items[a.id].y-items[b.id].y),parent=column.map(other=>items[other.id]?.parent).find(Boolean);
+    for(const other of column){const p=items[other.id];if(p?.dock&&['top','bottom'].includes(p.dock.side))delete p.dock;delete p.parent;}
+    if(parent){const first=column[0],host=entries.find(other=>other.id===parent.target),r=areaRect(first.el),hr=areaRect(parent.surface?host.el.querySelector(host.id==='mainScreen'?'.world':'#whiteboardSurface'):host.el);items[first.id].parent={...parent,x:(r.left-hr.left)/hr.width,y:(r.top-hr.top)/hr.height};}
+    for(let i=1;i<column.length;i++)items[column[i].id].dock={target:column[i-1].id,side:'bottom'};
+    refresh();
+  }
+  function extractOne(entry){
+    const p=items[entry.id],r=areaRect(entry.el),upper=p.dock?.side==='bottom'?p.dock.target:null;
+    const below=entries.filter(other=>items[other.id]?.dock?.target===entry.id&&items[other.id].dock.side==='bottom').sort((a,b)=>areaRect(a.el).top-areaRect(b.el).top);
+    for(const other of entries){const d=items[other.id]?.dock;if(d?.target===entry.id)delete items[other.id].dock;}
+    const next=below[0];
+    if(next&&!locked[next.id]){
+      if(upper)items[next.id].dock={target:upper,side:'bottom'};
+      else{if(p.parent)items[next.id].parent=structuredClone(p.parent);moveTo(next,r.left,r.top);}
+    }
+    for(let i=1;i<below.length;i++)if(!locked[below[i].id])items[below[i].id].dock={target:below[i-1].id,side:'bottom'};
+    delete p.dock;delete p.parent;refresh();
+  }
+  function releaseFixedFollowers(entry){for(const other of entries)if(locked[other.id]&&ancestors(other.id).has(entry.id)){delete items[other.id].dock;delete items[other.id].parent;}}
   function snapshot(){return {version:2,items:structuredClone(items),appearance:{...appearance},colors:{...colors},locked:{...locked},visible:Object.fromEntries(entries.map(e=>[e.id,!e.el.hidden])),preset,automatic};}
   function persist(){
     try{localStorage.setItem('klassenampel-modules',JSON.stringify(snapshot()));}catch{}
@@ -287,12 +315,17 @@
       detachVisible();
       detach(entry);
       adoptChildren(entry);
-      drag={x:event.clientX,y:event.clientY,width:rect.width,height:rect.height,dx:event.clientX-rect.left,dy:event.clientY-rect.top,initial:structuredClone(items[entry.id]),layout:structuredClone(items),rects:Object.fromEntries(entries.filter(shown).map(other=>[other.id,areaRect(other.el)])),cancelState,moved:false};
+      if(!resize)normalizeColumn(entry);
+      const connected=entry.el.dataset.connection==='connected';
+      if(!resize)gripFocus={id:entry.id,mode:connected&&gripFocus?.id===entry.id?'single':'group'};
+      drag={x:event.clientX,y:event.clientY,width:rect.width,height:rect.height,dx:event.clientX-rect.left,dy:event.clientY-rect.top,initial:structuredClone(items[entry.id]),layout:structuredClone(items),rects:Object.fromEntries(entries.filter(shown).map(other=>[other.id,areaRect(other.el)])),cancelState,moved:false,extracted:false,single:!resize&&gripFocus?.mode==='single',excluded:!resize&&gripFocus?.mode==='single'?dockGroup(entry.id):new Set()};
       items[entry.id].z=entry.id==='mainScreen'?1:++topLayer;
       handle.setPointerCapture(event.pointerId);event.preventDefault();event.stopPropagation();refresh();
     };
     handle.onpointermove=event=>{
       if(!drag)return;
+      if(!drag.moved&&Math.hypot(event.clientX-drag.x,event.clientY-drag.y)<4)return;
+      if(!drag.moved){items=structuredClone(drag.layout);if(drag.single)extractOne(entry);else if(!resize)releaseFixedFollowers(entry);drag.layout=structuredClone(items);}
       drag.moved=true;items=structuredClone(drag.layout);refresh();
       const p=items[entry.id],rect=root.getBoundingClientRect(),width=root.clientWidth;
       if(!resize){delete p.parent;delete p.dock;}
@@ -306,13 +339,14 @@
       if(resize&&!event.altKey)snap(entry,true);
       else if(event.altKey)delete p.dock;
       refresh();if(!resize)assignParent(entry);refresh();
-      const inserted=!resize&&insertion(entry,drag.rects);if(!inserted&&!event.altKey&&!resize){snap(entry,false,Boolean(parentFor(entry)));if(!p.dock)assignParent(entry);}
+      const inserted=!resize&&insertion(entry,drag.rects,drag.excluded);if(!inserted&&!event.altKey&&!resize){snap(entry,false,Boolean(parentFor(entry)),drag.excluded);if(!p.dock)assignParent(entry);}
       refresh();settle(entry);dropTargets(entry);
     };
     const end=event=>{
       if(!drag)return;
       if(event.type==='pointercancel')load(drag.cancelState);
       else if(drag.moved){assignParent(entry);settle(entry);}
+      if(drag.moved&&drag.single)gripFocus=null;
       drag=null;clearTargets();entry.el.classList.remove('module-snapped');refresh();persist();
     };
     handle.onpointerup=end;handle.onpointercancel=end;handle.onlostpointercapture=end;
@@ -322,6 +356,7 @@
       remember();automatic=false;
       event.preventDefault();event.stopPropagation();detachVisible();detach(entry);
       adoptChildren(entry);
+      if(!resize){normalizeColumn(entry);if(gripFocus?.id===entry.id&&gripFocus.mode==='single')extractOne(entry);else releaseFixedFollowers(entry);}
       const p=items[entry.id],step=event.shiftKey?30:10,width=root.clientWidth;
       delete p.dock;
       delete p.parent;
@@ -348,13 +383,14 @@
     entry.el.addEventListener('pointerdown',()=>{entries.forEach(e=>e.el.classList.toggle('module-selected',e===entry));});
     bind(handle,entry,false);bind(size,entry,true);
   }
+  document.addEventListener('pointerdown',event=>{if(!event.target.closest('.move-grip')){gripFocus=null;refresh();}},true);
   function prepareExport(clone){
     for(const entry of [...entries].reverse()){
       const home=clone.querySelector('[data-module-home="'+entry.id+'"]');
       const el=clone.querySelector('[data-board="'+entry.id+'"]');
       if(home&&el){home.before(el);home.remove();}
       if(el){
-        el.classList.remove('free-module','movable-module','module-snapped','module-connected');delete el.dataset.connection;
+        el.classList.remove('free-module','movable-module','module-snapped','module-connected','module-solo');delete el.dataset.connection;
         for(const key of ['width','height','left','top','zIndex'])el.style[key]='';
         el.style.removeProperty('--connection-color');el.style.removeProperty('--module-opacity');el.style.removeProperty('--module-accent');el.style.removeProperty('background-color');el.classList.remove('module-selected','module-locked');
       }
@@ -368,6 +404,7 @@
     clone.querySelector('main').style.minHeight='';clone.querySelector('main').classList.remove('free-layout');
   }
   function load(saved){
+    const wasRestoring=restoring;restoring=true;gripFocus=null;
     for(const entry of [...entries].reverse())restoreEntry(entry);items={};
     for(const entry of entries){entry.el.style.backgroundColor='';}
     appearance={};colors={};locked={};visible={};automatic=saved?.automatic===true;preset=['world','task','board'].includes(saved?.preset)?saved.preset:'world';
@@ -384,7 +421,7 @@
       if(['mainScreen','whiteboard'].includes(p.parent?.target)&&p.parent.target!==id&&Number.isFinite(p.parent.x)&&Number.isFinite(p.parent.y))items[id].parent={target:p.parent.target,...(p.parent.surface===true?{surface:true}:{}),x:clamp(p.parent.x,0,1),y:clamp(p.parent.y,0,1)};
       topLayer=Math.max(topLayer,items[id].z);
     }
-    $('layoutPreset').value=preset;syncFocusButton();refresh();
+    $('layoutPreset').value=preset;syncFocusButton();restoring=wasRestoring;refresh();
   }
   function openMenu(){ syncChoices();$('workspaceMenu').hidden=false;$('menuToggle').setAttribute('aria-expanded','true'); }
   function closeMenu(){ $('workspaceMenu').hidden=true;$('menuToggle').setAttribute('aria-expanded','false'); }
