@@ -252,7 +252,7 @@
     };
   });
   function taskExtras(){
-    const modes={silent:['✎','Stillarbeit'],pair:['👥','Partnerarbeit'],group:['👥','Gruppenarbeit']};
+    const modes={silent:['✎','Stillarbeit'],pair:['👥','Partnerarbeit'],group:['👥','Gruppenarbeit'],plenum:['◉','Plenum']};
     const [icon,label]=modes[$('work').value]||modes.silent;
     $('workModeIcon').textContent=icon;$('workModeLabel').textContent=label;
     $('workModeBadge').setAttribute('aria-label','Arbeitsform: '+label+'. Klicken zum Wechseln.');
@@ -264,7 +264,7 @@
     taskExtras();try{localStorage.setItem('klassenampel-task-extras',JSON.stringify({text:$('followUpTask').value,showFollowUp:$('showFollowUp').checked,showWorkMode:$('showWorkMode').checked,showCountdownProgress:$('showCountdownProgress').checked}));}catch{}
   }
   $('work').addEventListener('change',taskExtras);
-  $('workModeBadge').onclick=()=>{const modes=['silent','pair','group'];$('work').value=modes[(modes.indexOf($('work').value)+1)%modes.length];$('work').dispatchEvent(new Event('change'));};
+  $('workModeBadge').onclick=()=>{const modes=['silent','pair','group','plenum'];$('work').value=modes[(modes.indexOf($('work').value)+1)%modes.length];$('work').dispatchEvent(new Event('change'));};
   $('followUpTask').oninput=saveTaskExtras;
   for(const id of ['showWorkMode','showFollowUp','showCountdownProgress'])$(id).addEventListener('change',saveTaskExtras);
   function visibility() {
@@ -279,8 +279,9 @@
   function snapshot() {
     countdown();
     return {
-      version:1,appVersion:'0.6.6',task:task.value,followUpTask:$('followUpTask').value,layout,moduleState,countdownMinutes:Number($('countdownMinutes').value),remaining,countdownTotal,
+      version:1,appVersion:'0.7.0',task:task.value,followUpTask:$('followUpTask').value,layout,moduleState,countdownMinutes:Number($('countdownMinutes').value),remaining,countdownTotal,
       game:window.klassenampel.snapshot(),
+      phases:window.lessonPhases?.snapshot()??{version:1,items:[],active:-1},
       controls:Object.fromEntries(controls.map(id=>[id,$(id).type==='checkbox'?$(id).checked:$(id).value])),
       projector:document.body.classList.contains('projector'),
       screensaver:document.body.classList.contains('screensaver'),
@@ -294,11 +295,12 @@
     if(!config||config.version!==1) return;
     stopAlarm();
     window.initialModuleLayout=config.moduleLayout??(config.board?.active?config.board:{version:1,items:{}});
+    window.initialLessonPhases=config.phases??{version:1,items:[],active:-1};
     window.initialWhiteboardState=config.whiteboard??{version:1,objects:[]};
     $('followUpTask').value=typeof config.followUpTask==='string'?config.followUpTask.slice(0,2000):'';
     $('showWorldName').checked=config.controls?.showWorldName===true;
     $('showWorkMode').checked=config.controls?.showWorkMode!==false;
-    $('showFollowUp').checked=config.controls?.showFollowUp===true;
+    $('showFollowUp').checked=config.controls?.showFollowUp!==false;
     $('showCountdownProgress').checked=config.controls?.showCountdownProgress!==false;
     if(typeof config.task==='string') task.value=config.task.slice(0,2000);
     if(!config.controls?.penaltyProfile&&['primary','college'].includes(config.controls?.age)){$('penaltyProfile').value=config.controls.age;$('penaltyProfile').dispatchEvent(new Event('change'));}
@@ -337,6 +339,7 @@
     visibility();countdown();syncNeutralOptions();
     window.moduleLayout?.restore(window.initialModuleLayout);
     window.whiteboard?.restore(window.initialWhiteboardState);
+    window.lessonPhases?.restore(window.initialLessonPhases);
   }
   const libraryKey='klassenampel-view-library';
   let library=[],undoOpen=null;
@@ -401,6 +404,7 @@
     window.moduleLayout?.prepareExport(clone);
     window.whiteboard?.prepareExport(clone);
     clone.querySelector('#viewConfig')?.remove();
+    clone.querySelector('#phaseDialog').removeAttribute('open');
     clone.querySelector('#worldPickerDialog').removeAttribute('open');clone.querySelector('#worldPickerToggle').setAttribute('aria-expanded','false');
     const data=document.createElement('script');data.id='viewConfig';data.type='application/json';
     data.textContent=JSON.stringify(snapshot()).replaceAll('<','\\u003c');
@@ -437,7 +441,7 @@
       task.value=localStorage.getItem('klassenampel-task')||'';
       const extras=JSON.parse(localStorage.getItem('klassenampel-task-extras')||'null');
       $('followUpTask').value=typeof extras?.text==='string'?extras.text.slice(0,2000):'';
-      $('showFollowUp').checked=extras?.showFollowUp===true;
+      $('showFollowUp').checked=extras?.showFollowUp!==false;
       $('showWorkMode').checked=extras?.showWorkMode!==false;
       $('showCountdownProgress').checked=extras?.showCountdownProgress!==false;
       const stored=JSON.parse(localStorage.getItem('klassenampel-layout')||'null');

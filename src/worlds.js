@@ -16,28 +16,28 @@ const worlds = {
     title: 'Städtebau', cue: 'Vom Dorf zur Stadt',
     sky: ['#4f96d5','#ffd5ad'], ground: ['#6e9b88','#4b8b80','#486761'],
     finds: ['Wohnhaus','Bäckerei','Stadtpark','Schule','Rathaus','Hochhaus'],
-    extras: ['Straßenlaternen','Stadtbäume','Zebrastreifen','Marktstände','Brunnen','Lichterkette'],
+    extras: ['Straßenlaternen','Stadtbäume','Zebrastreifen','Marktstände','Brunnen','Lichterkette',"Dachgarten","Solardach","Belebter Stadtpark","Bäckerei-Markise","Blumenkästen","Parkcafé","Marktfahnen","Fassadenkunst","Dachantenne","Pflanzkübel","Parkskulptur","Lichterstadt"],
     action: 'Stadtlichter einschalten', event: 'Die Fenster leuchten und die Stadt bekommt Abendverkehr.'
   },
   space: {
     title: 'Weltraum', cue: 'Aufbruch ins Sternenmeer',
     sky: ['#141838','#30245e'], ground: ['#302555','#3b3368','#524b7e'],
     finds: ['Ringplanet','Mondbasis','Satellit','Observatorium','Komet','Raumstation'],
-    extras: ['Landebaken','Mondkrater','Sternbild','Eisfeld','Frachtkapseln','Nordlicht'],
+    extras: ['Landebaken','Mondkrater','Sternbild','Eisfeld','Frachtkapseln','Nordlicht',"Solarfeld","Vorratslager","Mondrover","Gewächshaus","Funkmast","Basisradar","Stationsdock","Forschungssonde","Astronaut","Meteoritenfeld","Flugkorridor","Blauer Heimatplanet"],
     action: 'Flugmanöver starten', event: 'Das Raumschiff dreht mit einer leuchtenden Spur ab.'
   },
   fantasy: {
     title: 'Fantasy', cue: 'Das Tal der Drachen',
     sky: ['#665ac0','#f7adba'], ground: ['#7865aa','#4e637f','#334c73'],
     finds: ['Zauberturm','Pilzdorf','Kristallhain','Burg','Drache','Sternentor'],
-    extras: ['Weglaternen','Pilzlichtung','Kristallbrücke','Burgbanner','Drachennest','Sternenpfad'],
+    extras: ['Weglaternen','Pilzlichtung','Kristallbrücke','Burgbanner','Drachennest','Sternenpfad',"Turmuhr","Rankenhäuser","Kristallblüten","Brückengeländer","Burglichter","Talvögel","Dorfbrunnen","Drachenjunges","Tor-Runen","Dorfgirlande","Turmfeuer","Sternendrache"],
     action: 'Drachenzeichen senden', event: 'Ein Drache folgt dem Zeichen aus dem Tal.'
   },
   nature: {
     title: 'Natur', cue: 'Ein Wald wächst heran',
     sky: ['#4c96a8','#ffe1a0'], ground: ['#8bb374','#4e9062','#326752'],
     finds: ['Obstbaum','Blumenwiese','Teich','Bienenstock','Fuchs','Baumhaus'],
-    extras: ['Frühlingsblüten','Gewässerpflanzen','Trittsteine','Wilder Kräutergarten','Fuchsbau','Glühwürmchen'],
+    extras: ['Frühlingsblüten','Gewässerpflanzen','Trittsteine','Wilder Kräutergarten','Fuchsbau','Glühwürmchen',"Singvögel","Seerosen","Schmetterlingswiese","Insektenhotel","Totholzbiotop","Waldpilze","Vogelnest","Teichfrösche","Kräuterblüten","Bachbrücke","Fuchsfamilie","Goldene Waldlichtung"],
     action: 'Schmetterlinge locken', event: 'Schmetterlinge sammeln sich über der Lichtung.'
   }
 };
@@ -45,7 +45,7 @@ const worlds = {
 function discoveryLimit(world) { return worlds[world].finds.length+worlds[world].extras.length; }
 function discoveryName(world,index) {
   return [...worlds[world].finds,...worlds[world].extras][index]
-    ?? 'Riff vollständig entwickelt';
+    ?? 'Alle Freischaltungen erreicht';
 }
 
 function createWorldRenderer(canvas) {
@@ -388,6 +388,7 @@ function createWorldRenderer(canvas) {
     box(-2,-7,4,14,ink,2);
   }
   function bauhausCity(w,h,t,count,night) {
+    night=night||count>=24;
     g.save();
     g.scale(w/1000,h/600);
     const paper=night?'#253646':'#e9e4d8';
@@ -524,6 +525,18 @@ function createWorldRenderer(canvas) {
       trail(cable,charcoal,1);
       for(let i=0;i<cable.length;i+=2) oval(cable[i][0],cable[i][1]+4,3,4,night?'#ffe2a3':yellow);
     }
+    // Upgrade the existing blocks and park while keeping both road lanes free.
+    if(count>=13) for(let i=0;i<5;i++){box(118+i*17,329,12,5,'#758c68');oval(124+i*17,327,6,4,'#86a274');}
+    if(count>=14) for(let i=0;i<4;i++){shape([[693+i*20,363],[703+i*20,357],[718+i*20,357],[708+i*20,363]],blue);trail([[701+i*20,359],[709+i*20,359]],'#a6c8c0',1);}
+    if(count>=15) for(const [x,y]of [[483,418],[533,440]]){oval(x,y-9,3,3,charcoal);box(x-2,y-6,4,8,red);trail([[x,y+2],[x-3,y+8],[x,y+2],[x+3,y+8]],charcoal,1.5);}
+    if(count>=16){box(283,415,88,5,red);for(let i=0;i<8;i++)box(283+i*11,415,5,5,cream);}
+    if(count>=17) for(let i=0;i<3;i++){box(146,379+i*22,39,4,'#748d68');for(let j=0;j<4;j++)oval(151+j*9,377+i*22,2,2,i%2?yellow:red);}
+    if(count>=18){oval(539,411,11,4,cream);box(538,413,2,10,charcoal);box(522,411,4,9,red);box(552,411,4,9,blue);}
+    if(count>=19) for(let i=0;i<3;i++){box(703+i*32,418,1,13,charcoal);shape([[704+i*32,418],[716+i*32,422],[704+i*32,426]],i%2?blue:red);}
+    if(count>=20){box(751,405,17,13,blue);oval(759,411,5,5,yellow);box(751,419,17,3,red);}
+    if(count>=21){trail([[835,228],[835,205],[825,214],[845,214]],charcoal,2);oval(835,204,2,2,red);}
+    if(count>=22) for(const x of [88,265,898]){box(x,443,15,12,'#b4a58c');oval(x+7,440,9,5,'#688c79');}
+    if(count>=23){box(454,439,12,5,cream);box(456,420,4,19,blue);oval(461,419,6,6,red);}
     function vehicle(phase,color,back=false) {
       const x=back?1030-phase*1090:phase*1090-50;
       cast(x,back?479:509,1,()=>{
@@ -699,8 +712,20 @@ function createWorldRenderer(canvas) {
       if(extra>=4) shape([[665,552],[694,522],[727,552],[715,560]],'#a3bdc4');
       if(extra>=5) for(let i=0;i<3;i++){box(375+i*22,493,17,17,'#c7b697');box(380+i*22,496,7,4,'#4e6775');}
       if(extra>=6) for(let i=0;i<6;i++) trail([[55+i*25,295],[180+i*18,267],[335+i*20,290]],'#87bcb512',8);
+      // The base expands along its supply route; orbit and ground traffic stay separate.
+      if(count>=13) for(let i=0;i<3;i++){shape([[45+i*25,513],[53+i*25,502],[72+i*25,505],[65+i*25,516]],'#47788b');trail([[54+i*25,504],[63+i*25,514]],'#a3c6c3',1);}
+      if(count>=14){box(188,492,28,21,'#b7b5a8');box(192,496,20,9,'#516c7d');trail([[216,506],[243,506]],'#c4c0aa',4);}
+      if(count>=15){const x=647+Math.sin(t*.1)*8;box(x-13,504,27,9,'#c6bda8');box(x-5,495,12,10,'#8baeb0');for(const dx of [-8,9])oval(x+dx,515,5,5,'#364557');}
+      if(count>=16){trail([[164,498],[239,500]],'#9aaea4',3);dome(139,497,.8);for(let i=0;i<3;i++)reeds(126+i*10,492,'#7ba78b',.18);}
+      if(count>=17){box(622,469,3,39,'#c5c6b8');trail([[623,476],[612,464],[634,464]],'#88b5bd',2);glow(623,463,7,'#c5e0bb88');}
+      if(count>=18){oval(290,472,15,5,'#6e9c9b');trail([[278,472],[302,472],[290,472],[299,464]],'#b2d8bc',1);}
+      if(count>=19){box(867,393,30,7,'#c6baa0');box(895,384,5,23,'#819da6');oval(898,389,2,2,'#dbe7be');}
+      if(count>=20){const x=505+Math.sin(t*.14)*24,y=156+Math.cos(t*.14)*8;box(x-5,y-6,10,12,'#d5cab3');box(x-22,y-3,15,6,'#557e99');box(x+7,y-3,15,6,'#557e99');}
+      if(count>=21){const x=470+Math.sin(t*.2)*12;oval(x,493,4,5,'#dbddcd');box(x-4,498,8,10,'#c6d3ca');trail([[x,508],[x-4,514],[x,508],[x+4,514]],'#b0bdb8',2);}
+      if(count>=22)for(let i=0;i<6;i++)oval(60+i*20,138+Math.sin(i)*10,5+i%3,3+i%2,'#a89589');
+      if(count>=24){oval(917,113,29,29,'#80a9b5');g.save();g.beginPath();g.arc(917,113,29,0,Math.PI*2);g.clip();shape([[891,106],[906,91],[920,101],[911,113],[935,119],[925,137],[909,123]],'#a9baa1');g.restore();}
       const a=t*.43,x=420+Math.cos(a)*180,y=362+Math.sin(a)*48;
-      if(active) trail(Array.from({length:15},(_,i)=>[420+Math.cos(a-i*.04)*180,362+Math.sin(a-i*.04)*48]),'#b7d6ce99',3);
+      if(active||count>=23) trail(Array.from({length:15},(_,i)=>[420+Math.cos(a-i*.04)*180,362+Math.sin(a-i*.04)*48]),'#b7d6ce99',3);
       at(x,y,.9,()=>{if(Math.sin(a)>0)g.scale(-1,1);craft(t,'#c6846c');});
     }
     if(key==='fantasy') {
@@ -758,6 +783,18 @@ function createWorldRenderer(canvas) {
       if(extra>=4){box(603,267,2,29,'#cfc1ae');shape([[605,268],[631,276],[605,284]],'#b78679');}
       if(extra>=5){oval(904,542,29,10,'#8f7a78');oval(901,534,8,12,'#e4c6a2');}
       if(extra>=6)for(let i=0;i<7;i++)star(839+i*8,526-i*5,3,'#ebd4a9');
+      if(count>=13){oval(220,409,9,9,'#e1cfb0');trail([[220,409],[220,403],[220,409],[225,412]],'#46526b',1.5);}
+      if(count>=14)for(const [x,y]of [[291,487],[360,473],[340,522]])trail([[x,y],[x-3,y-17],[x+1,y-22]],'#86a582',3);
+      if(count>=15)for(let i=0;i<5;i++){const x=754+i*18;oval(x,558,5,3,'#acc7c3');star(x,554,3,'#e9d5bf');}
+      if(count>=16){trail([[414,450],[450,441],[492,452],[528,458]],'#c9c6b0',2);for(let i=0;i<5;i++)trail([[414+i*28,450+i*2],[414+i*28,461+i*2]],'#c9c6b0',2);}
+      if(count>=17)for(const [x,y]of [[551,351],[600,318],[650,351]]){oval(x,y,5,7,'#e2cb8c');glow(x,y,13,'#e2cb8c25');}
+      if(count>=18)for(let i=0;i<3;i++){const x=330+Math.sin(t*.25+i)*36,y=270+i*10;trail([[x-5,y],[x,y+Math.sin(t*2+i)*3],[x+5,y]],'#c6bca5',1.5);}
+      if(count>=19){oval(394,513,13,6,'#b6b9b3');oval(394,510,10,3,'#7eaaa7');trail([[384,508],[384,496],[404,496],[404,508]],'#a89b89',2);}
+      if(count>=20)at(903,526,.25,()=>dragon(t*.65,'#b0c1a0'));
+      if(count>=21)for(let i=0;i<5;i++)star(838+Math.cos(i*1.25)*32,458+Math.sin(i*1.25)*44,3,'#d9dfba');
+      if(count>=22){trail([[291,468],[323,475],[360,458]],'#b3b598',1);for(let i=0;i<6;i++)shape([[297+i*10,470-i],[304+i*10,470-i],[300+i*10,477-i]],i%2?'#aab9a4':'#c6a29c');}
+      if(count>=23){oval(220,340,4,7,'#edcc91');glow(220,340,24,'#edcc9133');}
+      if(count>=24){const pts=[[363,100],[409,79],[448,111],[484,89],[517,112],[556,88]];trail(pts,'#c9d2bc55',1);for(const [x,y]of pts)star(x,y,3,'#dfdfc4');}
       for(let i=0;i<13;i++)glow(90+rnd(i)*820,420+rnd(i+3)*105+Math.sin(t+i)*4,4,'#e7cf9544');
       if(count>=5||active) {
         const a=t*.32;
@@ -809,10 +846,21 @@ function createWorldRenderer(canvas) {
       if(extra>=4)for(let i=0;i<9;i++)reeds(357+i*12,526+rnd(i)*8,'#9baf86',.35);
       if(extra>=5){oval(715,529,30,15,'#9a866d');oval(715,529,16,11,'#495d52');}
       if(extra>=6)for(let i=0;i<16;i++)glow(280+rnd(i)*540,429+rnd(i+6)*98+Math.sin(t+i)*4,4,'#f8df9a55');
+      if(count>=13)for(let i=0;i<3;i++){const x=244+Math.sin(t*.3+i)*31,y=330+i*12;trail([[x-5,y],[x,y+Math.sin(t*2+i)*3],[x+5,y]],'#627b6b',2);}
+      if(count>=14)for(const [x,y]of [[535,502],[573,489],[603,504]]){oval(x,y,10,4,'#9fb781');oval(x+2,y-2,3,2,'#e8c9bd');}
+      if(count>=16){box(372,493,17,25,'#b49d75');shape([[368,493],[380,483],[393,493]],'#7b7560');for(let i=0;i<6;i++)oval(376+i%2*8,499+Math.floor(i/2)*6,2,2,'#536851');}
+      if(count>=17){trail([[145,505],[185,500]],'#8e8067',12);oval(184,500,7,6,'#c0ab85');oval(184,500,3,3,'#8e8067');}
+      if(count>=18)for(let i=0;i<5;i++){box(109+i*12,490,2,8,'#c3bca1');oval(110+i*12,488,6,3,'#b99081');}
+      if(count>=19){oval(124,403,10,5,'#ad9876');oval(124,401,7,3,'#786e57');oval(122,399,2,3,'#e0d3b4');}
+      if(count>=20)for(const x of [531,606]){oval(x,497,5,3,'#7d9d73');oval(x+2,494,2,2,'#bbce99');}
+      if(count>=21)for(let i=0;i<9;i++)oval(360+i*11,513+Math.sin(i)*3,2,3,i%2?'#d8caa3':'#baa8b1');
+      if(count>=22){trail([[612,535],[630,523],[662,527]],'#bca78b',9);trail([[612,526],[630,514],[662,518]],'#d2c2a0',2);for(let i=0;i<5;i++)trail([[615+i*10,524],[615+i*10,532]],'#bca78b',2);}
+      if(count>=23)for(let i=0;i<2;i++)at(650+Math.sin(t*.3)*66-(Math.cos(t*.3)<0?-1:1)*(44+i*26),543+i*6,.38,()=>{if(Math.cos(t*.3)<0)g.scale(-1,1);fox(t*.65,'#c7a079');});
+      if(count>=24){glow(766,157,120,'#ebc77724');for(let i=0;i<12;i++)oval(154+i*49,466+Math.sin(i)*21,2,2,'#e4ce9166');}
       if(count>=5)at(650+Math.sin(t*.3)*66,535,.85,()=>{
         if(Math.cos(t*.3)<0)g.scale(-1,1);fox(t*.65,'#c28e64');
       });
-      for(let i=0;i<(active?9:2);i++)at(360+Math.sin(t*.6+i*.7)*160+i*15,448+Math.cos(t*.8+i)*29,.45,()=>butterfly(t+i,i%2?'#e6c48a':'#d6b6a1'));
+      for(let i=0;i<(active?9:count>=15?6:2);i++)at(360+Math.sin(t*.6+i*.7)*160+i*15,448+Math.cos(t*.8+i)*29,.45,()=>butterfly(t+i,i%2?'#e6c48a':'#d6b6a1'));
     }
     g.restore();
   }

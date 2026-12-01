@@ -105,6 +105,49 @@ async function verify() {
     assert.equal(await value('penDelay'),'5');
     assert.equal(await value('penStrength'),'medium');
     assert.equal(await value('penCooldown'),'20');
+    if(process.env.WORLD_GROWTH_ONLY) {
+      await send('Emulation.setEmulatedMedia',{features:[{name:'prefers-reduced-motion',value:'reduce'}]});
+      const original=await score();
+      for(const style of ['primary','college']){
+        await change('age','value',style);const cards=[];
+        for(const world of ['aquarium','city','space','fantasy','nature']){
+          await click('[data-world='+world+']');assert.equal(await evaluate('document.getElementById("unlockPreview").options.length'),26);const seen=new Set();
+          for(let stage=0;stage<=24;stage++){await change('unlockPreview','value',String(stage));await step(.1);const frame=await evaluate('document.getElementById("scene").toDataURL()');assert(!seen.has(frame),style+' '+world+' stage '+stage+' must visibly develop');seen.add(frame);if(stage>=12)cards.push({world,stage,src:frame});}
+          await shot('growth-'+style+'-'+world);assert.equal(await score(),original);
+          await send('Emulation.setEmulatedMedia',{features:[]});await step(7);await shot('growth-'+style+'-'+world+'-later');await send('Emulation.setEmulatedMedia',{features:[{name:'prefers-reduced-motion',value:'reduce'}]});
+        }
+        const sheet=await evaluate('(async()=>{const cards='+JSON.stringify(cards)+';const canvas=document.createElement("canvas");canvas.width=2340;canvas.height=700;const c=canvas.getContext("2d");c.fillStyle="#102337";c.fillRect(0,0,2340,700);for(let i=0;i<cards.length;i++){const img=new Image();img.src=cards[i].src;await img.decode();const x=i%13*180,y=Math.floor(i/13)*140;c.imageSmoothingEnabled=false;c.drawImage(img,x,y+20,180,115);c.font="12px system-ui";c.fillStyle="#edf6f6";c.fillText(cards[i].world+" · "+cards[i].stage,x+4,y+14);}return canvas.toDataURL();})()');fs.writeFileSync(path.join(__dirname,'growth-stages-'+style+'.png'),Buffer.from(sheet.split(',')[1],'base64'));
+      }
+      await send('Emulation.setEmulatedMedia',{features:[]});await send('Emulation.setDeviceMetricsOverride',{width:360,height:800,deviceScaleFactor:1,mobile:true});
+      for(const style of ['primary','college']){await change('age','value',style);for(const world of ['city','space','fantasy','nature']){await click('[data-world='+world+']');await change('unlockPreview','value','24');await step(.1);assert.equal(await evaluate('document.documentElement.scrollWidth'),360);await shot('growth-mobile-'+style+'-'+world);}}
+      assert.deepEqual(errors,[]);console.log('WORLD_GROWTH_ONLY: all 250 world/style stages are distinct, preview preserves score, full scenes/motion and 360 px checked.');return;
+    }
+    if(process.env.PHASES_ONLY) {
+      async function fill(id,value){await evaluate('(()=>{const e=document.getElementById('+JSON.stringify(id)+');e.value='+JSON.stringify(value)+';e.dispatchEvent(new Event("input",{bubbles:true}));})()');}
+      assert.equal(await evaluate('document.getElementById("showFollowUp").checked'),true);assert.equal(await evaluate('document.getElementById("taskFollowUp").hidden'),false);
+      await change('duration','value','unlimited');await click('#demo');await click('#play');await click('#countdownStart');
+      await click('#phaseCurrent');assert.equal(await evaluate('document.getElementById("phaseFields").disabled'),true);await click('#phaseAdd');
+      for(const [id,value]of Object.entries({phaseName:'Einstieg',phaseTask:'Beschreibt das Bild.',phaseWork:'plenum',phaseFollowUp:'Formuliert eine Frage.',phaseMinutes:2}))await fill(id,value);
+      await click('#phaseAdd');for(const [id,value]of Object.entries({phaseName:'Phase 1',phaseTask:'Vergleicht eure Ideen.',phaseWork:'pair',phaseFollowUp:'Findet ein Gegenbeispiel.',phaseMinutes:0}))await fill(id,value);
+      await click('#phaseAdd');for(const [id,value]of Object.entries({phaseName:'Sicherung',phaseTask:'Sammelt die Ergebnisse.',phaseWork:'group',phaseMinutes:3}))await fill(id,value);
+      await click('#phaseDuplicate');assert.equal(await evaluate('document.getElementById("phaseList").options.length'),4);await click('#phaseUp');await click('#phaseDown');await click('#phaseDelete');assert.equal(await evaluate('document.getElementById("phaseList").options.length'),3);
+      await shot('phase-editor-desktop');await click('#phaseSave');assert.equal(await label('phaseCurrent'),'Ablauf · 3 Phasen');assert.equal(await label('countdownStart'),'Countdown pausieren');assert.equal(await label('play'),'Pause');
+      await click('#phaseNext');assert.match(await label('phaseCurrent'),/1 \/ 3 · Einstieg/);assert.equal(await value('taskText'),'Beschreibt das Bild.');assert.equal(await label('workModeLabel'),'Plenum');assert.equal(await value('followUpTask'),'Formuliert eine Frage.');assert.equal(await label('countdownDisplay'),'02:00');assert.equal(await label('countdownStart'),'Countdown starten');
+      await fill('taskText','Beschreibt zwei Details.');await click('#countdownStart');await click('#phaseNext');assert.equal(await label('workModeLabel'),'Partnerarbeit');assert.equal(await label('countdownStart'),'Countdown pausieren');
+      await click('#phasePrevious');assert.equal(await value('taskText'),'Beschreibt zwei Details.');await click('#phaseNext');await click('#phaseNext');assert.equal(await label('workModeLabel'),'Gruppenarbeit');assert.equal(await label('countdownDisplay'),'03:00');assert.equal(await evaluate('document.getElementById("phaseNext").disabled'),true);assert.equal(await label('play'),'Pause');
+      const before=await evaluate('classroomView.snapshot()');await click('#phaseCurrent');await fill('phaseTask','Nicht übernehmen');await click('#phaseCancel');assert.deepEqual(await evaluate('lessonPhases.snapshot()'),before.phases);
+      await click('#phaseCurrent');await fill('phaseMinutes',181);await click('#phaseSave');assert.equal(await evaluate('document.getElementById("phaseDialog").open'),true);await click('#phaseCancel');
+      const localPlan=await evaluate('lessonPhases.snapshot()');await send('Page.reload');await sleep(600);assert.deepEqual(await evaluate('lessonPhases.snapshot()'),localPlan);assert.equal(await label('phaseCurrent'),'3 / 3 · Sicherung');
+      await evaluate('document.getElementById("viewName").value="Unterricht mit Phasen"');await click('#saveView');const saved=await evaluate('classroomView.snapshot()');await change('showFollowUp','checked',false);await click('#phasePrevious');await click('#loadView');assert.deepEqual(await evaluate('lessonPhases.snapshot()'),saved.phases);assert.equal(await evaluate('document.getElementById("showFollowUp").checked'),true);
+      await click('#shareView');const shared=await value('shareLink');await click('#phaseCurrent');const exported=await evaluate('classroomView.exportHtml()');assert.equal(await evaluate('new DOMParser().parseFromString(classroomView.exportHtml(),"text/html").getElementById("phaseDialog").hasAttribute("open")'),false);fs.writeFileSync(path.join(__dirname,'phases-test.html'),exported);
+      await send('Page.navigate',{url:pathToFileURL(path.join(__dirname,'phases-test.html')).href});await sleep(600);assert.deepEqual(await evaluate('lessonPhases.snapshot()'),saved.phases);assert.equal(await label('phaseCurrent'),'3 / 3 · Sicherung');await click('#phasePrevious');assert.equal(await label('workModeLabel'),'Partnerarbeit');
+      await send('Page.navigate',{url:shared});await sleep(600);assert.deepEqual(await evaluate('lessonPhases.snapshot()'),saved.phases);await click('#phasePrevious');await shot('phase-live-desktop');
+      await send('Emulation.setDeviceMetricsOverride',{width:320,height:800,deviceScaleFactor:1,mobile:true});await step(.1);await click('#phaseCurrent');await shot('phase-editor-mobile');assert.equal(await evaluate('document.documentElement.scrollWidth'),320);assert(await evaluate('document.getElementById("phaseDialog").scrollWidth<=document.getElementById("phaseDialog").clientWidth'));await click('#phaseCancel');
+      const legacy=structuredClone(saved);delete legacy.phases;delete legacy.controls.showFollowUp;await send('Page.navigate',{url:'about:blank'});await send('Page.navigate',{url:url+'#ansicht='+encodeURIComponent(JSON.stringify(legacy))});await sleep(600);assert.equal(await evaluate('lessonPhases.snapshot().items.length'),0);assert.equal(await evaluate('document.getElementById("showFollowUp").checked'),true);
+      legacy.controls.showFollowUp=false;await send('Page.navigate',{url:'about:blank'});await send('Page.navigate',{url:url+'#ansicht='+encodeURIComponent(JSON.stringify(legacy))});await sleep(600);assert.equal(await evaluate('document.getElementById("taskFollowUp").hidden'),true);
+      await evaluate('lessonPhases.restore({items:[{name:"Alt",task:"Text",work:"unbekannt",minutes:999}],active:99})');assert.equal(await evaluate('lessonPhases.snapshot().active'),-1);assert.equal(await evaluate('lessonPhases.snapshot().items[0].minutes'),180);
+      assert.deepEqual(errors,[]);console.log('PHASES_ONLY: planning, add/copy/order/delete, navigation, live edits, optional time, cancel/validation, Plenum, default follow-up, library/HTML/link/legacy and mobile verified.');return;
+    }
     if(process.env.WORLD_PICKER_ONLY) {
       async function tap(selector){const r=await evaluate('(()=>{const r=document.querySelector('+JSON.stringify(selector)+').getBoundingClientRect();return {x:r.x+r.width/2,y:r.y+r.height/2}})()');await send('Input.dispatchMouseEvent',{type:'mousePressed',...r,button:'left',clickCount:1});await send('Input.dispatchMouseEvent',{type:'mouseReleased',...r,button:'left',clickCount:1});}
       await change('duration','value','unlimited');await click('#demo');await click('#play');await click('#countdownStart');
@@ -293,7 +336,7 @@ async function verify() {
       assert.equal(await label('play'),'Pause');assert.equal(await label('countdownStart'),'Countdown pausieren');assert.equal(await label('timeLeft'),oldTime);
       const rect=selector=>evaluate(`(()=>{const r=document.querySelector(${JSON.stringify(selector)}).getBoundingClientRect();return {x:r.x,y:r.y,width:r.width,height:r.height}})()`);
       assert((await rect('#whiteboardModule')).y<(await rect('[data-board=mainScreen]')).y);
-      await click('#workModeBadge');assert.equal(await label('workModeLabel'),'Gruppenarbeit');await click('#workModeBadge');assert.equal(await label('workModeLabel'),'Stillarbeit');await click('#workModeBadge');assert.equal(await label('workModeLabel'),'Partnerarbeit');
+      await click('#workModeBadge');assert.equal(await label('workModeLabel'),'Gruppenarbeit');await click('#workModeBadge');assert.equal(await label('workModeLabel'),'Plenum');await click('#workModeBadge');assert.equal(await label('workModeLabel'),'Stillarbeit');await click('#workModeBadge');assert.equal(await label('workModeLabel'),'Partnerarbeit');
       await click('#whiteboardAddText');await evaluate("document.querySelector('.whiteboard-text-field').value='Tafel mit Ebenen';document.querySelector('.whiteboard-text-field').dispatchEvent(new Event('input'))");
       await evaluate("document.getElementById('whiteboardEdit').open=true");
       await click('#whiteboardBold');await click('#whiteboardItalic');await click('#whiteboardUnderline');await change('whiteboardTextFont','value','Georgia');await change('whiteboardTextAlign','value','center');await change('whiteboardFontSize','value','40');await click('[aria-label="Farbe Rot"]');
@@ -377,7 +420,7 @@ async function verify() {
       assert((await evaluate('document.documentElement.scrollWidth'))<=390);
       const legacy=structuredClone(saved);delete legacy.followUpTask;delete legacy.countdownTotal;for(const key of ['showWorkMode','showFollowUp','showCountdownProgress'])delete legacy.controls[key];
       await send('Page.navigate',{url:'about:blank'});await send('Page.navigate',{url:url+'#ansicht='+encodeURIComponent(JSON.stringify(legacy))});await sleep(500);
-      assert.equal(await value('followUpTask'),'');assert(await evaluate("document.getElementById('taskFollowUp').hidden"));assert.equal(await evaluate("document.getElementById('workModeBadge').hidden"),false);assert.equal(await evaluate("document.getElementById('countdownProgress').hidden"),false);
+      assert.equal(await value('followUpTask'),'');assert.equal(await evaluate("document.getElementById('taskFollowUp').hidden"),false);assert.equal(await evaluate("document.getElementById('workModeBadge').hidden"),false);assert.equal(await evaluate("document.getElementById('countdownProgress').hidden"),false);
       assert.deepEqual(errors,[]);console.log('0.5.2: Zeitkorrekturen ohne Pause/Reset, Vorgaben, Zeitbalken, Ablaufalarm, Arbeitsform, Zusatzauftrag, Bibliothek/HTML/Link, alte Ansichten und Mobilansicht geprüft.');return;
     }
     if(process.env.LIBRARY_ONLY) {
@@ -414,7 +457,7 @@ async function verify() {
       assert.deepEqual(errors,[]);console.log('Bibliothek: mehrere Ansichten, direktes Öffnen mit Tafel/Layout/Timer, Rückgängig, Umbenennen/Ersetzen/Löschen, Speicherfehler, Neustart und Altdatenübernahme geprüft.');return;
     }
     if(process.env.VERSION5_ONLY) {
-      assert.equal(await evaluate("document.title"),'KlassenAmpel 0.6.6');
+      assert.equal(await evaluate("document.title"),'KlassenAmpel 0.7.0');
       assert.equal(await evaluate("document.querySelectorAll('[data-board]').length"),5);
       assert(await evaluate("document.querySelector('[data-board=mainScreen]').contains(document.getElementById('roundSettings'))"));
       assert(await evaluate("document.querySelector('[data-board=mainScreen]').contains(document.querySelector('.discovery'))"));

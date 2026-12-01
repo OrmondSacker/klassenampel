@@ -1,5 +1,27 @@
 # Weiterentwicklung
 
+## Version 0.7.0 – Unterrichtsphasen und Ausbau aller Spielwelten
+
+Umgesetzt am 1. Dezember 2026:
+
+- Alle fünf Spielwelten besitzen jetzt 24 dauerhafte Freischaltungen in Verspielt und Retro. Die bisherigen zwölf bleiben erhalten; zwölf neue Ausbaustufen je Städtebau, Weltraum, Fantasy und Natur ergänzen bestehende Gebäude, Lebensräume und Bewegungsbahnen. Vorschau enthält alle Stufen. Nach 720 Grünpunkten ist der Ausbau vollständig; weitere Punkte und unbegrenzte Spielzeit bleiben möglich, ohne Freischaltungen zu wiederholen.
+- Bis zu 30 Unterrichtsphasen im vorhandenen Aufgabenmodul vorbereiten: Name, Aufgabe, Sozialform, Zusatzauftrag und optionale Aufgabenzeit. Kein weiteres bewegliches Modul. „Phasen vorbereiten“ in der Aufgabenbox oder unter Unterricht öffnet die Planung. Phasen hinzufügen, duplizieren, mit Pfeilen sortieren und löschen. „Plan speichern“ übernimmt den Ablauf; „Ab hier starten“ aktiviert die gewählte Phase. Nicht gespeicherte Planänderungen lassen sich mit Abbrechen/X/Escape verwerfen.
+- Während des Unterrichts mit den Pfeilen neben dem Phasennamen vor- und zurückwechseln. Die letzte Phase bleibt stehen; kein zyklischer Neustart. Änderungen am angezeigten Aufgabentext, Zusatzauftrag oder der Sozialform bleiben für diese Phase erhalten. Die Spielrunde und ihre Punkte laufen beim Phasenwechsel weiter.
+- Aufgabenzeit 0 behält den vorhandenen Countdown bei, auch wenn dieser läuft. Eine Vorgabe von 1–180 Minuten setzt beim Phasenwechsel ausschließlich den Aufgaben-Countdown auf diese Zeit und pausiert ihn; Start erfolgt bewusst über die vorhandene Countdown-Taste. Keine automatische Phasenumschaltung oder automatische Zeitplanung implementiert.
+- Sozialform „Plenum“ ergänzt Stillarbeit, Partnerarbeit und Gruppenarbeit. Das Plenum nutzt zunächst dieselben Pegelgrenzen wie Gruppenarbeit (60/88 Prozent), weiterhin manuell anpassbar.
+- Pläne und aktive Phase werden lokal gespeichert sowie in benannte Ansichten, HTML-Export und Ansichtslinks aufgenommen. Beim Öffnen einer gespeicherten Ansicht gelten die vorhandenen Pausenregeln. Alte Ansichten ohne Phasen laden einen leeren Plan und übernehmen keinen fremden lokalen Ablauf. Die Planung ist als eigene Quelle src/phases.js gekapselt und wird in die Einzeldatei eingebettet.
+- „Fertig? Dann …“ ist für neue Ansichten und Altdaten ohne ausdrücklichen Wert standardmäßig eingeschaltet. Ein gespeichertes false bleibt erhalten. Der Zusatzauftrag bleibt einklappbar und kann unter Anzeigen im Detail abgeschaltet werden.
+
+Neue Freischaltungen (Stufen 13–24):
+
+- Städtebau: Dachgarten, Solardach, Belebter Stadtpark, Bäckerei-Markise, Blumenkästen, Parkcafé, Marktfahnen, Fassadenkunst, Dachantenne, Pflanzkübel, Parkskulptur, Lichterstadt.
+- Weltraum: Solarfeld, Vorratslager, Mondrover, Gewächshaus, Funkmast, Basisradar, Stationsdock, Forschungssonde, Astronaut, Meteoritenfeld, Flugkorridor, Blauer Heimatplanet.
+- Fantasy: Turmuhr, Rankenhäuser, Kristallblüten, Brückengeländer, Burglichter, Talvögel, Dorfbrunnen, Drachenjunges, Tor-Runen, Dorfgirlande, Turmfeuer, Sternendrache.
+- Natur: Singvögel, Seerosen, Schmetterlingswiese, Insektenhotel, Totholzbiotop, Waldpilze, Vogelnest, Teichfrösche, Kräuterblüten, Bachbrücke, Fuchsfamilie, Goldene Waldlichtung.
+
+Geprüft: alle 250 Kombinationen aus Welt, Grafikstil und Stufe 0–24 mit sichtbarem Unterschied je Stufe; Vollausbau und mobile Darstellung; Planbearbeitung/-wechsel, lokale Wiederherstellung, Bibliothek, HTML, Link, Altdaten, Countdown/Alarm, Standard-Zusatzauftrag, Tafel/PDF und normaler Mikrofon-/Spiel-/Konsequenzablauf. Mikrofonprüfung mit simuliertem Eingangssignal; keine Aussage über ein bestimmtes Schulgerät.
+
+
 ## Version 0.6.6 – direkte Weltauswahl
 
 Umgesetzt am 1. Dezember 2026: Eigener Knopf „Welten“ in der schmalen Kopfzeile. Öffnet eine kompakte Auswahl aller fünf Spielwelten, Neutral und Lavalampe mit kleinen eingebetteten SVG-Symbolen. Aktuelle Welt und Grafikstil sind markiert; Verspielt/Retro können direkt umgeschaltet werden. Auswahl schließt nach dem Weltwechsel, Escape und Schließen-X funktionieren. Punkte, laufende Spielrunde, Aufgaben-Countdown und Modulanordnung bleiben beim Wechsel erhalten. Beim Verlassen von Neutral endet der neutrale Bildschirmschoner. Bestehende Auswahl in den Einstellungen bleibt erhalten. Kein zusätzliches bewegliches Modul. Export startet mit geschlossener Weltauswahl.

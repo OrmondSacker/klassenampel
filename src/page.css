@@ -443,3 +443,21 @@ main {padding-top:8px;}
 @media(max-width:380px){.masthead .actions{gap:3px;}.masthead .actions button{padding:4px 5px;font-size:.75rem;}#swapFocus::after{font-size:.75rem;}.masthead{gap:5px;padding-inline:5px;}}
 
 @media(max-width:450px){.quick-world-grid button{position:relative;flex-direction:column;justify-content:center;gap:4px;padding:8px;min-height:88px;font-size:.88rem;text-align:center;}.quick-world-grid .world-check{position:absolute;top:5px;right:8px;}}
+
+/* Phase navigation stays inside the task module; preparation has one focused editor. */
+.phase-bar {display:flex;align-items:center;gap:5px;margin:6px 0 8px;min-width:0;}
+.phase-bar button {min-height:34px;padding:4px 8px;font-size:.85rem;}
+#phaseCurrent {flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:left;background:transparent;}
+#phasePrevious,#phaseNext {font-size:1.35rem;line-height:1;width:34px;flex:none;}
+#phaseDialog {width:min(760px,calc(100vw - 24px));max-height:calc(100dvh - 24px);padding:16px;overflow:auto;background:#172c40;color:#edf6f6;border:1px solid #6f96a8;border-radius:16px;}
+#phaseDialog::backdrop {background:#06121caf;}
+.phase-heading {position:sticky;top:-16px;display:flex;align-items:center;justify-content:space-between;gap:12px;margin:-16px -16px 16px;padding:12px 16px;background:#172c40;z-index:2;border-bottom:1px solid #48627a;}
+.phase-heading h2 {margin:0;font-size:1.05rem;}.phase-heading button {flex:none;min-width:38px;}
+.phase-editor-grid {display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);gap:16px;}
+#phaseList {width:100%;height:220px;padding:6px;}#phaseList option {padding:8px;white-space:normal;overflow-wrap:anywhere;}
+#phaseFields {min-width:0;border:1px solid #48627a;border-radius:10px;padding:12px;}
+#phaseFields label {display:block;margin:10px 0 5px;}#phaseFields input,#phaseFields textarea,#phaseFields select {width:100%;min-width:0;font:inherit;}
+#phaseFields input {padding:8px;background:#102337;color:#edf6f6;border:1px solid #48627a;border-radius:8px;}
+.phase-dialog-actions {position:sticky;bottom:-16px;margin:10px -16px -16px;padding:12px 16px;background:#172c40;border-top:1px solid #48627a;z-index:1;}
+.phase-list-tools {gap:5px;flex-wrap:wrap;}.phase-list-tools button {padding:6px 8px;font-size:.85rem;}
+@media(max-width:550px){.phase-editor-grid{grid-template-columns:minmax(0,1fr);}#phaseList{height:135px;}.phase-heading h2{font-size:.95rem;}.phase-dialog-actions button{font-size:.82rem;padding:6px 8px;}}

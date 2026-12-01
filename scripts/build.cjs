@@ -9,5 +9,5 @@ const page = read('page.html')
   .replace('/* LOGO_ICON */',()=>Buffer.from(logo).toString('base64'))
   .replace('/* PDF_RUNTIME */',()=>JSON.stringify(pdfRuntime))
   .replace('/* STYLE */', () => '\n'+read('page.css'))
-  .replace('/* SCRIPT */', () => '\n'+read('retro.js')+'\n\n'+read('worlds.js')+'\n\n'+read('app.js')+'\n\n'+read('classroom.js')+'\n\n'+read('modules.js')+'\n\n'+read('whiteboard.js'));
+  .replace('/* SCRIPT */', () => '\n'+read('retro.js')+'\n\n'+read('worlds.js')+'\n\n'+read('app.js')+'\n\n'+read('classroom.js')+'\n\n'+read('phases.js')+'\n\n'+read('modules.js')+'\n\n'+read('whiteboard.js'));
 fs.writeFileSync(path.join(__dirname,'../index.html'),page);

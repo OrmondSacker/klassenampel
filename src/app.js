@@ -3,7 +3,7 @@
   const $ = id => document.getElementById(id);
   const clamp = (value,min,max) => Math.max(min,Math.min(max,value));
   const DISCOVERY = 30;
-  const profiles = {silent:[35,65],pair:[48,78],group:[60,88]};
+  const profiles = {silent:[35,65],pair:[48,78],group:[60,88],plenum:[60,88]};
   const levels = ['green','yellow','red'];
   const modes = ['primary','college'];
   const penaltyIds = ['penEnabled','penPoints','penWorld','penDelay','penStrength','penCooldown'];
