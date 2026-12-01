@@ -25,7 +25,7 @@ async function verify() {
   for(let i=0;i<samples;i++) wave.writeInt16LE(Math.round(8192*Math.sin(i*2*Math.PI*440/48000)),44+i*2);
   fs.writeFileSync(toneFile,wave);
   const browser = spawn(edge,[
-    '--headless=new','--remote-debugging-port=0','--user-data-dir='+profile,'--no-first-run',
+    '--headless=new','--disable-sync','--remote-debugging-port=0','--user-data-dir='+profile,'--no-first-run',
     '--no-default-browser-check','--disable-background-networking','--no-proxy-server',
     '--use-fake-ui-for-media-stream','--use-fake-device-for-media-stream',
     '--use-file-for-fake-audio-capture='+toneFile,'about:blank'
@@ -39,7 +39,7 @@ async function verify() {
     }
     assert(port,'Edge DevTools did not start');
     const targets=await fetch('http://127.0.0.1:'+port+'/json/list').then(response=>response.json());
-    ws=new WebSocket(targets.find(target=>target.type==='page').webSocketDebuggerUrl);
+    ws=new WebSocket((targets.find(target=>target.type==='page'&&target.url==='about:blank')||targets.find(target=>target.type==='page'&&!target.url.startsWith('edge://'))).webSocketDebuggerUrl);
     await new Promise((resolve,reject)=>{
       ws.onopen=resolve; ws.onerror=reject;
     });
