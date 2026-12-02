@@ -3,7 +3,7 @@
   'use strict';
   const $=id=>document.getElementById(id), key='klassenampel-lesson-phases';
   const dialog=$('phaseDialog'), works=['silent','pair','group','plenum'];
-  let plan={version:1,name:'',items:[],active:-1}, draft=[], selected=-1, applying=false;
+  let plan={version:1,name:'',items:[],active:-1}, draft=[], selected=-1, applying=false,draftOverview={enabled:true,text:''};
   const libraryKey='klassenampel-plan-library';let library=[],currentSavedId=null,undoLesson=null;
   const fields={name:$('phaseName'),task:$('phaseTask'),work:$('phaseWork'),followUp:$('phaseFollowUp'),minutes:$('phaseMinutes')};
   const newId=()=>globalThis.crypto?.randomUUID?.()??'phase-'+Date.now()+'-'+Math.random().toString(36).slice(2);
@@ -11,9 +11,9 @@
     const seen=new Set(), items=Array.isArray(value?.items)?value.items.slice(0,30).filter(p=>p&&typeof p==='object').map((p,i)=>{
       let id=typeof p.id==='string'?p.id.slice(0,100):newId();
       if(seen.has(id))id=newId();seen.add(id);
-      return {id,name:typeof p.name==='string'?p.name.slice(0,80):'Phase '+(i+1),task:typeof p.task==='string'?p.task.slice(0,2000):'',work:works.includes(p.work)?p.work:'silent',followUp:typeof p.followUp==='string'?p.followUp.slice(0,2000):'',minutes:Number.isInteger(p.minutes)?Math.max(0,Math.min(180,p.minutes)):0};
+      return {id,name:typeof p.name==='string'?p.name.slice(0,80):'Phase '+(i+1),task:typeof p.task==='string'?p.task.slice(0,2000):'',work:works.includes(p.work)?p.work:'silent',followUp:typeof p.followUp==='string'?p.followUp.slice(0,2000):'',autoNext:p.autoNext===true,minutes:Number.isInteger(p.minutes)?Math.max(0,Math.min(180,p.minutes)):0};
     }):[];
-    return {version:1,name:typeof value?.name==='string'?value.name.slice(0,80):'',items,active:Number.isInteger(value?.active)&&value.active>=0&&value.active<items.length?value.active:-1};
+    return {version:1,name:typeof value?.name==='string'?value.name.slice(0,80):'',overview:{enabled:value?.overview?.enabled!==false,text:typeof value?.overview?.text==='string'?value.overview.text.slice(0,2000):''},items,active:Number.isInteger(value?.active)&&value.active>=0&&value.active<items.length?value.active:-1};
   }
   function persist(){try{localStorage.setItem(key,JSON.stringify({...plan,libraryId:currentSavedId}));}catch{$('phaseEditorStatus').textContent='Speicherung im Browser nicht möglich. Bitte die Ansicht als HTML exportieren.';}}
   function render(){
@@ -24,14 +24,20 @@
     $('phaseCurrent').title='Phasenplan bearbeiten';
     $('phaseCurrent').setAttribute('aria-label',current?'Aktuelle Phase: '+current.name+'. Phasenplanung öffnen.':'Unterrichtsphasen vorbereiten');
     $('phasePrevious').hidden=$('phaseNext').hidden=!hasPlan;
-    $('phasePrevious').disabled=plan.active<=0;
+    $('phasePrevious').disabled=plan.active<=(plan.overview.enabled?-1:0);
     $('phaseNext').disabled=plan.active===plan.items.length-1;
     $('lessonPlanReset').disabled=!hasPlan;
     $('lessonPlanSelect').replaceChildren(new Option('Plan laden …',''),...library.map(entry=>new Option(entry.name,entry.id)));$('lessonPlanSelect').value=currentSavedId||'';
+    const overview=hasPlan&&plan.active===-1&&plan.overview.enabled;
+    $('taskModule').dataset.overview=String(overview);$('taskLabel').textContent=overview?'Ablauf':'Eure Aufgabe';
+    for(const [edge,normal]of [['phaseEdgePrevious','phasePrevious'],['phaseEdgeNext','phaseNext']]){$(edge).hidden=!hasPlan||$(normal).disabled;$(edge).disabled=$(normal).disabled;}
+    $('timerAutoNext').disabled=!current||plan.active===plan.items.length-1;$('timerAutoNext').checked=current?.autoNext===true;
     $('phaseNext').title=plan.active<0?'Erste Phase starten':plan.active===plan.items.length-1?'Letzte Phase erreicht':'Nächste Phase';
   }
   function capture(){
-    if(applying||!plan.items[plan.active])return;
+    if(applying)return;
+    if(plan.active===-1&&plan.items.length&&plan.overview.enabled){const value=$('taskText').value;if(value!==overviewText())plan.overview.text=value.slice(0,2000);return;}
+    if(!plan.items[plan.active])return;
     Object.assign(plan.items[plan.active],{task:$('taskText').value,work:$('work').value,followUp:$('followUpTask').value});
   }
   function applyContent(phase){
@@ -42,10 +48,13 @@
       $('work').value=phase.work;$('work').dispatchEvent(new Event('change'));
     }finally{applying=false;}
   }
-  function activate(index){
+  function overviewText(){return plan.overview.text||plan.items.map((p,i)=>(i+1)+'. '+(p.name.trim()||'Phase '+(i+1))).join('\n');}
+  function showOverview(){applyContent({task:overviewText(),followUp:'',work:$('work').value});}
+  function activate(index,automatic=false,skipCapture=false){
+    if(index===-1&&plan.overview.enabled&&plan.items.length){if(!skipCapture)capture();plan.active=-1;showOverview();render();persist();return;}
     if(!Number.isInteger(index)||!plan.items[index])return;
-    capture();plan.active=index;const phase=plan.items[index];applyContent(phase);
-    if(phase.minutes>0){$('countdownMinutes').value=phase.minutes;$('countdownMinutes').dispatchEvent(new Event('change'));}
+    if(!skipCapture)capture();plan.active=index;const phase=plan.items[index];applyContent(phase);
+    if(!automatic&&phase.minutes>0){$('countdownMinutes').value=phase.minutes;$('countdownMinutes').dispatchEvent(new Event('change'));}
     render();persist();
     $('announcement').textContent='Phase '+(index+1)+': '+(phase.name||'Phase')+'.';
   }
@@ -56,19 +65,30 @@
     $('phaseList').replaceChildren(...draft.map((p,i)=>new Option((i+1)+' · '+(p.name.trim()||'Phase '+(i+1)),String(i))));
     $('phaseList').value=String(selected);$('phaseFields').disabled=!item;
     for(const [name,field]of Object.entries(fields))field.value=item?item[name]:name==='work'?'silent':name==='minutes'?0:'';
+    $('phaseAutoNext').checked=item?.autoNext===true;$('phaseAutoNext').disabled=!item||selected===draft.length-1;
+    $('phaseAutoAll').checked=draft.length>1&&draft.slice(0,-1).every(p=>p.autoNext);
     $('phaseAdd').disabled=draft.length>=30;
     for(const id of ['phaseDuplicate','phaseDelete','phaseStart'])$(id).disabled=!item||(id==='phaseDuplicate'&&draft.length>=30);
     $('phaseUp').disabled=selected<=0;$('phaseDown').disabled=selected<0||selected>=draft.length-1;
   }
   function open(){
     $('phasePreparation').open=true;
-    capture();draft=structuredClone(plan.items);selected=plan.active>=0?plan.active:draft.length?0:-1;
+    capture();draft=structuredClone(plan.items);draftOverview=structuredClone(plan.overview);$('phaseOverviewEnabled').checked=draftOverview.enabled;$('phaseOverviewText').value=draftOverview.text;selected=plan.active>=0?plan.active:draft.length?0:-1;
     $('workspaceMenu').hidden=true;$('menuToggle').setAttribute('aria-expanded','false');
     editor();dialog.showModal();(draft.length?$('phaseName'):$('phaseAdd')).focus();
   }
   $('phaseCurrent').onclick=open;
   $('phaseJump').onchange=()=>{activate(Number($('phaseJump').value));render();};
   $('phasePrevious').onclick=()=>activate(plan.active-1);
+  $('phaseEdgePrevious').onclick=()=>activate(plan.active-1);$('phaseEdgeNext').onclick=()=>activate(plan.active+1);
+  $('taskText').addEventListener('pointermove',event=>{const r=$('taskText').getBoundingClientRect();$('taskText').classList.toggle('edge-left',event.clientX-r.left<40);$('taskText').classList.toggle('edge-right',r.right-event.clientX<40);});
+  $('taskText').addEventListener('pointerleave',()=>{$('taskText').classList.remove('edge-left','edge-right');});
+  $('timerAutoNext').onchange=()=>{const p=plan.items[plan.active];if(p){p.autoNext=$('timerAutoNext').checked;persist();render();}};
+  $('phaseOverviewEnabled').onchange=()=>draftOverview.enabled=$('phaseOverviewEnabled').checked;
+  $('phaseOverviewText').oninput=()=>draftOverview.text=$('phaseOverviewText').value;
+  $('phaseOverviewReset').onclick=()=>{draftOverview.text='';$('phaseOverviewText').value='';};
+  $('phaseAutoNext').onchange=()=>{if(draft[selected])draft[selected].autoNext=$('phaseAutoNext').checked;editor();};
+  $('phaseAutoAll').onchange=()=>{draft.forEach(p=>p.autoNext=$('phaseAutoAll').checked);editor();};
   $('phaseNext').onclick=()=>activate(plan.active+1);
   $('phaseList').onchange=()=>{selected=Number($('phaseList').value);editor();};
   for(const [name,field]of Object.entries(fields))field.addEventListener('input',()=>{
@@ -79,7 +99,7 @@
   });
   $('phaseAdd').onclick=()=>{
     if(draft.length>=30)return;
-    draft.push({id:newId(),name:draft.length?'Phase '+draft.length:'Einstieg',task:'',work:'silent',followUp:'',minutes:0});
+    draft.push({id:newId(),name:draft.length?'Phase '+draft.length:'Einstieg',task:'',work:'silent',followUp:'',minutes:0,autoNext:false});
     selected=draft.length-1;editor();$('phaseName').focus();$('phaseName').select();
   };
   $('phaseDuplicate').onclick=()=>{if(!draft[selected]||draft.length>=30)return;draft.splice(selected+1,0,{...draft[selected],id:newId(),name:(draft[selected].name+' – Kopie').slice(0,80)});selected++;editor();};
@@ -89,9 +109,9 @@
   function commit(start){
     if(!$('phaseFields').disabled&&!fields.minutes.reportValidity())return;
     const activeId=plan.items[plan.active]?.id;
-    plan=sanitize({name:plan.name,items:draft,active:draft.findIndex(p=>p.id===activeId)});
-    if(start){plan.active=-1;activate(selected);}
-    else {if(plan.items[plan.active])applyContent(plan.items[plan.active]);render();persist();}
+    plan=sanitize({name:plan.name,overview:draftOverview,items:draft,active:draft.findIndex(p=>p.id===activeId)});
+    if(start){activate(selected,false,true);}
+    else {if(plan.items[plan.active])applyContent(plan.items[plan.active]);else if(plan.overview.enabled&&plan.items.length)showOverview();render();persist();}
     dialog.close();
   }
   $('phaseSave').onclick=()=>commit(false);$('phaseStart').onclick=()=>commit(true);
@@ -102,7 +122,7 @@
   function rememberLesson(){undoLesson=structuredClone(window.classroomView.snapshot());$('lessonPlanUndo').hidden=false;}
   function replacePlan(value,id=null){
     rememberLesson();plan=sanitize(value);plan.active=-1;currentSavedId=id;
-    if(plan.items.length)activate(0);else {applyContent({task:'',followUp:'',work:$('work').value});render();persist();}
+    if(plan.items.length){if(plan.overview.enabled){showOverview();render();persist();}else activate(0);}else {applyContent({task:'',followUp:'',work:$('work').value});render();persist();}
     $('lessonPlanSaveFields').hidden=true;if(dialog.open)dialog.close();
   }
   $('lessonPlanSelect').onchange=()=>{
@@ -142,8 +162,7 @@
   };
   $('phaseExport').onclick=()=>{
     if(!$('phaseFields').disabled&&!fields.minutes.reportValidity())return;
-    const url=URL.createObjectURL(new Blob([window.lessonPhases.exportPlan()],{type:'application/json'})),a=document.createElement('a');
-    a.href=url;a.download='klassenampel-plan-'+(plan.name.replace(/[^a-zA-Z0-9äöüÄÖÜß_-]+/g,'-')||'unterricht')+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+    void window.classroomFiles.save(new Blob([window.lessonPhases.exportPlan()],{type:'application/json'}),'klassenampel-plan-'+(plan.name.replace(/[^a-zA-Z0-9äöüÄÖÜß_-]+/g,'-')||'unterricht')+'.json');
   };
   $('phaseImport').onclick=()=>$('phaseFile').click();
   $('phaseFile').onchange=async()=>{
@@ -161,18 +180,20 @@
     }
   }catch{}
   window.lessonPhases={
+    onCountdownEnd:()=>{const current=plan.items[plan.active],next=plan.items[plan.active+1];if(!current?.autoNext||!next)return null;activate(plan.active+1,true);return next.minutes;},
     snapshot:()=>{capture();return {...structuredClone(plan),libraryId:currentSavedId};},
     prepareExport:clone=>{
       clone.querySelector('#lessonPlanSelect').replaceChildren(new Option('Plan laden …',''));
       clone.querySelector('#lessonPlanSaveFields').hidden=true;clone.querySelector('#lessonPlanName').removeAttribute('value');
       clone.querySelector('#lessonPlanStatus').textContent='';clone.querySelector('#lessonPlanStatus').hidden=true;clone.querySelector('#lessonPlanUndo').hidden=true;
       clone.querySelector('#phaseList').replaceChildren();
+      clone.querySelector('#phaseOverviewText').value='';clone.querySelector('#phaseOverviewText').textContent='';
       for(const id of ['phaseName','phaseTask','phaseFollowUp','phaseMinutes']){const field=clone.querySelector('#'+id);field.value='';field.textContent='';field.removeAttribute('value');}
     },
-    exportPlan:()=>JSON.stringify({type:'klassenampel-lesson-plan',version:1,name:plan.name,plan:sanitize({name:plan.name,items:dialog.open?draft:plan.items,active:-1})},null,2),
-    restore:value=>{undoLesson=null;$('lessonPlanUndo').hidden=true;planNotice('');plan=sanitize(value);currentSavedId=library.some(entry=>entry.id===value?.libraryId)?value.libraryId:null;render();persist();if(dialog.open)dialog.close();}
+    exportPlan:()=>JSON.stringify({type:'klassenampel-lesson-plan',version:1,name:plan.name,plan:sanitize({name:plan.name,overview:dialog.open?draftOverview:plan.overview,items:dialog.open?draft:plan.items,active:-1})},null,2),
+    restore:value=>{undoLesson=null;$('lessonPlanUndo').hidden=true;planNotice('');plan=sanitize(value);if(plan.active===-1&&plan.items.length&&plan.overview.enabled)showOverview();currentSavedId=library.some(entry=>entry.id===value?.libraryId)?value.libraryId:null;render();persist();if(dialog.open)dialog.close();}
   };
   let initial=window.initialLessonPhases;
   if(initial===undefined)try{initial=JSON.parse(localStorage.getItem(key)||'null');}catch{}
-  plan=sanitize(initial);currentSavedId=library.some(entry=>entry.id===initial?.libraryId)?initial.libraryId:null;render();
+  plan=sanitize(initial);if(plan.active===-1&&plan.items.length&&plan.overview.enabled)showOverview();currentSavedId=library.some(entry=>entry.id===initial?.libraryId)?initial.libraryId:null;render();
 })();

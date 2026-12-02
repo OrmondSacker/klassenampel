@@ -128,11 +128,17 @@
   function countdown() {
     if(running) {
       remaining=Math.max(0,(deadline-Date.now())/1000);
-      if(!remaining) {
-        running=false;
-        $('countdownStatus').textContent='Die Aufgabenzeit ist abgelaufen.';
-        void soundAlarm();
+      let expired=false,transitions=0;
+      while(running&&remaining<=0&&transitions++<30){
+        expired=true;running=false;$('countdownStatus').textContent='Die Aufgabenzeit ist abgelaufen.';
+        const minutes=window.lessonPhases?.onCountdownEnd()??null;
+        if(Number.isFinite(minutes)&&minutes>0){
+          // Anchor the next deadline to the expired one, including delayed background ticks.
+          $('countdownMinutes').value=minutes;countdownTotal=minutes*60;deadline+=countdownTotal*1000;
+          remaining=Math.max(0,(deadline-Date.now())/1000);running=true;$('countdownStatus').textContent='Nächste Phase läuft';
+        }else if(minutes===0){remaining=0;$('countdownStatus').textContent='Nächste Phase ohne Zeitvorgabe · Timer pausiert';}
       }
+      if(expired)void soundAlarm();
     }
     const n=Math.ceil(remaining);
     $('countdownDisplay').textContent=String(Math.floor(n/60)).padStart(2,'0')+':'+String(n%60).padStart(2,'0');
@@ -307,7 +313,7 @@
   function snapshot() {
     countdown();
     return {
-      version:1,appVersion:'0.8.6',followUpPreferenceVersion:1,theme:document.documentElement.dataset.theme,task:task.value,followUpTask:$('followUpTask').value,layout,moduleState,countdownMinutes:Number($('countdownMinutes').value),remaining,countdownTotal,countdownRunning:running,
+      version:1,appVersion:'0.9.0',followUpPreferenceVersion:1,theme:document.documentElement.dataset.theme,task:task.value,followUpTask:$('followUpTask').value,layout,moduleState,countdownMinutes:Number($('countdownMinutes').value),remaining,countdownTotal,countdownRunning:running,
       game:window.klassenampel.snapshot(),
       phases:window.lessonPhases?.snapshot()??{version:1,items:[],active:-1},
       controls:Object.fromEntries(controls.map(id=>[id,$(id).type==='checkbox'?$(id).checked:$(id).value])),
@@ -435,6 +441,7 @@
     window.moduleLayout?.prepareExport(clone);
     window.whiteboard?.prepareExport(clone);
     window.lessonPhases?.prepareExport(clone);
+    window.classroomFiles?.prepareExport(clone);
     clone.querySelector('#viewConfig')?.remove();
     clone.querySelector('#phaseDialog').removeAttribute('open');
     clone.querySelector('#worldPickerDialog').removeAttribute('open');clone.querySelector('#worldPickerToggle').setAttribute('aria-expanded','false');
@@ -447,10 +454,8 @@
     return '<!doctype html>\n'+clone.outerHTML;
   }
   $('exportView').onclick=()=>{
-    const url=URL.createObjectURL(new Blob([exportHtml()],{type:'text/html;charset=utf-8'}));
-    const a=document.createElement('a');a.href=url;a.download='klassenampel-ansicht.html';
-    document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),10000);
-    notice('HTML exportiert. Auf dem anderen Gerät öffnen oder als index.html online veröffentlichen.');
+    void window.classroomFiles.save(new Blob([exportHtml()],{type:'text/html;charset=utf-8'}),'klassenampel-ansicht.html');
+    notice('HTML für die Übertragung erstellt. Der gewählte Speicherort wird verwendet.');
   };
   $('shareView').onclick=()=>{
     if(!['http:','https:'].includes(location.protocol)){

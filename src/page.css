@@ -572,3 +572,17 @@ button {transition:background-color .12s,border-color .12s;}
 /* Keep swatches independent of themed button backgrounds, including hover. */
 #whiteboardModule .whiteboard-palette button {background:var(--swatch);width:32px;min-width:32px;height:32px;min-height:32px;padding:0;flex:none;border:2px solid #8da6b6;}
 #whiteboardModule .whiteboard-palette button:hover,#whiteboardModule .whiteboard-palette button:focus-visible {background:var(--swatch);outline:2px solid currentColor;outline-offset:1px;}
+
+.task-text-wrap{position:relative;}
+.task-text-wrap #taskText{display:block;width:100%;}
+.phase-edge{position:absolute;top:50%;transform:translateY(-50%);width:28px;min-height:44px;padding:0;opacity:0;transition:opacity .15s;z-index:2;}
+.phase-edge.previous{left:2px;}.phase-edge.next{right:2px;}
+.task-text-wrap:has(#taskText.edge-left) .previous,.task-text-wrap:has(#taskText.edge-right) .next,.phase-edge:hover,.phase-edge:focus-visible{opacity:1;}
+[data-overview=true] #taskFollowUp,[data-overview=true] #workModeBadge{display:none;}
+#phaseOverviewSettings textarea{width:100%;font-size:1rem;}
+.timer-phase-auto{display:block;font-size:.85rem;margin:10px 0;}
+@media(hover:none){.phase-edge{opacity:.85;}}
+
+#phaseDialog label:has(input[type=checkbox]){display:flex;align-items:flex-start;gap:7px;margin:10px 0;font-size:.86rem;line-height:1.35;}
+#phaseDialog input[type=checkbox],.timer-phase-auto input[type=checkbox]{width:18px;height:18px;min-height:18px;flex:none;margin:0;}
+#phaseDialog label[for=phaseList]{display:block;margin:10px 0 5px;}
