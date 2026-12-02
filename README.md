@@ -1,5 +1,9 @@
 # KlassenAmpel
 
+## Version 0.8.2 – Reihenfolge im Aufgabenmodul
+
+Oben stehen Aufgabentext und der standardmäßig sichtbare, aufgeklappte Zusatzauftrag „Wenn fertig, dann …“. Darunter folgen Phasenwahl und Sozialform/Planauswahl, zuletzt die einklappbare Phasenvorbereitung. Bewusst gespeicherte Sichtbarkeit und Faltzustände bleiben beim Laden erhalten.
+
 ## Version 0.8.1 – sichtbare Farbauswahl
 
 Behoben: Die Schnellfarben der Tafel behalten ihre tatsächliche Farbe im Hell- und Dunkelmodus, auch beim Darüberfahren und Tastaturfokus. Allgemeine Schaltflächenfarben hatten die Farbfelder im hellen Modus überdeckt. Kompakte Farbfelder und Bedienung geprüft.
