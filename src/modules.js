@@ -7,6 +7,7 @@
   document.querySelectorAll('details').forEach((el,i)=>{
     if(!el.id)el.id=el.dataset.board?'details-'+el.dataset.board:'details-view-'+i;
   });
+  const moduleSettingsTargets={microphone:'details-calibration',mainScreen:'details-worldPicker',task:'appearanceSettings',countdown:'countdownSettings',whiteboard:'appearanceSettings'};
   const entries=Array.from(document.querySelectorAll('[data-board]'),el=>({id:el.dataset.board,el,home:null}));
   const depth=el=>{let n=0;for(let p=el.parentElement;p;p=p.parentElement)n++;return n;};
   entries.sort((a,b)=>depth(b.el)-depth(a.el));
@@ -393,8 +394,8 @@
     size.className='module-size';size.textContent='↘';size.type='button';
     size.setAttribute('aria-label',(names[entry.id]||entry.id)+' Größe ändern');size.title='Größe ändern';
     host.append(size);
-    const properties=document.createElement('button');properties.type='button';properties.className='module-properties';properties.textContent='⋯';properties.setAttribute('aria-label',(names[entry.id]||entry.id)+' gestalten');
-    properties.title=(names[entry.id]||entry.id)+' einstellen';properties.setAttribute('aria-controls','appearanceSettings');
+    const properties=document.createElement('button');properties.type='button';properties.className='module-properties';properties.textContent='⋯';properties.setAttribute('aria-label',(names[entry.id]||entry.id)+' Einstellungen öffnen');
+    properties.title=(names[entry.id]||entry.id)+' einstellen';properties.setAttribute('aria-controls',moduleSettingsTargets[entry.id]||'appearanceSettings');
     properties.onclick=()=>openModuleSettings(entry.id,properties);host.append(properties);
     entry.el.addEventListener('pointerdown',()=>{entries.forEach(e=>e.el.classList.toggle('module-selected',e===entry));});
     bind(handle,entry,false);bind(size,entry,true);
@@ -450,11 +451,19 @@
   function openMenu(){ menuReturnFocus=null;syncChoices();$('workspaceMenu').hidden=false;$('menuToggle').setAttribute('aria-expanded','true'); }
   let menuReturnFocus=null;
   function openModuleSettings(id,trigger){
-    selectAppearance(id);openMenu();menuReturnFocus=trigger;
-    const section=$('appearanceSettings'),menu=$('workspaceMenu');section.open=true;
-    const heading=menu.querySelector('.menu-heading');
-    menu.scrollTop+=section.getBoundingClientRect().top-menu.getBoundingClientRect().top-heading.getBoundingClientRect().height-16;
-    $('moduleColor').focus({preventScroll:true});
+    selectAppearance(id);
+    const section=$(moduleSettingsTargets[id]||'appearanceSettings'),menu=$('workspaceMenu');
+    if(menu.contains(section)){
+      openMenu();menuReturnFocus=trigger;section.open=true;
+      const heading=menu.querySelector('.menu-heading');
+      menu.scrollTop+=section.getBoundingClientRect().top-menu.getBoundingClientRect().top-heading.getBoundingClientRect().height-16;
+      section.querySelector('summary').focus({preventScroll:true});
+    }else{
+      if(!menu.hidden)closeMenu();
+      const entry=entries.find(entry=>entry.id===id);
+      if(entry?.el.querySelector(':scope > .module-body')?.hidden)entry.el.querySelector('[data-collapse]').click();
+      section.open=true;section.scrollIntoView({block:'center',behavior:'instant'});section.querySelector('summary').focus({preventScroll:true});
+    }
   }
   function closeMenu(){ $('workspaceMenu').hidden=true;$('menuToggle').setAttribute('aria-expanded','false');const target=menuReturnFocus;menuReturnFocus=null;target?.focus({preventScroll:true}); }
   $('menuToggle').onclick=()=>{if($('workspaceMenu').hidden)openMenu();else closeMenu();};

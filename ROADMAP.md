@@ -1,5 +1,9 @@
 # Weiterentwicklung
 
+## Version 0.8.5 – passende Einstellungen je Modul
+
+Drei Punkte: Ampel → Mikrofonabgleich, Spielwelt → Weltauswahl, Aufgabe → Aufgabe gestalten, Tafel → Tafel gestalten, Countdown → Timer einstellen direkt im Modul. Der Timer wird dafür gegebenenfalls ausgeklappt. Der Einstellungszugang in der Startleiste öffnet weiterhin das vollständige Grundeinstellungsmenü. Die vorherige pauschale Weiterleitung aller Module zur Gestaltung ist ersetzt.
+
 ## Version 0.8.4 – direkter Weg zu Moduleinstellungen
 
 Die drei Punkte öffnen „[Modul] gestalten“ im zentralen Menü, wählen das angeklickte Modul aus und scrollen den Bereich unter die feste Menüleiste. Farbe, Transparenz und Fixierung sind direkt erreichbar. Schließen/Escape führt den Tastaturfokus zum auslösenden Modul zurück.

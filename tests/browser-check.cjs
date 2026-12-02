@@ -142,16 +142,20 @@ async function verify() {
     }
     if(process.env.MODULE_SETTINGS_ONLY) {
       await evaluate('document.querySelectorAll("[data-module-choice]").forEach(el=>{el.checked=true;el.dispatchEvent(new Event("change"))})');
+      const targets={task:'appearanceSettings',countdown:'countdownSettings',microphone:'details-calibration',whiteboard:'appearanceSettings',mainScreen:'details-worldPicker'};
       for(const width of [1280,320]){
         await send('Emulation.setDeviceMetricsOverride',{width,height:900,deviceScaleFactor:1,mobile:width===320});await sleep(150);
-        for(const id of ['task','countdown','microphone','whiteboard','mainScreen']){
-          const before=await evaluate('moduleLayout.snapshot()');await evaluate('document.querySelector('+JSON.stringify('[data-board="'+id+'"] .module-properties')+').click()');await sleep(100);
-          assert.equal(await evaluate('document.getElementById("workspaceMenu").hidden'),false);assert.equal(await value('appearanceTarget'),id);assert.equal(await evaluate('document.getElementById("appearanceSettings").open'),true);
-          assert(await evaluate('(()=>{const section=document.getElementById("appearanceSettings").getBoundingClientRect(),menu=document.getElementById("workspaceMenu").getBoundingClientRect(),head=document.querySelector(".menu-heading").getBoundingClientRect();return section.top>=head.bottom&&section.top<menu.bottom-50;})()'));
+        for(const [id,target]of Object.entries(targets)){
+          const before=await evaluate('moduleLayout.snapshot()');await evaluate('document.querySelector('+JSON.stringify('[data-board="'+id+'"] .module-properties')+').click()');await sleep(150);
+          assert.equal(await evaluate('document.getElementById('+JSON.stringify(target)+').open'),true);assert.equal(await value('appearanceTarget'),id);
+          if(id==='countdown'){assert.equal(await evaluate('document.getElementById("workspaceMenu").hidden'),true);continue;}
+          assert.equal(await evaluate('document.getElementById("workspaceMenu").hidden'),false);
+          assert(await evaluate('(()=>{const section=document.getElementById('+JSON.stringify(target)+').getBoundingClientRect(),menu=document.getElementById("workspaceMenu").getBoundingClientRect(),head=document.querySelector(".menu-heading").getBoundingClientRect();return section.top>=head.bottom&&section.top<menu.bottom-50;})()'));
           assert.deepEqual(await evaluate('moduleLayout.snapshot()'),before);await click('#menuClose');assert.equal(await evaluate('document.activeElement.closest("[data-board]").dataset.board'),id);
         }
+        await click('#menuToggle');assert.equal(await evaluate('document.getElementById("workspaceMenu").hidden'),false);assert.equal(await evaluate('document.getElementById("details-sharing").closest("#workspaceMenu")!==null'),true);await click('#menuClose');
       }
-      assert.deepEqual(errors,[]);console.log('MODULE_SETTINGS_ONLY: all five modules target selected settings under sticky heading at desktop/mobile; layout and return focus preserved.');return;
+      assert.deepEqual(errors,[]);console.log('MODULE_SETTINGS_ONLY: per-module destinations, full toolbar menu, desktop/mobile and focus verified.');return;
     }
     if(process.env.TASK_ORDER_ONLY) {
       assert.equal(await evaluate('document.getElementById("showFollowUp").checked'),true);assert.equal(await evaluate('document.getElementById("taskFollowUp").hidden'),false);assert.equal(await evaluate('document.getElementById("taskFollowUp").open'),true);
