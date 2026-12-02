@@ -474,3 +474,15 @@ main {padding-top:8px;}
 #countdownProgress::-moz-progress-bar {background:#8aead7;}
 #countdownModule.finished #countdownRing {stroke:#ff8194;}
 @media(prefers-reduced-motion:reduce){#countdownRing{transition:none;}}
+
+/* Direct plan and phase choices remain part of the task module. */
+#phaseJump {flex:1;min-width:0;width:0;min-height:34px;padding:4px;font-size:.85rem;}
+#phaseBar[data-planned=true] #phaseCurrent {flex:0 0 30px;width:30px;padding:4px;text-align:center;}
+.lesson-plan-tools {display:flex;align-items:center;gap:4px;margin:6px 0;min-width:0;}
+.lesson-plan-tools select,.lesson-plan-tools input {flex:1;min-width:0;width:0;min-height:32px;padding:4px;font:inherit;font-size:.8rem;}
+.lesson-plan-tools input {background:#102337;color:#edf6f6;border:1px solid #48627a;border-radius:8px;}
+.lesson-plan-tools button {flex:none;min-height:32px;padding:4px 6px;font-size:.8rem;}
+#lessonPlanReset,#lessonPlanNew {width:30px;font-size:1.05rem;}
+.lesson-plan-feedback {display:flex;align-items:center;gap:5px;flex-wrap:wrap;}
+#lessonPlanStatus {margin:3px 0;font-size:.78rem;overflow-wrap:anywhere;}
+#lessonPlanUndo {min-height:28px;padding:3px 6px;font-size:.78rem;}

@@ -297,7 +297,7 @@
   function snapshot() {
     countdown();
     return {
-      version:1,appVersion:'0.7.2',task:task.value,followUpTask:$('followUpTask').value,layout,moduleState,countdownMinutes:Number($('countdownMinutes').value),remaining,countdownTotal,
+      version:1,appVersion:'0.7.3',task:task.value,followUpTask:$('followUpTask').value,layout,moduleState,countdownMinutes:Number($('countdownMinutes').value),remaining,countdownTotal,countdownRunning:running,
       game:window.klassenampel.snapshot(),
       phases:window.lessonPhases?.snapshot()??{version:1,items:[],active:-1},
       controls:Object.fromEntries(controls.map(id=>[id,$(id).type==='checkbox'?$(id).checked:$(id).value])),
@@ -422,6 +422,7 @@
     const clone=document.documentElement.cloneNode(true);
     window.moduleLayout?.prepareExport(clone);
     window.whiteboard?.prepareExport(clone);
+    window.lessonPhases?.prepareExport(clone);
     clone.querySelector('#viewConfig')?.remove();
     clone.querySelector('#phaseDialog').removeAttribute('open');
     clone.querySelector('#worldPickerDialog').removeAttribute('open');clone.querySelector('#worldPickerToggle').setAttribute('aria-expanded','false');
@@ -447,7 +448,14 @@
     $('shareLink').hidden=false;$('shareLink').value=url.href;$('shareLink').select();
     notice(url.href.length>30000?'Der Link ist durch eingebettete Tafelbilder sehr lang. Für die Übertragung dieser Ansicht bitte den HTML-Export verwenden.':'Link kopieren und auf dem anderen Gerät öffnen. Er enthält Aufgabe, Positionen, Einstellungen, Tafelinhalt und Spielstand.');
   };
-  window.classroomView={snapshot,exportHtml};
+  window.classroomView={snapshot,exportHtml,restoreLesson:config=>{
+    stopAlarm();task.value=config.task;$('followUpTask').value=config.followUpTask;
+    task.dispatchEvent(new Event('input'));$('followUpTask').dispatchEvent(new Event('input'));
+    $('work').value=config.controls.work;$('work').dispatchEvent(new Event('change'));
+    $('countdownMinutes').value=config.countdownMinutes;remaining=config.remaining;countdownTotal=config.countdownTotal;
+    running=config.countdownRunning===true;deadline=Date.now()+remaining*1000;
+    $('countdownStatus').textContent=running?'Aufgabenzeit läuft':'Pausiert';countdown();
+  }};
   let config=null;
   try{
     if(location.hash.startsWith('#ansicht=')) config=JSON.parse(decodeURIComponent(location.hash.slice(9)));

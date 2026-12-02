@@ -1,5 +1,18 @@
 # KlassenAmpel
 
+## Version 0.7.3 – direkte Planauswahl und eigene Plansammlung
+
+Umgesetzt am 2. Dezember 2026: Die Aufgabenbox enthält zwei direkte Auswahllisten: oben die einzelnen Unterrichtsphasen, darunter gespeicherte Pläne. Ein Phasensprung oder Planwechsel benötigt kein Einstellungsmenü. Der Stiftknopf öffnet weiterhin die Vorbereitung.
+
+„Speichern“ öffnet direkt in der Aufgabenbox ein Namensfeld. Pläne werden unabhängig von der gesamten Ansicht lokal gespeichert (bis zu 100); erneutes Speichern unter demselben Namen aktualisiert den Plan. Die Auswahl lädt den benannten Plan und beginnt bei seiner ersten Phase. Die vorhandenen Regeln für optionale Phasenzeiten gelten: positive Zeitvorgabe setzt und pausiert nur den Aufgaben-Countdown, 0 behält ihn bei. Spielrunde, Punktestand, Tafel und Modulanordnung bleiben erhalten.
+
+↺ stellt bei einem benannten Plan die gespeicherte Fassung wieder her und beginnt von vorn. Ohne gespeicherte Vorlage beginnt der aktuelle Arbeitsplan von vorn. + erstellt einen leeren Arbeitsplan, ohne die gespeicherte Sammlung zu löschen. „Zurück“ nimmt jeweils den letzten Planwechsel, Neustart oder das Leeren zurück, einschließlich Aufgabe, Sozialform und vorherigem Countdownzustand. Beim Öffnen einer anderen vollständigen Ansicht wird dieser lokale Rückweg verworfen, damit keine fremden Aufgaben/Zeiten zurückgeholt werden.
+
+In der Vorbereitung lassen sich einzelne Pläne über „Plan-Datei speichern / laden“ als eigene Datei übertragen. Import prüft Format und Dateigröße vor dem Wechsel; ein ungültiger Import verändert den Arbeitsplan nicht. Ein geladener Dateiplan wird erst durch ausdrückliches Speichern in die lokale Sammlung aufgenommen. Die Sammlung gehört nicht in HTML-/Linkexporte der gesamten Ansicht: nur der aktuelle Arbeitsplan wird übertragen. Listen anderer Pläne und alte Editorinhalte werden aus der exportierten HTML entfernt. Bestehende Ansichten und Pläne ohne Namen bleiben nutzbar.
+
+Geprüft: direkte Phasen-/Planauswahl, mehrere benannte Pläne, Aktualisieren, Zurücksetzen/Leeren mit Rückweg und laufender Spielrunde/Uhr, eigene Plan-Dateien, ungültige Dateien, Speicherfehler, Sammlung nach Neustart, vollständige Ansichtsexporte ohne fremde Pläne sowie 320-px-Ansicht. Bestehende Phasen- und Timerprüfungen erfolgreich.
+
+
 ## Version 0.7.2 – füllender Zeitbalken, Kreide und Radierer
 
 Umgesetzt am 2. Dezember 2026: Der eigenständige Balken startet leer und füllt sich mit der vergangenen Aufgabenzeit von links nach rechts. Bei Ablauf ist er voll. Kreis, Digitaluhr und der optionale kleine Zusatzbalken zeigen weiterhin Restzeit. Alle Formen nutzen dieselbe Zeitlogik. Der Hauptbalken wird als eigene SVG-Grafik gezeichnet; die anfängliche Fehlermeldung wurde vom Nutzer ausdrücklich zu einem Änderungswunsch für die Füllrichtung korrigiert.
@@ -54,7 +67,7 @@ Stand der Welten: Aquarium 24 dauerhafte Ausbaustufen, Städtebau/Weltraum/Fanta
 Umgesetzt: Die Spielrunde bietet „Ohne Zeitlimit“ und zeigt dann die verstrichene Spielzeit. Pause, Wiederherstellung und Ansichtsexport erhalten diese Wahl; alte Ansichten bleiben zeitbegrenzt. Der separate Aufgaben-Countdown bleibt unverändert. Das Aquarium besitzt 24 dauerhafte Freischaltungen, weiterhin alle 30 Grünpunkte. Fischschwarm, Röhrenwürmer, Seesterne, Anemonenwiese, Putzerfische, Fächerkorallen, Höhlenbewohner, Quallenpaar, Seeigel, Schildkrötenjunges, Schwarmnachwuchs und lebendiges Riff ergänzen die bisherigen zwölf Stufen. Beide Grafikstile stellen diese eigenständig dar. Die Grotte gehört zur Felsbank. Freischaltungen lösen keine wiederkehrenden kurzzeitigen Schwärme mehr aus. Nach vollständigem Ausbau bleiben Bewohner und Dekoration erhalten; Punkte und Spielzeit laufen weiter. Die anderen vier Spielwelten behalten ihre zwölf Ausbaustufen, ohne wiederholte Scheinfreischaltungen. Mehr langfristige Ausbaustufen dieser Welten sind noch offen.
 
 
-Version 0.7.2, Stand 1. Dezember 2026. Die bisherige Version 0.4 wurde in fünf zusammengehörige Arbeitsmodule und ein zentrales Menü überführt.
+Version 0.7.3, Stand 1. Dezember 2026. Die bisherige Version 0.4 wurde in fünf zusammengehörige Arbeitsmodule und ein zentrales Menü überführt.
 
 Die KlassenAmpel ist eine deutschsprachige Web-App für den Unterricht. Sie verbindet eine Mikrofon-Lautstärkeampel mit einer Spielrunde, gemeinsamem Fortschritt, Aufgabenfeld und unabhängigem Aufgaben-Countdown. Sie richtet sich an unterschiedliche Lerngruppen und soll auf Unterrichtsrechnern, interaktiven Tafeln sowie mobilen Geräten nutzbar sein.
 
