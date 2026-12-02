@@ -9,7 +9,7 @@
   let objects=[],selected=null,gesture=null;
   const undo=[];
   const status=message=>$('whiteboardStatus').textContent=message;
-  function snapshot(){return {version:1,objects:structuredClone(objects)};}
+  function snapshot(){return {version:1,objects:structuredClone(objects),eraserMode:$('whiteboardEraserMode').value};}
   function remember(){undo.push(structuredClone(objects));if(undo.length>30)undo.shift();}
   function persist(){
     try{localStorage.setItem('klassenampel-whiteboard',JSON.stringify(snapshot()));}
@@ -97,9 +97,37 @@
       box.style.backgroundColor='rgba(251,246,233,'+(.92*(obj.opacity??1))+')';
     }
   }
+  function paintChalk(ctx,obj){
+    // Reproducible grains: unlike round-capped dashes, gaps remain visible.
+    const grain=clamp(obj.width*.085,.55,1.8),spacing=Math.max(.55,grain*.9),alpha=ctx.globalAlpha;
+    const seed=Math.round(obj.points[0].x*17+obj.points[0].y*31);
+    function noise(n){let a=(n+seed)|0;a=Math.imul(a^(a>>>16),0x45d9f3b);a=Math.imul(a^(a>>>16),0x45d9f3b);return ((a^(a>>>16))>>>0)/4294967296;}
+    let index=0;
+    function stamp(x,y,dx,dy){
+      const width=obj.width*1.25*(.9+Math.sin(index*.11)*.08),columns=Math.max(2,Math.ceil(width/(grain*1.55)));
+      for(let j=0;j<columns;j++){
+        const n=index*131+j*11;if(j!==Math.floor(columns/2)&&noise(n)<.34)continue;
+        const across=((j+.5)/columns-.5)*width+(noise(n+1)-.5)*grain,along=(noise(n+2)-.5)*grain;
+        ctx.globalAlpha=alpha*(.4+noise(n+3)*.6);
+        ctx.fillRect(x+dx*along-dy*across,y+dy*along+dx*across,grain*(.8+noise(n+4)*.7),grain*(.7+noise(n+5)*.8));
+      }
+      index++;
+    }
+    ctx.save();ctx.fillStyle=obj.color;
+    if(obj.points.length===1)stamp(obj.points[0].x,obj.points[0].y,1,0);
+    let travelled=0,next=0;
+    for(let i=1;i<obj.points.length;i++){
+      const a=obj.points[i-1],b=obj.points[i],length=Math.hypot(b.x-a.x,b.y-a.y);if(!length)continue;
+      const dx=(b.x-a.x)/length,dy=(b.y-a.y)/length;
+      while(next<=travelled+length){const offset=next-travelled;stamp(a.x+dx*offset,a.y+dy*offset,dx,dy);next+=spacing;}
+      travelled+=length;
+    }
+    ctx.restore();
+  }
   function paintStroke(ctx,obj){
+    if(obj.brush==='chalk'&&!obj.erase){paintChalk(ctx,obj);return;}
     ctx.strokeStyle=obj.color;ctx.lineWidth=obj.width*(obj.brush==='marker'?1.8:1);ctx.lineCap=obj.brush==='marker'?'butt':'round';ctx.lineJoin='round';
-    ctx.setLineDash(obj.brush==='chalk'?[Math.max(1,obj.width*.35),Math.max(1,obj.width*.3)]:[]);
+    ctx.setLineDash([]);
     ctx.beginPath();obj.points.forEach((p,i)=>i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y));
     if(obj.points.length===1)ctx.lineTo(obj.points[0].x+.01,obj.points[0].y);ctx.stroke();
   }
@@ -115,7 +143,19 @@
       for(const erase of objects.slice(index+1).filter(o=>o.type==='stroke'&&o.erase)){ctx.globalCompositeOperation='destination-out';ctx.globalAlpha=erase.opacity??1;paintStroke(ctx,erase);}
     });
   }
+  function eraseObjectAt(p){
+    const hit=[...objects].reverse().find(obj=>{
+      if(obj.erase)return false;
+      if(obj.type!=='stroke'){const r=bounds(obj);return p.x>=r.x&&p.x<=r.x+r.width&&p.y>=r.y&&p.y<=r.y+r.height;}
+      const radius=obj.width*(obj.brush==='marker'?1.8:obj.brush==='chalk'?1.25:1)/2+4;
+      return obj.points.some((b,i)=>{const a=obj.points[Math.max(0,i-1)],dx=b.x-a.x,dy=b.y-a.y,len=dx*dx+dy*dy,t=len?clamp(((p.x-a.x)*dx+(p.y-a.y)*dy)/len,0,1):0;return Math.hypot(p.x-a.x-t*dx,p.y-a.y-t*dy)<=radius;});
+    });
+    if(!hit)return;
+    if(!gesture.remembered){remember();gesture.remembered=true;}
+    objects=objects.filter(obj=>obj!==hit);selected=null;status('Objekt entfernt. Rückgängig stellt es wieder her.');
+  }
   function draw(){
+    $('whiteboardEraserControls').hidden=$('whiteboardTool').value!=='eraser';
     g.setTransform(2,0,0,2,0,0);g.clearRect(0,0,1000,600);
     renderRasterLayers();
     if(selected&&selected.type!=='text'&&objects.includes(selected)){
@@ -165,6 +205,7 @@
       canvas.setPointerCapture(event.pointerId);event.preventDefault();return;
     }
     if(tool==='text'){textAt(p);return;}
+    if(tool==='eraser'&&$('whiteboardEraserMode').value==='object'){gesture={type:'object-erase',remembered:false,last:p};selected=null;eraseObjectAt(p);canvas.setPointerCapture(event.pointerId);event.preventDefault();draw();return;}
     if(tool==='select'){
       selected=[...objects].reverse().find(obj=>{
         if(obj.erase)return false;
@@ -184,7 +225,8 @@
   canvas.onpointermove=event=>{
     if(!gesture)return;
     const p=point(event);
-    if(gesture.type==='stroke')gesture.stroke.points.push(p);
+    if(gesture.type==='object-erase'){const a=gesture.last,steps=Math.ceil(Math.hypot(p.x-a.x,p.y-a.y)/4);for(let i=1;i<=steps;i++)eraseObjectAt({x:a.x+(p.x-a.x)*i/steps,y:a.y+(p.y-a.y)*i/steps});gesture.last=p;}
+    else if(gesture.type==='stroke')gesture.stroke.points.push(p);
     else if(gesture.type==='image-resize'){
       const initial=gesture.initial,ratio=initial.width/initial.height;
       selected.width=clamp(initial.width+p.x-gesture.p.x,40,Math.max(40,Math.min(1000-selected.x,(600-selected.y)*ratio)));
@@ -199,12 +241,13 @@
   };
   const finish=event=>{
     if(!gesture)return;
-    if(event.type==='pointercancel'&&undo.length){objects=undo.pop();selected=null;}
+    if(event.type==='pointercancel'&&gesture.remembered!==false&&undo.length){objects=undo.pop();selected=null;}
     if(event.type!=='pointercancel'&&gesture?.type==='stroke'&&!gesture.stroke.erase)selected=gesture.stroke;
     gesture=null;draw();persist();
   };
   canvas.onpointerup=finish;canvas.onpointercancel=finish;canvas.onlostpointercapture=finish;
   $('whiteboardTool').onchange=()=>{selected=null;draw();};
+  $('whiteboardEraserMode').onchange=()=>{selected=null;draw();persist();};
   $('whiteboardAddText').onclick=()=>textAt({x:80,y:90});
   $('whiteboardFontSize').onchange=()=>{
     if(selected?.type!=='text'||!$('whiteboardFontSize').reportValidity())return;
@@ -392,6 +435,7 @@
   let saved=window.initialWhiteboardState;
   if(!saved)try{saved=JSON.parse(localStorage.getItem('klassenampel-whiteboard')||'null');}catch{}
   function restore(saved){
+    $('whiteboardEraserMode').value=saved?.eraserMode==='object'?'object':'pixel';
     boardRevision++;importQueue.length=0;closePdf();closeCrop();clearDrop();objects=[];selected=null;gesture=null;undo.length=0;images.clear();
   if(saved?.version===1&&Array.isArray(saved.objects)){
     for(const obj of saved.objects){

@@ -1,5 +1,16 @@
 # Projektstand und Entscheidungen
 
+## Version 0.7.2 – füllender Zeitbalken, Kreide und Radierer
+
+Umgesetzt am 2. Dezember 2026: Der eigenständige Balken startet leer und füllt sich mit der vergangenen Aufgabenzeit von links nach rechts. Bei Ablauf ist er voll. Kreis, Digitaluhr und der optionale kleine Zusatzbalken zeigen weiterhin Restzeit. Alle Formen nutzen dieselbe Zeitlogik. Der Hauptbalken wird als eigene SVG-Grafik gezeichnet; die anfängliche Fehlermeldung wurde vom Nutzer ausdrücklich zu einem Änderungswunsch für die Füllrichtung korrigiert.
+
+Kreide zeichnet jetzt eine reproduzierbare körnige Spur mit unregelmäßigen Kanten und sichtbaren Lücken. Die frühere Strichelung wurde durch breite runde Linienenden fast geschlossen und war kaum vom Stift zu unterscheiden. Stift bleibt glatt, Textmarker bleibt halbtransparent. Gespeicherte Kreidestriche verwenden die neue Darstellung ohne Datenverlust; Muster flackern beim Neuzeichnen nicht.
+
+Bei Werkzeug „Radierer“ erscheint die Auswahl „Pixel / Objekt“. Pixel erhält die bisherige Radierfunktion für überstrichene Stellen auf Strichen, Fotos und eingefügten PDF-Seiten. Objekt entfernt ganze berührte Striche, Textfelder oder Bilder; bei Strichen wird die tatsächliche Linie getroffen, nicht nur ihr umschließendes Rechteck. Schnelle Ziehbewegungen werden entlang ihres Weges geprüft. Eine Radierbewegung lässt sich als Ganzes rückgängig machen. Bearbeitbare Textfelder werden im Objektmodus vollständig entfernt; Pixelradieren rastert Texte nicht um. Die Radiererwahl gehört zum Tafelzustand und wird lokal, in Bibliothek, HTML und Link gespeichert; ältere Tafeln verwenden Pixel.
+
+Geprüft: Balken bei 0/25/50/100 Prozent, Zeitpause/Reset/Alarm, Ansichtsspeicher/Export und mobile Anzeige; sichtbarer und stabiler Kreideunterschied; echtes Pixelradieren, Objektlöschen von Strichen/Text/Bildern, Rückgängig und Bibliothek/HTML/Link; bestehende Tafel-/PDF-/Zuschnittfunktionen.
+
+
 ## Version 0.7.1 – Timerformen und Ablage vor der Spielwelt
 
 Umgesetzt am 1. Dezember 2026: Unter „Timer einstellen → Darstellung“ stehen Digitaluhr, Kreis und Balken zur Auswahl. Kreis und Balken ersetzen die sichtbaren Ziffern. Alle drei Formen verwenden denselben Countdown samt Pause, Zeitkorrektur, Reset, Ablaufalarm und Phasenzeit. Beim Umschalten wird die Zeit weder neu gesetzt noch pausiert. In der Digitalansicht bleibt der optionale zusätzliche Restzeitbalken erhalten. Die visuelle Auswahl ist Teil des lokalen Speichers, der Bibliothek, des HTML-Exports und des Ansichtslinks; Altdaten ohne Auswahl verwenden Digitaluhr. Kreis und Balken haben zugängliche Restzeitangaben für Hilfstechnologien.

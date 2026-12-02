@@ -103,10 +103,15 @@
     $('countdownModule').dataset.timerMode=mode;
     $('countdownDisplay').hidden=mode!=='clock';
     $('countdownCircle').hidden=mode!=='circle';
-    $('countdownProgress').hidden=mode!=='bar'&&(mode!=='clock'||!$('showCountdownProgress').checked);
+    $('countdownBar').hidden=mode!=='bar';
+    $('countdownProgress').hidden=mode!=='clock'||!$('showCountdownProgress').checked;
     $('countdownProgressOption').hidden=mode!=='clock';
     const fraction=clamp(remaining/Math.max(1,countdownTotal),0,1);
     $('countdownRing').setAttribute('stroke-dashoffset',String((1-fraction)*100));
+    $('countdownBarFill').setAttribute('width',String((1-fraction)*1000));
+    $('countdownBar').setAttribute('aria-valuemax',String(countdownTotal));
+    $('countdownBar').setAttribute('aria-valuenow',String(Math.floor(Math.max(0,countdownTotal-remaining))));
+    $('countdownBar').setAttribute('aria-valuetext',Math.floor(Math.max(0,countdownTotal-remaining))+' von '+Math.ceil(countdownTotal)+' Sekunden vergangen');
     $('countdownCircle').setAttribute('aria-valuemax',String(countdownTotal));
     $('countdownCircle').setAttribute('aria-valuenow',String(Math.ceil(remaining)));
     $('countdownCircle').setAttribute('aria-valuetext',$('countdownDisplay').textContent+' verbleibend');
@@ -292,7 +297,7 @@
   function snapshot() {
     countdown();
     return {
-      version:1,appVersion:'0.7.1',task:task.value,followUpTask:$('followUpTask').value,layout,moduleState,countdownMinutes:Number($('countdownMinutes').value),remaining,countdownTotal,
+      version:1,appVersion:'0.7.2',task:task.value,followUpTask:$('followUpTask').value,layout,moduleState,countdownMinutes:Number($('countdownMinutes').value),remaining,countdownTotal,
       game:window.klassenampel.snapshot(),
       phases:window.lessonPhases?.snapshot()??{version:1,items:[],active:-1},
       controls:Object.fromEntries(controls.map(id=>[id,$(id).type==='checkbox'?$(id).checked:$(id).value])),
