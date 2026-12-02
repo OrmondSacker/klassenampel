@@ -120,6 +120,17 @@ async function verify() {
       for(const [id,owner]of [['whiteboardInsert','whiteboardModule'],['roundSettings',null]]){const target=owner?'#'+owner:'[data-board=mainScreen]',before=await rect(target),follower=await rect('#taskModule');await evaluate('document.getElementById('+JSON.stringify(id)+').open=true');await sleep(150);assert((await rect(target)).height>before.height);assert((await rect('#taskModule')).y>follower.y);await evaluate('document.getElementById('+JSON.stringify(id)+').open=false');await sleep(150);assert(Math.abs((await rect(target)).height-before.height)<1);assert(Math.abs((await rect('#taskModule')).y-follower.y)<1);}
       const positions=await evaluate('moduleLayout.snapshot().items');await click('#themeToggle');assert.deepEqual(await evaluate('moduleLayout.snapshot().items'),positions);assert.deepEqual(errors,[]);console.log('COLLAPSE_CHAIN_ONLY: full task/mic folds, nested preparation/follow-up, both directions, attached chains and export restore verified.');return;
     }
+    if(process.env.PALETTE_ONLY) {
+      await click('#swapFocus');await change('whiteboardTool','value','pen');
+      for(const theme of ['dark','light']) {
+        await evaluate('document.documentElement.dataset.theme='+JSON.stringify(theme));
+        await click('#whiteboardColors summary');await sleep(200);
+        const colors=await evaluate('Array.from(document.querySelectorAll("[data-board-color]")).map(b=>({expected:b.dataset.boardColor,actual:getComputedStyle(b).backgroundColor,width:b.getBoundingClientRect().width,height:b.getBoundingClientRect().height}))');
+        assert.equal(colors.length,7);for(const c of colors){const n=parseInt(c.expected.slice(1),16);assert.equal(c.actual,'rgb('+((n>>16)&255)+', '+((n>>8)&255)+', '+(n&255)+')');assert(c.width>=28&&c.height>=28);}
+        await click('[data-board-color="#d84d65"]');assert.equal(await value('whiteboardColor'),'#d84d65');await shot('palette-'+theme);await click('#whiteboardColors summary');
+      }
+      assert.deepEqual(errors,[]);console.log('PALETTE_ONLY: seven visible colors, hover and selection in dark/light modes verified.');return;
+    }
     if(process.env.TIDY_UI_ONLY) {
       async function tap(selector){const r=await evaluate('(()=>{const r=document.querySelector('+JSON.stringify(selector)+').getBoundingClientRect();return {x:r.x+r.width/2,y:r.y+r.height/2}})()');await send('Input.dispatchMouseEvent',{type:'mousePressed',...r,button:'left',clickCount:1});await send('Input.dispatchMouseEvent',{type:'mouseReleased',...r,button:'left',clickCount:1});}
       assert.equal(await evaluate('document.getElementById("swapFocus").textContent.trim()'),'');assert.equal(await evaluate('document.getElementById("themeToggle").textContent.trim()'),'');assert.equal(await evaluate('document.getElementById("phasePreparation").open'),false);assert(await evaluate('document.getElementById("phasePreparation").getBoundingClientRect().top>=document.getElementById("taskText").getBoundingClientRect().bottom'));

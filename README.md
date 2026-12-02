@@ -1,5 +1,9 @@
 # KlassenAmpel
 
+## Version 0.8.1 – sichtbare Farbauswahl
+
+Behoben: Die Schnellfarben der Tafel behalten ihre tatsächliche Farbe im Hell- und Dunkelmodus, auch beim Darüberfahren und Tastaturfokus. Allgemeine Schaltflächenfarben hatten die Farbfelder im hellen Modus überdeckt. Kompakte Farbfelder und Bedienung geprüft.
+
 ## Version 0.8.0 – kompakte Oberfläche, Hell/Dunkel und mitrückende Faltungen
 
 Umgesetzt am 2. Dezember 2026:

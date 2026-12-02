@@ -568,3 +568,7 @@ button {transition:background-color .12s,border-color .12s;}
 [data-theme=light] .menu-grid details {background:#f8fbfd;color:#183748;border-color:#a8becb;}
 [data-theme=light] #viewName,[data-theme=light] #savedViews,[data-theme=light] #shareLink {background:#fff;color:#183748;border-color:#b1c6d1;}
 [data-theme=light] #announcement {color:#216d5d;}
+
+/* Keep swatches independent of themed button backgrounds, including hover. */
+#whiteboardModule .whiteboard-palette button {background:var(--swatch);width:32px;min-width:32px;height:32px;min-height:32px;padding:0;flex:none;border:2px solid #8da6b6;}
+#whiteboardModule .whiteboard-palette button:hover,#whiteboardModule .whiteboard-palette button:focus-visible {background:var(--swatch);outline:2px solid currentColor;outline-offset:1px;}
