@@ -1,5 +1,9 @@
 # Projektstand und Entscheidungen
 
+## Version 0.8.6 – vorübergehende Moduleinstellungen
+
+Modul-Direktzugänge zeigen nur ihren passenden aufgeklappten Bereich. Schließen und Escape stellen die vorherigen Aufklappungen wieder her. Wechsel zu einem anderen Modul räumt den bisherigen Direktzugang auf. Die zentrale Startleisten-Schaltfläche wechselt zum vollständigen Menü und bewahrt dessen reguläre Aufklappungen. Auch vorübergehend geöffnete Timereinstellungen werden bei Escape/Wechsel zurückgenommen; Einstellungswerte bleiben erhalten.
+
 ## Version 0.8.5 – passende Einstellungen je Modul
 
 Drei Punkte: Ampel → Mikrofonabgleich, Spielwelt → Weltauswahl, Aufgabe → Aufgabe gestalten, Tafel → Tafel gestalten, Countdown → Timer einstellen direkt im Modul. Der Timer wird dafür gegebenenfalls ausgeklappt. Der Einstellungszugang in der Startleiste öffnet weiterhin das vollständige Grundeinstellungsmenü. Die vorherige pauschale Weiterleitung aller Module zur Gestaltung ist ersetzt.

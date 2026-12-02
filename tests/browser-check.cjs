@@ -140,6 +140,15 @@ async function verify() {
       await evaluate('document.getElementById("showFollowUp").checked=false;document.getElementById("showFollowUp").dispatchEvent(new Event("change"))');const current=await evaluate('classroomView.snapshot()');assert.equal(current.followUpPreferenceVersion,1);await send('Page.navigate',{url:'about:blank'});await send('Page.navigate',{url:url+'#ansicht='+encodeURIComponent(JSON.stringify(current))});await sleep(700);assert.equal(await evaluate('document.getElementById("taskFollowUp").hidden'),true);
       await send('Page.navigate',{url:url});await sleep(700);assert.equal(await evaluate('document.getElementById("taskFollowUp").hidden'),true);assert.deepEqual(errors,[]);console.log('FOLLOWUP_MIGRATION_ONLY: old local/view states enable box with text retained; new explicit off survives view/local reload.');return;
     }
+    if(process.env.SETTINGS_FOLDS_ONLY) {
+      await click('#menuToggle');await evaluate('document.getElementById("details-fonts").open=true;document.getElementById("details-sharing").open=true');await click('#menuClose');
+      const folds=()=>evaluate('Object.fromEntries(Array.from(document.querySelectorAll("#workspaceMenu details"),el=>[el.id,el.open]))');const initial=await folds();
+      for(const id of ['task','microphone','mainScreen']){
+        await evaluate('document.querySelector('+JSON.stringify('[data-board="'+id+'"] .module-properties')+').click()');assert.equal(Object.values(await folds()).filter(Boolean).length,1);await click('#menuClose');assert.deepEqual(await folds(),initial);
+      }
+      await evaluate('document.querySelector("[data-board=microphone] .module-properties").click()');await click('#menuToggle');assert.equal(await evaluate('document.getElementById("workspaceMenu").hidden'),false);assert.deepEqual(await folds(),initial);await evaluate('document.getElementById("details-teaching").open=true');const central=await folds();await click('#menuClose');await click('#menuToggle');assert.deepEqual(await folds(),central);await click('#menuClose');
+      await evaluate('document.getElementById("countdownSettings").open=false');await sleep(150);await evaluate('document.querySelector("[data-board=countdown] .module-properties").click()');assert.equal(await evaluate('document.getElementById("countdownSettings").open'),true);await click('#menuToggle');assert.equal(await evaluate('document.getElementById("countdownSettings").open'),false);await click('#menuClose');assert.deepEqual(errors,[]);console.log('SETTINGS_FOLDS_ONLY: isolated module folds restore on close, central mode preserves folds, timer context cleaned on switch.');return;
+    }
     if(process.env.MODULE_SETTINGS_ONLY) {
       await evaluate('document.querySelectorAll("[data-module-choice]").forEach(el=>{el.checked=true;el.dispatchEvent(new Event("change"))})');
       const targets={task:'appearanceSettings',countdown:'countdownSettings',microphone:'details-calibration',whiteboard:'appearanceSettings',mainScreen:'details-worldPicker'};
@@ -148,7 +157,7 @@ async function verify() {
         for(const [id,target]of Object.entries(targets)){
           const before=await evaluate('moduleLayout.snapshot()');await evaluate('document.querySelector('+JSON.stringify('[data-board="'+id+'"] .module-properties')+').click()');await sleep(150);
           assert.equal(await evaluate('document.getElementById('+JSON.stringify(target)+').open'),true);assert.equal(await value('appearanceTarget'),id);
-          if(id==='countdown'){assert.equal(await evaluate('document.getElementById("workspaceMenu").hidden'),true);continue;}
+          if(id==='countdown'){assert.equal(await evaluate('document.getElementById("workspaceMenu").hidden'),true);await evaluate('document.dispatchEvent(new KeyboardEvent("keydown",{key:"Escape"}))');await sleep(150);continue;}
           assert.equal(await evaluate('document.getElementById("workspaceMenu").hidden'),false);
           assert(await evaluate('(()=>{const section=document.getElementById('+JSON.stringify(target)+').getBoundingClientRect(),menu=document.getElementById("workspaceMenu").getBoundingClientRect(),head=document.querySelector(".menu-heading").getBoundingClientRect();return section.top>=head.bottom&&section.top<menu.bottom-50;})()'));
           assert.deepEqual(await evaluate('moduleLayout.snapshot()'),before);await click('#menuClose');assert.equal(await evaluate('document.activeElement.closest("[data-board]").dataset.board'),id);
