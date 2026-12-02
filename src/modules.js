@@ -16,7 +16,7 @@
   const minimum={mainScreen:[320,600],microphone:[260,220],task:[240,170],countdown:[210,260],whiteboard:[320,300]};
   const minimumHeight=entry=>entry.el.tagName==='DETAILS'&&!entry.el.open?60:minimum[entry.id][1];
   const baseColors=new Map(entries.map(entry=>[entry.id,getComputedStyle(entry.el).backgroundColor]));
-  const gap=12,snapDistance=18,sizeTolerance=12;
+  const gap=12,snapDistance=10,edgeDistance=5,sizeTolerance=8;
   const large=id=>['mainScreen','whiteboard'].includes(id);
   const shown=entry=>!entry.el.hidden&&getComputedStyle(entry.el).display!=='none'&&entry.el.getBoundingClientRect().width>0;
   let restoring=true,gripFocus=null;
@@ -42,9 +42,10 @@
     return a.width>b.width+8&&a.height>b.height+8&&b.left>=a.left-2&&b.top>=a.top-2&&b.right<=a.right+2&&b.bottom<=a.bottom+2;
   }
   function parentFor(entry,point=null){
+    if(large(entry.id))return;
     const candidates=entries.filter(other=>large(other.id)&&other!==entry&&shown(other)&&canDock(entry.id,other.id)).map(other=>({entry:other,rect:areaRect(other.el),surface:areaRect(other.el.querySelector(other.id==='mainScreen'?'.world':'#whiteboardSurface'))}));
     const base=root.getBoundingClientRect();
-    return candidates.filter(parent=>contains(parent.surface,areaRect(entry.el))||(point&&parent.surface.width>96&&parent.surface.height>76&&point.x-base.left>=parent.surface.left&&point.x-base.left<=parent.surface.right&&point.y-base.top>=parent.surface.top&&point.y-base.top<=parent.surface.bottom)).sort((a,b)=>point?(Number(b.entry.el.style.zIndex)||0)-(Number(a.entry.el.style.zIndex)||0)||a.rect.width*a.rect.height-b.rect.width*b.rect.height:a.rect.width*a.rect.height-b.rect.width*b.rect.height)[0];
+    return candidates.filter(parent=>contains(parent.surface,areaRect(entry.el))||(point&&parent.surface.width>96&&parent.surface.height>76&&point.x-base.left>=parent.surface.left-6&&point.x-base.left<=parent.surface.right+6&&point.y-base.top>=parent.surface.top-12&&point.y-base.top<=parent.surface.bottom+6)).sort((a,b)=>point?(Number(b.entry.el.style.zIndex)||0)-(Number(a.entry.el.style.zIndex)||0)||a.rect.width*a.rect.height-b.rect.width*b.rect.height:a.rect.width*a.rect.height-b.rect.width*b.rect.height)[0];
   }
   function assignParent(entry,point=null){
     const p=items[entry.id];if(!p||p.dock)return;delete p.parent;
@@ -67,10 +68,11 @@
   function snap(entry,resize,inside=false,excluded=new Set()){
     const p=items[entry.id],width=root.clientWidth;
     if(!resize)delete p.dock;
+    const context=containerOf(entry.id);
     const own={x:p.x*width,y:p.y,width:p.width*width,height:p.height};
     let best=null;
     for(const other of entries){
-      if(excluded.has(other.id)||(inside&&large(other.id))||other===entry||entry.el.contains(other.el)||other.el.hidden||getComputedStyle(other.el).display==='none'||!canDock(entry.id,other.id))continue;
+      if(containerOf(other.id)!==context||excluded.has(other.id)||(inside&&large(other.id))||other===entry||entry.el.contains(other.el)||other.el.hidden||getComputedStyle(other.el).display==='none'||!canDock(entry.id,other.id))continue;
       const r=areaRect(other.el);
       if(resize){
         if(Math.abs(own.width-r.width)<=sizeTolerance)p.width=r.width/width;
@@ -80,19 +82,25 @@
       for(const side of ['left','right','top','bottom']){
         const horizontal=side==='left'||side==='right';
         const ratio=horizontal?own.height/r.height:own.width/r.width;
-        if(ratio<.5||ratio>2)continue;
+        if(!horizontal&&(ratio<.5||ratio>2))continue;
         const candidateWidth=horizontal?own.width:r.width,candidateHeight=own.height;
         const candidate=edgePosition(r,side,candidateWidth,candidateHeight);
+        // Side attachment preserves vertical position and independent heights.
+        if(horizontal){
+          candidate.y=clamp(own.y,r.top,Math.max(r.top,r.bottom-own.height));
+          if(Math.abs(own.y-r.top)<=snapDistance)candidate.y=r.top;
+          else if(Math.abs(own.y+own.height-r.bottom)<=snapDistance)candidate.y=Math.max(r.top,r.bottom-own.height);
+        }
         const distance=Math.max(Math.abs(candidate.x-own.x),Math.abs(candidate.y-own.y));
         if(candidate.x<0||candidate.x+candidateWidth>width||candidate.y<0||distance>snapDistance)continue;
-        if(!best||distance<best.distance)best={target:other.id,side,distance,width:candidateWidth,height:candidateHeight,...candidate};
+        if(!best||distance<best.distance)best={target:other.id,side,distance,width:candidateWidth,height:candidateHeight,...(horizontal&&Math.abs(candidate.y-r.top)>.5?{offset:(candidate.y-r.top)/r.height}:{}),...candidate};
       }
     }
-    if(best){p.x=best.x/width;p.y=best.y;p.width=best.width/width;p.height=best.height;delete p.parent;p.dock={target:best.target,side:best.side};}
-    else if(!resize){
-      if(p.x*width<=snapDistance)p.x=0;
-      else if(width-(p.x*width+own.width)<=snapDistance)p.x=Math.max(0,1-own.width/width);
-      if(p.y<=snapDistance)p.y=0;
+    if(best){p.x=best.x/width;p.y=best.y;p.width=best.width/width;p.height=best.height;delete p.parent;p.dock={target:best.target,side:best.side,...(best.offset!==undefined?{offset:best.offset}:{})};}
+    else if(!resize&&!inside&&!p.parent){
+      if(p.x*width<=edgeDistance)p.x=0;
+      else if(width-(p.x*width+own.width)<=edgeDistance)p.x=Math.max(0,1-own.width/width);
+      if(p.y<=edgeDistance)p.y=0;
     }
     entry.el.classList.toggle('module-snapped',Boolean(best));
   }
@@ -158,7 +166,7 @@
       const visibleEntries=entries.filter(shown);let collision=null;
       outer:for(let i=0;i<visibleEntries.length;i++)for(let j=i+1;j<visibleEntries.length;j++){const a=visibleEntries[i],b=visibleEntries[j];if(allowedOverlap(a,b)||!overlaps(areaRect(a.el),areaRect(b.el)))continue;collision=[a,b];break outer;}
       if(!collision)break;let [anchor,moving]=collision;
-      const priority=e=>locked[e.id]?100:protectedIds.has(e.id)?50:0;
+      const priority=e=>locked[e.id]?100:entry&&large(entry.id)&&large(e.id)&&e.id!==entry.id?75:protectedIds.has(e.id)?50:0;
       if(priority(moving)>priority(anchor)||(priority(moving)===priority(anchor)&&areaRect(moving.el).top<areaRect(anchor.el).top))[anchor,moving]=[moving,anchor];
       if(locked[moving.id])break;
       if(ancestors(anchor.id).has(moving.id)){const p=items[anchor.id];delete p.dock;delete p.parent;}
@@ -242,6 +250,7 @@
         if(p.dock.side==='top'||p.dock.side==='bottom'){p.width=r.width/width;entry.el.style.width=r.width+'px';}
         const current=entry.el.getBoundingClientRect();
         const position=edgePosition(r,p.dock.side,current.width,current.height);
+        if(['left','right'].includes(p.dock.side)&&Number.isFinite(p.dock.offset))position.y=r.top+clamp(p.dock.offset*r.height,0,Math.max(0,r.height-current.height));
         if(position.x<0||position.x+current.width>width||position.y<0){delete p.dock;return;}
         p.x=position.x/width;p.y=position.y;
         entry.el.style.left=position.x+'px';entry.el.style.top=position.y+'px';
@@ -340,8 +349,8 @@
       if(resize&&!event.altKey)snap(entry,true);
       else if(event.altKey)delete p.dock;
       refresh();if(!resize)assignParent(entry,{x:event.clientX,y:event.clientY});refresh();
-      const inserted=!resize&&insertion(entry,drag.rects,drag.excluded);if(!inserted&&!event.altKey&&!resize){snap(entry,false,Boolean(parentFor(entry)),drag.excluded);if(!p.dock)assignParent(entry);}
-      refresh();settle(entry);dropTargets(entry);
+      const inserted=!resize&&!large(entry.id)&&insertion(entry,drag.rects,drag.excluded);if(!inserted&&!event.altKey&&!resize){snap(entry,false,Boolean(parentFor(entry)),drag.excluded);if(!p.dock)assignParent(entry);}
+      refresh();if(!large(entry.id))settle(entry);dropTargets(entry);
     };
     const end=event=>{
       if(!drag)return;
@@ -418,8 +427,11 @@
       const p=saved?.items?.[id];
       if(![1,2].includes(saved?.version)||!p||![p.x,p.y,p.width,p.height,p.z].every(Number.isFinite))continue;
       detach(entry);items[id]={x:clamp(p.x,0,1),y:clamp(p.y,0,20000),width:clamp(p.width,.1,1),height:clamp(p.height,minimum[id][1],3000),z:clamp(p.z,1,10000)};
-      if(p.dock&&entries.some(e=>e.id===p.dock.target)&&['left','right','top','bottom'].includes(p.dock.side))items[id].dock={...p.dock};
-      if(['mainScreen','whiteboard'].includes(p.parent?.target)&&p.parent.target!==id&&Number.isFinite(p.parent.x)&&Number.isFinite(p.parent.y))items[id].parent={target:p.parent.target,...(p.parent.surface===true?{surface:true}:{}),x:clamp(p.parent.x,0,1),y:clamp(p.parent.y,0,1)};
+      if(p.dock&&entries.some(e=>e.id===p.dock.target)&&['left','right','top','bottom'].includes(p.dock.side))items[id].dock={target:p.dock.target,side:p.dock.side,...(Number.isFinite(p.dock.offset)?{offset:clamp(p.dock.offset,0,1)}:{})};
+      if(['mainScreen','whiteboard'].includes(p.parent?.target)&&p.parent.target!==id&&Number.isFinite(p.parent.x)&&Number.isFinite(p.parent.y)){
+        if(large(id)){if(!items[id].dock)items[id].dock={target:p.parent.target,side:'bottom'};}
+        else items[id].parent={target:p.parent.target,...(p.parent.surface===true?{surface:true}:{}),x:clamp(p.parent.x,0,1),y:clamp(p.parent.y,0,1)};
+      }
       topLayer=Math.max(topLayer,items[id].z);
     }
     $('layoutPreset').value=preset;syncFocusButton();restoring=wasRestoring;refresh();

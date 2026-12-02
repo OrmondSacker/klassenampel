@@ -1,5 +1,16 @@
 # KlassenAmpel
 
+## Version 0.7.4 – kontrolliertes Andocken und stabile Innenränder
+
+Umgesetzt am 2. Dezember 2026: Die beiden großen Screens (Spielwelt und Tafel) werden nicht ineinander eingebettet, sondern können außen aneinander andocken. Beim Vorbeiziehen innerhalb eines großen Screens wird der bewegte große Screen nicht verkleinert und verschiebt nicht sofort seine Nachbarn. Automatisches Einschieben und Kollisionsausgleich während des Ziehens bleiben für kleine Module erhalten; bei großen Screens erfolgt der Kollisionsausgleich beim Ablegen. Bereits gespeicherte versehentliche Verschachtelungen großer Screens werden in ein äußeres Andocken untereinander überführt.
+
+Die Magnetreichweite für äußere Modulverbindungen wurde von 18 auf 10 Pixel und für den Seitenrand des Arbeitsplatzes auf 5 Pixel verringert. Seitliches Andocken verlangt keine ähnlichen Modulhöhen mehr: Die Höhe bleibt unabhängig und die vertikale Position entlang der Seite wird beibehalten, mitgeführt und gespeichert. Nahe der oberen oder unteren Ausrichtung bleibt eine saubere Kantenausrichtung möglich.
+
+Kleine Module innerhalb einer Fläche richten sich nur an Nachbarn derselben Fläche aus. Außen liegende Module dürfen sie nicht aus der Fläche herausziehen. Der obere Innenrand toleriert den überstehenden Griff; das Modul wird passend nach innen begrenzt. Zufällige Überlappungen erzeugen weiterhin keine automatische Elternbeziehung, Fixierung und Gruppenregeln bleiben erhalten.
+
+Geprüft mit echten Ziehbewegungen: Spielwelt unter Tafel, Durchziehen ohne vorzeitiges Verbinden/Verschieben, Migration alter Verschachtelung, seitliches Andocken links und rechts bei unterschiedlichen Höhen, obere Innenränder beider Screens mit außen liegendem Nachbarn, Mitführen, geringere Randempfindlichkeit sowie Link-/HTML-Wiederherstellung. Bestehende Prüfungen für Magnetspalten, Einschieben, Kollisionsschutz, Rückgängig, innere Ablage und fünf Module/automatische Anordnung erfolgreich. Der Test für reine Außenkanten nutzt eine Fläche ohne überlagerte Spielfläche; das Einbetten wird separat geprüft.
+
+
 ## Version 0.7.3 – direkte Planauswahl und eigene Plansammlung
 
 Umgesetzt am 2. Dezember 2026: Die Aufgabenbox enthält zwei direkte Auswahllisten: oben die einzelnen Unterrichtsphasen, darunter gespeicherte Pläne. Ein Phasensprung oder Planwechsel benötigt kein Einstellungsmenü. Der Stiftknopf öffnet weiterhin die Vorbereitung.
@@ -67,7 +78,7 @@ Stand der Welten: Aquarium 24 dauerhafte Ausbaustufen, Städtebau/Weltraum/Fanta
 Umgesetzt: Die Spielrunde bietet „Ohne Zeitlimit“ und zeigt dann die verstrichene Spielzeit. Pause, Wiederherstellung und Ansichtsexport erhalten diese Wahl; alte Ansichten bleiben zeitbegrenzt. Der separate Aufgaben-Countdown bleibt unverändert. Das Aquarium besitzt 24 dauerhafte Freischaltungen, weiterhin alle 30 Grünpunkte. Fischschwarm, Röhrenwürmer, Seesterne, Anemonenwiese, Putzerfische, Fächerkorallen, Höhlenbewohner, Quallenpaar, Seeigel, Schildkrötenjunges, Schwarmnachwuchs und lebendiges Riff ergänzen die bisherigen zwölf Stufen. Beide Grafikstile stellen diese eigenständig dar. Die Grotte gehört zur Felsbank. Freischaltungen lösen keine wiederkehrenden kurzzeitigen Schwärme mehr aus. Nach vollständigem Ausbau bleiben Bewohner und Dekoration erhalten; Punkte und Spielzeit laufen weiter. Die anderen vier Spielwelten behalten ihre zwölf Ausbaustufen, ohne wiederholte Scheinfreischaltungen. Mehr langfristige Ausbaustufen dieser Welten sind noch offen.
 
 
-Version 0.7.3, Stand 1. Dezember 2026. Die bisherige Version 0.4 wurde in fünf zusammengehörige Arbeitsmodule und ein zentrales Menü überführt.
+Version 0.7.4, Stand 1. Dezember 2026. Die bisherige Version 0.4 wurde in fünf zusammengehörige Arbeitsmodule und ein zentrales Menü überführt.
 
 Die KlassenAmpel ist eine deutschsprachige Web-App für den Unterricht. Sie verbindet eine Mikrofon-Lautstärkeampel mit einer Spielrunde, gemeinsamem Fortschritt, Aufgabenfeld und unabhängigem Aufgaben-Countdown. Sie richtet sich an unterschiedliche Lerngruppen und soll auf Unterrichtsrechnern, interaktiven Tafeln sowie mobilen Geräten nutzbar sein.
 

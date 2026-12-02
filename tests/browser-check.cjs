@@ -107,6 +107,34 @@ async function verify() {
     assert.equal(await value('penDelay'),'5');
     assert.equal(await value('penStrength'),'medium');
     assert.equal(await value('penCooldown'),'20');
+    if(process.env.DOCK_PRECISION_ONLY) {
+      const rect=selector=>evaluate('(()=>{const r=document.querySelector('+JSON.stringify(selector)+').getBoundingClientRect();return {x:r.x,y:r.y,width:r.width,height:r.height,right:r.right,bottom:r.bottom}})()');
+      const item=(x,y,width,height,z=25)=>({x,y,width,height,z});
+      async function restore(items,visible){await evaluate('moduleLayout.restore('+JSON.stringify({version:2,items,visible})+')');await evaluate('window.scrollTo(0,0)');}
+      async function begin(id){const r=await rect('[data-board='+id+'] .move-grip'),b=await rect('[data-board='+id+']');const start={x:r.x+12,y:r.y+12};await send('Input.dispatchMouseEvent',{type:'mousePressed',...start,button:'left',clickCount:1});return {dx:start.x-b.x,dy:start.y-b.y};}
+      async function move(x,y,release=false){await send('Input.dispatchMouseEvent',{type:'mouseMoved',x,y,button:'left',buttons:1});if(release)await send('Input.dispatchMouseEvent',{type:'mouseReleased',x,y,button:'left',clickCount:1});}
+      let sideView=null;
+      const both={mainScreen:true,whiteboard:true,task:false,countdown:false,microphone:false};
+      await restore({whiteboard:item(.03,100,.46,700,2),mainScreen:item(.6,100,.35,600,1),microphone:item(.03,820,.22,220)},{...both,microphone:true});const board=await rect('#whiteboardModule'),game=await rect('[data-board=mainScreen]');let grip=await begin('mainScreen');const surf=await rect('#whiteboardSurface');await move(surf.x+60,surf.y+60);assert.equal(await evaluate('moduleLayout.snapshot().items.mainScreen.parent'),undefined);assert.equal((await rect('[data-board=mainScreen]')).height,game.height);assert.deepEqual(await rect('#whiteboardModule'),board);
+      await move(board.x+grip.dx,board.bottom+12+grip.dy,true);assert.deepEqual(await evaluate('moduleLayout.snapshot().items.mainScreen.dock'),{target:'whiteboard',side:'bottom'});assert.equal(await evaluate('moduleLayout.snapshot().items.mainScreen.parent'),undefined);assert.deepEqual(await rect('#whiteboardModule'),board);assert(Math.abs((await rect('[data-board=mainScreen]')).y-board.bottom-12)<1);await shot('dock-large-below-board');
+      // A saved accidental large-screen nesting becomes an outside stack.
+      await restore({whiteboard:item(.03,100,.46,700,2),mainScreen:{...item(.05,300,.4,600,1),parent:{target:'whiteboard',surface:true,x:.1,y:.1}}},both);assert.equal(await evaluate('moduleLayout.snapshot().items.mainScreen.parent'),undefined);assert.equal(await evaluate('moduleLayout.snapshot().items.mainScreen.dock.side'),'bottom');
+      for(const host of ['mainScreen','whiteboard']){
+        const visible={mainScreen:host==='mainScreen',whiteboard:host==='whiteboard',task:true,countdown:false,microphone:false};
+        await restore({[host]:item(.05,120,.5,700,1),task:item(.7,140,.22,220)},visible);const target=await rect('[data-board='+host+']');grip=await begin('task');await move(target.right+12+grip.dx,target.y+180+grip.dy,true);const dock=await evaluate('moduleLayout.snapshot().items.task.dock');assert.equal(dock.target,host);assert.equal(dock.side,'right');assert(dock.offset>0);const child=await rect('#taskModule');assert(Math.abs(child.y-target.y-180)<1);assert.equal(child.height,220);
+        await evaluate('document.querySelector("[data-board='+host+'] .move-grip").dispatchEvent(new KeyboardEvent("keydown",{key:"ArrowDown",bubbles:true}))');assert(Math.abs((await rect('#taskModule')).y-child.y-10)<1);await shot('dock-side-'+host);if(host==='mainScreen')sideView=await evaluate('classroomView.snapshot()');const same=await evaluate('moduleLayout.snapshot()');await evaluate('moduleLayout.restore('+JSON.stringify(same)+')');assert.deepEqual(await evaluate('moduleLayout.snapshot()'),same);
+        // A grip just above the inner canvas edge remains inside, even near an outer neighbour.
+        await restore({[host]:item(.01,120,.6,700,1),task:item(.7,140,.22,220)},visible);const inner=await rect(host==='mainScreen'?'.world':'#whiteboardSurface');grip=await begin('task');await move(inner.x+14,inner.y-6,true);assert.equal(await evaluate('moduleLayout.snapshot().items.task.parent.target'),host);assert.equal(await evaluate('moduleLayout.snapshot().items.task.dock'),undefined);const embedded=await rect('#taskModule');assert(embedded.x>=inner.x-1&&embedded.y>=inner.y-1);await shot('dock-inner-top-'+host);
+      }
+      await restore({mainScreen:item(.4,120,.5,700,1),task:item(.01,140,.22,220)},{mainScreen:true,whiteboard:false,task:true,countdown:false,microphone:false});const leftHost=await rect('[data-board=mainScreen]'),leftChild=await rect('#taskModule');grip=await begin('task');await move(leftHost.x-12-leftChild.width+grip.dx,leftHost.y+160+grip.dy,true);assert.equal(await evaluate('moduleLayout.snapshot().items.task.dock.side'),'left');assert(Math.abs((await rect('#taskModule')).right+12-leftHost.x)<1);
+      // An outer neighbour must never steal a module at the inner top edge.
+      const innerLayout={mainScreen:item(.01,420,.6,700,1),task:item(.7,130,.22,220)},innerVisible={mainScreen:true,whiteboard:false,task:true,countdown:false,microphone:true};
+      await restore(innerLayout,{...innerVisible,microphone:false});const worldTop=await rect('.world'),area=await rect('main');innerLayout.microphone=item((worldTop.x-area.x)/area.width,worldTop.y-area.y-232,.22,220);await restore(innerLayout,innerVisible);const neighbour=await rect('[data-board=microphone]');grip=await begin('task');await move(worldTop.x+14,worldTop.y+6,true);assert.equal(await evaluate('moduleLayout.snapshot().items.task.parent.target'),'mainScreen');assert.equal(await evaluate('moduleLayout.snapshot().items.task.dock'),undefined);assert.deepEqual(await rect('[data-board=microphone]'),neighbour);
+      // Near a viewport edge is free movement, not an 18px jump.
+      await restore({task:item(.3,160,.22,220)},{mainScreen:false,whiteboard:false,task:true,countdown:false,microphone:false});const root=await rect('main');grip=await begin('task');await move(root.x+12+grip.dx,170+grip.dy,true);assert(Math.abs((await rect('#taskModule')).x-root.x-12)<1);assert.equal(await evaluate('moduleLayout.snapshot().items.task.dock'),undefined);
+      await send('Page.navigate',{url:'about:blank'});await send('Page.navigate',{url:url+'#ansicht='+encodeURIComponent(JSON.stringify(sideView))});await sleep(700);assert.deepEqual(await evaluate('moduleLayout.snapshot()'),sideView.moduleLayout);fs.writeFileSync(path.join(__dirname,'dock-precision-test.html'),await evaluate('classroomView.exportHtml()'));await send('Page.navigate',{url:pathToFileURL(path.join(__dirname,'dock-precision-test.html')).href});await sleep(700);assert.deepEqual(await evaluate('moduleLayout.snapshot()'),sideView.moduleLayout);
+      assert.deepEqual(errors,[]);console.log('DOCK_PRECISION_ONLY: large outside stack/migration, side docking at independent height, top-inside drops, parent carry and reduced edge capture verified.');return;
+    }
     if(process.env.PLAN_LIBRARY_ONLY) {
       async function input(id,value){await evaluate('(()=>{const e=document.getElementById('+JSON.stringify(id)+');e.value='+JSON.stringify(value)+';e.dispatchEvent(new Event("input"));})()');}
       async function savePlan(name){await click('#lessonPlanSave');await input('lessonPlanName',name);await click('#lessonPlanConfirm');return await value('lessonPlanSelect');}
@@ -522,7 +550,7 @@ async function verify() {
       assert.deepEqual(errors,[]);console.log('Bibliothek: mehrere Ansichten, direktes Öffnen mit Tafel/Layout/Timer, Rückgängig, Umbenennen/Ersetzen/Löschen, Speicherfehler, Neustart und Altdatenübernahme geprüft.');return;
     }
     if(process.env.VERSION5_ONLY) {
-      assert.equal(await evaluate("document.title"),'KlassenAmpel 0.7.3');
+      assert.equal(await evaluate("document.title"),'KlassenAmpel 0.7.4');
       assert.equal(await evaluate("document.querySelectorAll('[data-board]').length"),5);
       assert(await evaluate("document.querySelector('[data-board=mainScreen]').contains(document.getElementById('roundSettings'))"));
       assert(await evaluate("document.querySelector('[data-board=mainScreen]').contains(document.querySelector('.discovery'))"));
@@ -595,7 +623,8 @@ async function verify() {
     }
     if(process.env.DOCK_TEXT_ONLY) {
       const config=await evaluate('classroomView.snapshot()');
-      config.moduleLayout={version:1,items:{
+      config.moduleLayout={version:1,visible:{mainScreen:false},items:{
+        // Test outer edges away from a background canvas; embedding is covered separately.
         task:{x:.04,y:160,width:.22,height:220,z:22},
         countdown:{x:.62,y:160,width:.22,height:220,z:21}
       }};
