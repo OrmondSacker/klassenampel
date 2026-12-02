@@ -289,7 +289,7 @@
     countdownPresentation();
   }
   function saveTaskExtras(){
-    taskExtras();try{localStorage.setItem('klassenampel-task-extras',JSON.stringify({text:$('followUpTask').value,showFollowUp:$('showFollowUp').checked,showWorkMode:$('showWorkMode').checked,showCountdownProgress:$('showCountdownProgress').checked,countdownMode:$('countdownMode').value}));}catch{}
+    taskExtras();try{localStorage.setItem('klassenampel-task-extras',JSON.stringify({followUpPreferenceVersion:1,text:$('followUpTask').value,showFollowUp:$('showFollowUp').checked,showWorkMode:$('showWorkMode').checked,showCountdownProgress:$('showCountdownProgress').checked,countdownMode:$('countdownMode').value}));}catch{}
   }
   $('work').addEventListener('change',taskExtras);
   $('workModeBadge').onclick=()=>{const modes=['silent','pair','group','plenum'];$('work').value=modes[(modes.indexOf($('work').value)+1)%modes.length];$('work').dispatchEvent(new Event('change'));};
@@ -307,7 +307,7 @@
   function snapshot() {
     countdown();
     return {
-      version:1,appVersion:'0.8.2',theme:document.documentElement.dataset.theme,task:task.value,followUpTask:$('followUpTask').value,layout,moduleState,countdownMinutes:Number($('countdownMinutes').value),remaining,countdownTotal,countdownRunning:running,
+      version:1,appVersion:'0.8.3',followUpPreferenceVersion:1,theme:document.documentElement.dataset.theme,task:task.value,followUpTask:$('followUpTask').value,layout,moduleState,countdownMinutes:Number($('countdownMinutes').value),remaining,countdownTotal,countdownRunning:running,
       game:window.klassenampel.snapshot(),
       phases:window.lessonPhases?.snapshot()??{version:1,items:[],active:-1},
       controls:Object.fromEntries(controls.map(id=>[id,$(id).type==='checkbox'?$(id).checked:$(id).value])),
@@ -366,6 +366,7 @@
     if(config.detailsOpen&&typeof config.detailsOpen==='object') for(const el of document.querySelectorAll('details[id]')) {
       if(Object.hasOwn(config.detailsOpen,el.id)) el.open=config.detailsOpen[el.id]===true;
     }
+    if(config.followUpPreferenceVersion!==1){$('showFollowUp').checked=true;$('taskFollowUp').open=true;saveTaskExtras();}
     visibility();countdown();syncNeutralOptions();
     window.moduleLayout?.restore(window.initialModuleLayout);
     window.whiteboard?.restore(window.initialWhiteboardState);
@@ -479,10 +480,12 @@
       task.value=localStorage.getItem('klassenampel-task')||'';
       const extras=JSON.parse(localStorage.getItem('klassenampel-task-extras')||'null');
       $('followUpTask').value=typeof extras?.text==='string'?extras.text.slice(0,2000):'';
-      $('showFollowUp').checked=extras?.showFollowUp!==false;
+      $('showFollowUp').checked=extras?.followUpPreferenceVersion!==1||extras.showFollowUp!==false;
+      if(extras?.followUpPreferenceVersion!==1)$('taskFollowUp').open=true;
       $('showWorkMode').checked=extras?.showWorkMode!==false;
       $('showCountdownProgress').checked=extras?.showCountdownProgress!==false;
       $('countdownMode').value=['clock','circle','bar'].includes(extras?.countdownMode)?extras.countdownMode:'clock';
+      if(extras?.followUpPreferenceVersion!==1)saveTaskExtras();
       const stored=JSON.parse(localStorage.getItem('klassenampel-layout')||'null');
       for(const id of Object.keys(layout)) if(Number.isFinite(stored?.[id]?.x)&&Number.isFinite(stored?.[id]?.y)) layout[id]=stored[id];
       const prefs=JSON.parse(localStorage.getItem('klassenampel-module-state')||'null');

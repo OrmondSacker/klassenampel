@@ -1,5 +1,9 @@
 # KlassenAmpel
 
+## Version 0.8.3 – Zusatzauftrag in bestehenden Ansichten
+
+Alte lokale Einstellungen und Ansichten aktivieren die bisher möglicherweise ausgeblendete Zusatzaufgabe einmalig und öffnen die Box. Ab dieser Version bewusst gewählte Ausblendung und Faltung bleiben erhalten; Text, Plan und übrige Einstellungen bleiben unverändert.
+
 ## Version 0.8.2 – Reihenfolge im Aufgabenmodul
 
 Oben stehen Aufgabentext und der standardmäßig sichtbare, aufgeklappte Zusatzauftrag „Wenn fertig, dann …“. Darunter folgen Phasenwahl und Sozialform/Planauswahl, zuletzt die einklappbare Phasenvorbereitung. Bewusst gespeicherte Sichtbarkeit und Faltzustände bleiben beim Laden erhalten.

@@ -132,6 +132,14 @@ async function verify() {
       }
       assert.deepEqual(errors,[]);console.log('PALETTE_ONLY: seven visible colors, hover and selection in dark/light modes verified.');return;
     }
+    if(process.env.FOLLOWUP_MIGRATION_ONLY) {
+      await evaluate('localStorage.setItem("klassenampel-task-extras",JSON.stringify({text:"Zusatzauftrag behalten",showFollowUp:false}))');await send('Page.reload');await sleep(700);
+      assert.equal(await value('followUpTask'),'Zusatzauftrag behalten');assert.equal(await evaluate('document.getElementById("taskFollowUp").hidden'),false);assert.equal(await evaluate('document.getElementById("taskFollowUp").open'),true);
+      const old=await evaluate('classroomView.snapshot()');delete old.followUpPreferenceVersion;old.controls.showFollowUp=false;old.detailsOpen.taskFollowUp=false;old.followUpTask='Ansicht behalten';
+      await send('Page.navigate',{url:'about:blank'});await send('Page.navigate',{url:url+'#ansicht='+encodeURIComponent(JSON.stringify(old))});await sleep(700);assert.equal(await value('followUpTask'),'Ansicht behalten');assert.equal(await evaluate('document.getElementById("taskFollowUp").hidden'),false);assert.equal(await evaluate('document.getElementById("taskFollowUp").open'),true);
+      await evaluate('document.getElementById("showFollowUp").checked=false;document.getElementById("showFollowUp").dispatchEvent(new Event("change"))');const current=await evaluate('classroomView.snapshot()');assert.equal(current.followUpPreferenceVersion,1);await send('Page.navigate',{url:'about:blank'});await send('Page.navigate',{url:url+'#ansicht='+encodeURIComponent(JSON.stringify(current))});await sleep(700);assert.equal(await evaluate('document.getElementById("taskFollowUp").hidden'),true);
+      await send('Page.navigate',{url:url});await sleep(700);assert.equal(await evaluate('document.getElementById("taskFollowUp").hidden'),true);assert.deepEqual(errors,[]);console.log('FOLLOWUP_MIGRATION_ONLY: old local/view states enable box with text retained; new explicit off survives view/local reload.');return;
+    }
     if(process.env.TASK_ORDER_ONLY) {
       assert.equal(await evaluate('document.getElementById("showFollowUp").checked'),true);assert.equal(await evaluate('document.getElementById("taskFollowUp").hidden'),false);assert.equal(await evaluate('document.getElementById("taskFollowUp").open'),true);
       assert(await evaluate('(()=>{const ids=["taskText","taskFollowUp","phaseBar","workModeBadge","phasePreparation"];return ids.every((id,i)=>!i||!!(document.getElementById(ids[i-1]).compareDocumentPosition(document.getElementById(id))&Node.DOCUMENT_POSITION_FOLLOWING));})()'));
