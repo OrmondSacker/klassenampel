@@ -140,6 +140,19 @@ async function verify() {
       await evaluate('document.getElementById("showFollowUp").checked=false;document.getElementById("showFollowUp").dispatchEvent(new Event("change"))');const current=await evaluate('classroomView.snapshot()');assert.equal(current.followUpPreferenceVersion,1);await send('Page.navigate',{url:'about:blank'});await send('Page.navigate',{url:url+'#ansicht='+encodeURIComponent(JSON.stringify(current))});await sleep(700);assert.equal(await evaluate('document.getElementById("taskFollowUp").hidden'),true);
       await send('Page.navigate',{url:url});await sleep(700);assert.equal(await evaluate('document.getElementById("taskFollowUp").hidden'),true);assert.deepEqual(errors,[]);console.log('FOLLOWUP_MIGRATION_ONLY: old local/view states enable box with text retained; new explicit off survives view/local reload.');return;
     }
+    if(process.env.MODULE_SETTINGS_ONLY) {
+      await evaluate('document.querySelectorAll("[data-module-choice]").forEach(el=>{el.checked=true;el.dispatchEvent(new Event("change"))})');
+      for(const width of [1280,320]){
+        await send('Emulation.setDeviceMetricsOverride',{width,height:900,deviceScaleFactor:1,mobile:width===320});await sleep(150);
+        for(const id of ['task','countdown','microphone','whiteboard','mainScreen']){
+          const before=await evaluate('moduleLayout.snapshot()');await evaluate('document.querySelector('+JSON.stringify('[data-board="'+id+'"] .module-properties')+').click()');await sleep(100);
+          assert.equal(await evaluate('document.getElementById("workspaceMenu").hidden'),false);assert.equal(await value('appearanceTarget'),id);assert.equal(await evaluate('document.getElementById("appearanceSettings").open'),true);
+          assert(await evaluate('(()=>{const section=document.getElementById("appearanceSettings").getBoundingClientRect(),menu=document.getElementById("workspaceMenu").getBoundingClientRect(),head=document.querySelector(".menu-heading").getBoundingClientRect();return section.top>=head.bottom&&section.top<menu.bottom-50;})()'));
+          assert.deepEqual(await evaluate('moduleLayout.snapshot()'),before);await click('#menuClose');assert.equal(await evaluate('document.activeElement.closest("[data-board]").dataset.board'),id);
+        }
+      }
+      assert.deepEqual(errors,[]);console.log('MODULE_SETTINGS_ONLY: all five modules target selected settings under sticky heading at desktop/mobile; layout and return focus preserved.');return;
+    }
     if(process.env.TASK_ORDER_ONLY) {
       assert.equal(await evaluate('document.getElementById("showFollowUp").checked'),true);assert.equal(await evaluate('document.getElementById("taskFollowUp").hidden'),false);assert.equal(await evaluate('document.getElementById("taskFollowUp").open'),true);
       assert(await evaluate('(()=>{const ids=["taskText","taskFollowUp","phaseBar","workModeBadge","phasePreparation"];return ids.every((id,i)=>!i||!!(document.getElementById(ids[i-1]).compareDocumentPosition(document.getElementById(id))&Node.DOCUMENT_POSITION_FOLLOWING));})()'));

@@ -1,5 +1,9 @@
 # Weiterentwicklung
 
+## Version 0.8.4 – direkter Weg zu Moduleinstellungen
+
+Die drei Punkte öffnen „[Modul] gestalten“ im zentralen Menü, wählen das angeklickte Modul aus und scrollen den Bereich unter die feste Menüleiste. Farbe, Transparenz und Fixierung sind direkt erreichbar. Schließen/Escape führt den Tastaturfokus zum auslösenden Modul zurück.
+
 ## Version 0.8.3 – Zusatzauftrag in bestehenden Ansichten
 
 Alte lokale Einstellungen und Ansichten aktivieren die bisher möglicherweise ausgeblendete Zusatzaufgabe einmalig und öffnen die Box. Ab dieser Version bewusst gewählte Ausblendung und Faltung bleiben erhalten; Text, Plan und übrige Einstellungen bleiben unverändert.
