@@ -6,6 +6,15 @@
   const moduleState={taskModule:{collapsed:false,outside:true},countdownModule:{collapsed:false,outside:true}};
   let layout=structuredClone(defaults), remaining=300, countdownTotal=300, deadline=0, running=false, draggingId=null;
   const controls=['age','penaltyProfile','work','duration','sensitivity','threshold','yellowLimit','penEnabled','penPoints','penWorld','penDelay','penStrength','penCooldown','showTask','showCountdown','showHud','showWorldName','showDiscovery','fontFamily','uiFontSize','taskFontSize','clockFontSize','neutralAnimation','countdownSound','showWorkMode','showFollowUp','showCountdownProgress','countdownMode'];
+  function applyTheme(theme){
+    const light=theme==='light';document.documentElement.dataset.theme=light?'light':'dark';document.querySelector('meta[name=theme-color]').content=light?'#e8eff3':'#102337';
+    $('themeToggle').querySelector('[data-theme-icon=sun]').toggleAttribute('hidden',light);$('themeToggle').querySelector('[data-theme-icon=moon]').toggleAttribute('hidden',!light);
+    const label=light?'Dunklen Modus einschalten':'Hellen Modus einschalten';$('themeToggle').title=label;$('themeToggle').setAttribute('aria-label',label);
+    try{localStorage.setItem('klassenampel-theme',light?'light':'dark');}catch{}
+    window.dispatchEvent(new Event('themechange'));
+  }
+  let initialTheme='dark';try{initialTheme=localStorage.getItem('klassenampel-theme')==='light'?'light':'dark';}catch{}
+  applyTheme(initialTheme);$('themeToggle').onclick=()=>applyTheme(document.documentElement.dataset.theme==='light'?'dark':'light');
   let alarmContext=null,alarmVersion=0,alarmNodes=[];
   try {
     const savedSound=localStorage.getItem('klassenampel-countdown-sound');
@@ -183,7 +192,7 @@
     const el=$(id), prefs=moduleState[id];
     const parent=prefs.outside?$('moduleDock'):world;
     if(!window.moduleLayout?.isFree(id)&&el.parentElement!==parent) parent.append(el);
-    el.classList.toggle('outside-module',prefs.outside);
+    el.classList.toggle('outside-module',prefs.outside);el.dataset.collapsed=String(prefs.collapsed);
     el.querySelector('.module-body').hidden=prefs.collapsed;
     const collapse=el.querySelector('[data-collapse]');
     collapse.textContent=prefs.collapsed?'▸':'▾';
@@ -197,6 +206,7 @@
     el.querySelector('[data-place]')?.remove();
     if(prefs.outside&&!window.moduleLayout?.isFree(id)) {el.style.left='';el.style.top='';}
     else position(id);
+    window.moduleLayout?.contentChanged(id,prefs.collapsed);
   }
   function saveModules() {
     try{localStorage.setItem('klassenampel-module-state',JSON.stringify(moduleState));}catch{}
@@ -205,13 +215,13 @@
     const el=$(id);
     if(!el.querySelector('.module-body')) {
       const body=document.createElement('div');body.className='module-body';body.id=id+'Body';
-      const handle=el.querySelector('[data-drag]');
-      Array.from(el.children).filter(child=>child!==handle).forEach(child=>body.append(child));
+      const handle=el.querySelector('[data-drag]'),heading=el.querySelector(id==='taskModule'?'#taskLabel':'#countdownLabel');
+      Array.from(el.children).filter(child=>child!==handle&&child!==heading).forEach(child=>body.append(child));
       const tools=document.createElement('div');tools.className='module-tools';
       const collapse=document.createElement('button');
       collapse.type='button';collapse.dataset.collapse=id;collapse.setAttribute('aria-controls',body.id);
       collapse.setAttribute('aria-label',(id==='taskModule'?'Aufgabe':'Uhr')+' ein- oder ausklappen');
-      tools.append(collapse);el.append(tools,body);
+      tools.append(collapse);el.append(tools,heading,body);
     }
     el.querySelector('[data-collapse]').onclick=()=>{
       moduleState[id].collapsed=!moduleState[id].collapsed;applyModule(id);saveModules();
@@ -297,7 +307,7 @@
   function snapshot() {
     countdown();
     return {
-      version:1,appVersion:'0.7.4',task:task.value,followUpTask:$('followUpTask').value,layout,moduleState,countdownMinutes:Number($('countdownMinutes').value),remaining,countdownTotal,countdownRunning:running,
+      version:1,appVersion:'0.8.0',theme:document.documentElement.dataset.theme,task:task.value,followUpTask:$('followUpTask').value,layout,moduleState,countdownMinutes:Number($('countdownMinutes').value),remaining,countdownTotal,countdownRunning:running,
       game:window.klassenampel.snapshot(),
       phases:window.lessonPhases?.snapshot()??{version:1,items:[],active:-1},
       controls:Object.fromEntries(controls.map(id=>[id,$(id).type==='checkbox'?$(id).checked:$(id).value])),
@@ -312,6 +322,7 @@
   function restore(config) {
     if(!config||config.version!==1) return;
     stopAlarm();
+    if(['light','dark'].includes(config.theme))applyTheme(config.theme);
     window.initialModuleLayout=config.moduleLayout??(config.board?.active?config.board:{version:1,items:{}});
     window.initialLessonPhases=config.phases??{version:1,items:[],active:-1};
     window.initialWhiteboardState=config.whiteboard??{version:1,objects:[]};

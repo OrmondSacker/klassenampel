@@ -14,12 +14,17 @@
   let items={},appearance={},colors={},locked={},visible={},preset='world',topLayer=20,automatic=false;
   const history=[];
   const minimum={mainScreen:[320,600],microphone:[260,220],task:[240,170],countdown:[210,260],whiteboard:[320,300]};
-  const minimumHeight=entry=>entry.el.tagName==='DETAILS'&&!entry.el.open?60:minimum[entry.id][1];
+  const minimumHeight=entry=>{
+    if(entry.el.tagName==='DETAILS'&&!entry.el.open)return 54;
+    if(entry.el.querySelector(':scope > .module-body')?.hidden)return 48;
+    if(entry.id==='mainScreen')return Math.max(300,240+(entry.el.querySelector('.game-footer')?.offsetHeight||0)+2);
+    return minimum[entry.id][1];
+  };
   const baseColors=new Map(entries.map(entry=>[entry.id,getComputedStyle(entry.el).backgroundColor]));
   const gap=12,snapDistance=10,edgeDistance=5,sizeTolerance=8;
   const large=id=>['mainScreen','whiteboard'].includes(id);
   const shown=entry=>!entry.el.hidden&&getComputedStyle(entry.el).display!=='none'&&entry.el.getBoundingClientRect().width>0;
-  let restoring=true,gripFocus=null;
+  let restoring=true,gripFocus=null,layoutRevision=0;
   function canDock(id,target){
     const visited=new Set([id]);
     for(let next=target;next;next=items[next]?.dock?.target??items[next]?.parent?.target??entries.find(e=>e.id===next)?.el.parentElement?.closest('[data-board]')?.dataset.board){
@@ -107,7 +112,7 @@
   function syncConnections(){
     const links=new Map(entries.map(entry=>[entry.id,new Set()]));
     for(const entry of entries){const relation=items[entry.id]?.dock??items[entry.id]?.parent;if(relation&&links.has(relation.target)&&shown(entry)&&shown(entries.find(other=>other.id===relation.target))){links.get(entry.id).add(relation.target);links.get(relation.target).add(entry.id);}}
-    const palette=['#7ce4c7','#c5a5ff','#f2bf75','#8bbdff'],visited=new Set();let group=0;
+    const palette=document.documentElement.dataset.theme==='light'?['#178f78','#8b65b4','#bc7b23','#347fb8']:['#7ce4c7','#c5a5ff','#f2bf75','#8bbdff'],visited=new Set();let group=0;
     for(const entry of [...entries].sort((a,b)=>a.id.localeCompare(b.id))){
       if(visited.has(entry.id))continue;const component=[],queue=[entry.id];
       while(queue.length){const id=queue.shift();if(visited.has(id))continue;visited.add(id);component.push(id);queue.push(...links.get(id));}
@@ -414,6 +419,7 @@
     clone.querySelector('main').style.minHeight='';clone.querySelector('main').classList.remove('free-layout');
   }
   function load(saved){
+    layoutRevision++;
     const wasRestoring=restoring;restoring=true;gripFocus=null;
     for(const entry of [...entries].reverse())restoreEntry(entry);items={};
     for(const entry of entries){entry.el.style.backgroundColor='';}
@@ -426,12 +432,16 @@
       if(['task','countdown'].includes(id)&&typeof saved?.visible?.[id]==='boolean'){entry.el.hidden=!saved.visible[id];$(id==='task'?'showTask':'showCountdown').checked=saved.visible[id];}
       const p=saved?.items?.[id];
       if(![1,2].includes(saved?.version)||!p||![p.x,p.y,p.width,p.height,p.z].every(Number.isFinite))continue;
-      detach(entry);items[id]={x:clamp(p.x,0,1),y:clamp(p.y,0,20000),width:clamp(p.width,.1,1),height:clamp(p.height,minimum[id][1],3000),z:clamp(p.z,1,10000)};
+      detach(entry);items[id]={x:clamp(p.x,0,1),y:clamp(p.y,0,20000),width:clamp(p.width,.1,1),height:clamp(p.height,minimumHeight(entry),3000),z:clamp(p.z,1,10000)};
       if(p.dock&&entries.some(e=>e.id===p.dock.target)&&['left','right','top','bottom'].includes(p.dock.side))items[id].dock={target:p.dock.target,side:p.dock.side,...(Number.isFinite(p.dock.offset)?{offset:clamp(p.dock.offset,0,1)}:{})};
       if(['mainScreen','whiteboard'].includes(p.parent?.target)&&p.parent.target!==id&&Number.isFinite(p.parent.x)&&Number.isFinite(p.parent.y)){
         if(large(id)){if(!items[id].dock)items[id].dock={target:p.parent.target,side:'bottom'};}
         else items[id].parent={target:p.parent.target,...(p.parent.surface===true?{surface:true}:{}),x:clamp(p.parent.x,0,1),y:clamp(p.parent.y,0,1)};
       }
+      if(Number.isFinite(p.expandedHeight))items[id].expandedHeight=clamp(p.expandedHeight,minimum[id][1],3000);
+      if(entry.el.querySelector(':scope > .module-body')?.hidden||(entry.el.tagName==='DETAILS'&&!entry.el.open)){
+        items[id].expandedHeight??=items[id].height;items[id].height=minimumHeight(entry);
+      }else if(Number.isFinite(items[id].expandedHeight)){items[id].height=Math.max(items[id].height,items[id].expandedHeight);delete items[id].expandedHeight;}
       topLayer=Math.max(topLayer,items[id].z);
     }
     $('layoutPreset').value=preset;syncFocusButton();restoring=wasRestoring;refresh();
@@ -459,7 +469,10 @@
   $('moduleColor').oninput=()=>{colors[$('appearanceTarget').value]=$('moduleColor').value;refresh();persist();};
   $('moduleLocked').onchange=()=>{locked[$('appearanceTarget').value]=$('moduleLocked').checked;refresh();persist();};
   $('layoutUndo').onclick=()=>{const state=history.pop();if(state){load(state);persist();syncChoices();selectAppearance($('appearanceTarget').value);} $('layoutUndo').disabled=!history.length;};
-  function syncFocusButton(){ $('swapFocus').setAttribute('aria-label',preset==='board'?'Spielwelt im Mittelpunkt anzeigen':'Tafel im Mittelpunkt anzeigen');$('swapFocus').title=preset==='board'?'Spielwelt im Mittelpunkt':'Tafel im Mittelpunkt';$('swapFocus').dataset.short=preset==='board'?'Spielwelt':'Tafel';$('swapFocus').textContent=preset==='board'?'Spielwelt im Mittelpunkt':'Tafel im Mittelpunkt';$('swapFocus').setAttribute('aria-pressed',String(preset==='board')); }
+  function syncFocusButton(){
+    const board=preset==='board';$('swapFocus').setAttribute('aria-label',board?'Spielwelt im Mittelpunkt anzeigen':'Tafel im Mittelpunkt anzeigen');$('swapFocus').title=board?'Spielwelt im Mittelpunkt':'Tafel im Mittelpunkt';
+    $('swapFocus').querySelector('[data-focus-icon=board]').toggleAttribute('hidden',board);$('swapFocus').querySelector('[data-focus-icon=world]').toggleAttribute('hidden',!board);$('swapFocus').setAttribute('aria-pressed',String(board));
+  }
   $('swapFocus').onclick=()=>{
     remember();const toBoard=preset!=='board',game=entries.find(e=>e.id==='mainScreen'),board=entries.find(e=>e.id==='whiteboard');
     const active=toBoard?game:board,next=toBoard?board:game;
@@ -481,18 +494,34 @@
   restoring=false;
   load(saved??{version:2,visible:{whiteboard:false}});syncChoices();selectAppearance('mainScreen');
   if(saved?.version===1)$('layoutNotice').textContent='Ansicht aus 0.4 übernommen. Statusanzeigen und Einstellungen sind jetzt fest gruppiert.';
-  window.moduleLayout={restore:saved=>{load(saved);history.length=0;$('layoutUndo').disabled=true;syncChoices();selectAppearance($('appearanceTarget').value);persist();},snapshot,prepareExport,isFree:id=>Boolean(items[id==='taskModule'?'task':id==='countdownModule'?'countdown':id]),reset,autoArrange};
+  function contentChanged(id,collapsed){
+    id=id==='taskModule'?'task':id==='countdownModule'?'countdown':id;
+    const entry=entries.find(e=>e.id===id),p=items[id];if(!entry||!p)return;
+    if(collapsed){p.expandedHeight??=p.height;p.height=minimumHeight(entry);}
+    else if(Number.isFinite(p.expandedHeight)){const expanded=p.expandedHeight;if(expanded<minimum[id][1]){entry.el.style.height='auto';p.height=Math.max(minimumHeight(entry),entry.el.getBoundingClientRect().height);}else p.height=Math.max(minimumHeight(entry),expanded);delete p.expandedHeight;}
+    else return;
+    refresh();persist();
+  }
+  window.moduleLayout={contentChanged,restore:saved=>{load(saved);history.length=0;$('layoutUndo').disabled=true;syncChoices();selectAppearance($('appearanceTarget').value);persist();},snapshot,prepareExport,isFree:id=>Boolean(items[id==='taskModule'?'task':id==='countdownModule'?'countdown':id]),reset,autoArrange};
   $('resetLayout').addEventListener('click',()=>{reset();syncChoices();});$('autoArrange').onclick=()=>autoArrange();
   let timer;window.addEventListener('resize',event=>{refresh();clearTimeout(timer);if(automatic)timer=setTimeout(()=>autoArrange(false),80);else if(event.isTrusted&&Object.keys(items).length&&!document.body.classList.contains('projector')&&!document.body.classList.contains('screensaver'))timer=setTimeout(()=>{detachVisible();settle();persist();},80);});
-  // Settings are in a fixed menu; opening them must never reorder the classroom surface.
-  const mic=entries.find(entry=>entry.id==='microphone');
-  let lastMicOpen=mic.el.open;
-  mic.el.addEventListener('toggle',()=>{
-    if(lastMicOpen===mic.el.open)return;lastMicOpen=mic.el.open;
-    const p=items.microphone;if(!p)return;
-    mic.el.style.height='auto';p.height=Math.max(minimumHeight(mic),mic.el.getBoundingClientRect().height);
-    if(automatic)autoArrange(false);else refresh();persist();
+  // Nested folds resize the owning module; attached lower chains follow its true edge.
+  const folded=new Map();
+  const foldObserver=new ResizeObserver(records=>{
+    let changed=false;
+    for(const record of records){
+      const el=record.target,entry=entries.find(e=>e.el===el.closest('[data-board]')),old=folded.get(el),r=el.getBoundingClientRect();
+      const state={height:r.height,width:r.width,open:el.open,revision:layoutRevision,reopenDelta:old?.revision===layoutRevision?old.reopenDelta:undefined};folded.set(el,state);
+      if(!entry||!old||old.revision!==layoutRevision||old.open===el.open||!shown(entry)||entry.el.querySelector(':scope > .module-body')?.hidden||Math.abs(old.width-r.width)>1)continue;
+      const p=items[entry.id];if(!p)continue;
+      const before=p.height,delta=el.open&&Number.isFinite(old.reopenDelta)?old.reopenDelta:r.height-old.height;
+      p.height=clamp(p.height+delta,minimumHeight(entry),3000);if(!el.open)state.reopenDelta=before-p.height;changed=true;
+    }
+    if(changed){refresh();persist();}
   });
+  for(const entry of entries){if(entry.el.tagName==='DETAILS'){let open=entry.el.open;entry.el.addEventListener('toggle',()=>{if(open===entry.el.open)return;open=entry.el.open;contentChanged(entry.id,!open);});}}
+  for(const entry of entries)for(const el of [...entry.el.querySelectorAll('details')].filter(el=>el.tagName==='DETAILS'&&!el.closest('dialog'))){const r=el.getBoundingClientRect();folded.set(el,{height:r.height,width:r.width,open:el.open,revision:layoutRevision});foldObserver.observe(el);}
+  window.addEventListener('themechange',()=>{for(const entry of entries){entry.el.style.backgroundColor='';baseColors.set(entry.id,getComputedStyle(entry.el).backgroundColor);}refresh();});
   document.querySelectorAll('#showTask,#showCountdown').forEach(el=>el.addEventListener('change',()=>{syncChoices();if(automatic)autoArrange(false);}));
   let observationTimer;
   new ResizeObserver(()=>{clearTimeout(observationTimer);observationTimer=setTimeout(refresh,40);}).observe(root);

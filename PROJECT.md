@@ -1,5 +1,18 @@
 # Projektstand und Entscheidungen
 
+## Version 0.8.0 – kompakte Oberfläche, Hell/Dunkel und mitrückende Faltungen
+
+Umgesetzt am 2. Dezember 2026:
+
+- „Wenn fertig, dann …“ ist eine vollflächig anklickbare, einklappbare Box innerhalb der Aufgabe. Der vorhandene Zusatzauftrag, seine Sichtbarkeit und alle Speicherwege bleiben erhalten.
+- „Phasen vorbereiten“ liegt als einklappbarer Bereich unter dem Aufgabentext. Dort befinden sich Vorbereitung, Speichern und Planaktionen. Die Phasenwahl sowie die Kombination aus Sozialform und Planauswahl bleiben direkt erreichbar. Die doppelte Vorbereitungsschaltfläche im zentralen Menü ist entfallen. Kein zusätzliches bewegliches Modul.
+- Kompaktere Schaltflächen, konsistente Rundungen und kleinere Abstände. Tafel-Farbe und Palette erscheinen nur beim Zeichnen/Text oder passender Objektauswahl. Strichstärke erscheint beim Zeichnen, Pixelradierer oder ausgewählten Strichen; beim Objektradierer entfällt sie. Transparenz und Bildwerkzeuge erscheinen nur bei passender Auswahl. Foto/PDF/Text/Leeren liegen unter „Einfügen & weitere Werkzeuge“, die Farbpalette unter „Farben“. Die Objektgestaltung ist erst relevant, wenn Objekte vorhanden sind. Alle bisherigen Werkzeuge bleiben erreichbar.
+- Hell/Dunkel über wechselnde Sonnen-/Mond-Symbole in der Kopfzeile. Wechsel zwischen Tafel und Spielwelt ebenfalls nur über wechselnde Symbole, mit zugänglichen Namen und Tooltips. Auf schmalen Geräten werden Einstellungen und Vollbild zusätzlich als Symbole dargestellt, damit die Leiste einzeilig bleibt. Die Moduswahl wird lokal und mit vollständigen Ansichten/HTML/Links gespeichert. Alte Ansichten ohne Modus verwenden die lokale Präferenz, sonst Dunkel. Spielweltgrafiken und selbst gewählte Tafel-/Objektfarben werden nicht umgefärbt.
+- Beim Einklappen von Aufgabe, Countdown oder Ampel schrumpft auch die tatsächliche Modulhöhe; darunter angeheftete Ketten rücken mit hoch. Beim Aufklappen wird die gespeicherte aufgeklappte Höhe wiederhergestellt. Das gilt auch für innere Bereiche wie Zusatzauftrag, Phasenvorbereitung, Timer-Einstellungen, Tafel-Werkzeuge und Rundensteuerung. Die Positionen ergeben sich aus den vorhandenen Dock-Beziehungen. Einstellungen im zentralen Menü lösen keine Umordnung aus. Manuell knappe Modulgrößen bleiben bei einem Auf-/Zu-Rundgang stabil. Zusammengeklappte Module behalten eine sichtbare Überschrift.
+
+Geprüft: echte Klicks auf Zusatzauftrag, Vorbereitung und Symbolleiste; relevante Tafelwerkzeuge; Hell/Dunkel ohne Zeitpause oder Anordnungsänderung; lokale Präferenz und Bibliothek/HTML/Link; 320-px-Ansicht und Bildprüfung beider Farbschemata. Ganze und innere Faltungen mit angehefteten Ketten, große Screens, knappe Größen und Wiederherstellung aus HTML geprüft. Bestehende Phasen-/Plan-/Tafel-/PDF-/Kreide-/Radierer-/Andock-/Gruppen-/Vollbildprüfungen erfolgreich. Der vollständige normale Spiel-/Mikrofonlauf mit simuliertem Eingangssignal, Punkten, Konsequenzen und Reset war ebenfalls erfolgreich.
+
+
 ## Version 0.7.4 – kontrolliertes Andocken und stabile Innenränder
 
 Umgesetzt am 2. Dezember 2026: Die beiden großen Screens (Spielwelt und Tafel) werden nicht ineinander eingebettet, sondern können außen aneinander andocken. Beim Vorbeiziehen innerhalb eines großen Screens wird der bewegte große Screen nicht verkleinert und verschiebt nicht sofort seine Nachbarn. Automatisches Einschieben und Kollisionsausgleich während des Ziehens bleiben für kleine Module erhalten; bei großen Screens erfolgt der Kollisionsausgleich beim Ablegen. Bereits gespeicherte versehentliche Verschachtelungen großer Screens werden in ein äußeres Andocken untereinander überführt.

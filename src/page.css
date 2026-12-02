@@ -486,3 +486,85 @@ main {padding-top:8px;}
 .lesson-plan-feedback {display:flex;align-items:center;gap:5px;flex-wrap:wrap;}
 #lessonPlanStatus {margin:3px 0;font-size:.78rem;overflow-wrap:anywhere;}
 #lessonPlanUndo {min-height:28px;padding:3px 6px;font-size:.78rem;}
+
+/* 0.8: a quieter workspace with context-dependent tools. */
+:root {--timer-track:#304e61;}
+button,select {min-height:34px;padding:6px 10px;border-radius:8px;}
+button {transition:background-color .12s,border-color .12s;}
+.actions {gap:6px;}
+.workspace-menu .panel {padding:10px;margin:6px 0;}
+.workspace-menu .row {gap:8px;margin:6px 0;}.workspace-menu .hint {margin:6px 0;font-size:.8rem;}
+.workspace-menu button,.workspace-menu select {font-size:.87rem;}
+.workspace-menu .menu-grid {gap:14px;}
+.masthead .toolbar-icon {display:inline-flex;align-items:center;justify-content:center;width:34px;min-width:34px;padding:5px;flex:none;}
+.toolbar-icon svg {display:block;width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;}
+#swapFocus::after {content:none!important;}
+#taskLabel,#countdownLabel {display:block;margin:0 40px 8px 22px;font-size:.86rem;}
+.task-meta {display:flex;align-items:center;gap:6px;margin:5px 0 8px;min-width:0;}
+.task-meta .work-mode-badge {margin:0;padding:4px 7px;min-height:32px;font-size:.78rem;gap:4px;flex:none;}
+.task-meta > select {min-width:0;flex:1;width:0;min-height:32px;font-size:.8rem;padding:4px;}
+.task-preparation {margin-top:9px;border-top:1px solid #48627a;padding-top:7px;}
+.task-preparation > summary {font-size:.82rem;color:#b3c9dc;cursor:pointer;}
+.task-preparation .lesson-plan-tools {flex-wrap:wrap;}
+#phaseCurrent {flex:1!important;min-width:80px!important;width:auto!important;font-size:.8rem;}
+.follow-up-box {border:1px solid #588d90;border-radius:9px;background:#1a3b46;overflow:hidden;}
+.follow-up-box > summary {display:flex;align-items:center;gap:8px;min-height:36px;padding:7px 10px;cursor:pointer;font-size:.85rem;font-weight:650;list-style:none;}
+.follow-up-box > summary::-webkit-details-marker {display:none;}
+.follow-up-box > summary::after {content:'⌄';margin-left:auto;}.follow-up-box[open] > summary::after {content:'⌃';}
+.follow-up-box #followUpTask {margin:0;border:0;border-top:1px solid #588d90;border-radius:0;min-height:72px;}
+#whiteboardModule .whiteboard-tools {margin-top:6px;gap:5px;}
+#whiteboardModule .whiteboard-tools button,#whiteboardModule .whiteboard-tools select {min-height:32px;padding:4px 8px;font-size:.84rem;}
+#whiteboardTool {max-width:205px;}
+#whiteboardColor {width:32px;height:32px;min-height:32px;padding:2px;}
+#whiteboardWidth {width:82px;}
+#whiteboardUndo,#whiteboardDelete {min-width:32px;font-size:1.2rem!important;line-height:1;}
+#whiteboardInsert,#whiteboardEdit {margin:8px 0;font-size:.84rem;}
+#whiteboardInsert > summary,#whiteboardEdit > summary {cursor:pointer;color:#b3c9dc;}
+.compact-colors {position:relative;font-size:.8rem;}
+.compact-colors > summary {cursor:pointer;padding:5px 7px;border:1px solid #48627a;border-radius:7px;}
+.compact-colors[open] .whiteboard-palette {position:absolute;top:100%;left:0;z-index:200;background:#192c42;padding:7px;border:1px solid #64879b;border-radius:8px;width:210px;box-shadow:0 7px 20px #0005;}
+#whiteboardAlphaControls {display:inline-flex;align-items:center;gap:5px;}
+#whiteboardAlphaControls input {max-width:110px;}
+#whiteboardModule[data-tool=text] #whiteboardFontSize,#whiteboardModule[data-tool=text] label[for=whiteboardFontSize] {display:inline-block;}
+.countdown-ring-track {stroke:var(--timer-track);}.countdown-bar svg rect:first-child {fill:var(--timer-track);}
+@media(pointer:coarse){button,select{min-height:38px;}.masthead .toolbar-icon{min-height:34px;}}
+@media(prefers-reduced-motion:reduce){button{transition:none;}}
+
+/* Light mode changes the workspace chrome, never the independent world artwork. */
+:root[data-theme=light] {color-scheme:light;color:#183748;background:#e8eff3;--line:#bccdd7;--panel:#f8fbfd;--muted:#4e6877;--timer-track:#ccdce4;}
+[data-theme=light] body {background:radial-gradient(ellipse at 45% 0,#f9fcff 0,transparent 65%);}
+[data-theme=light] .panel,[data-theme=light] .game-footer,[data-theme=light] .workspace-menu,[data-theme=light] dialog {background:#f8fbfd;color:#183748;border-color:#a8becb;}
+[data-theme=light] .masthead {background:#eff5f8f5;border-color:#a8becb;}
+[data-theme=light] button,[data-theme=light] select {background:#e5eef4;color:#244456;border-color:#aac1cf;}
+[data-theme=light] button:hover,[data-theme=light] select:hover {background:#d6e5ed;}
+[data-theme=light] button[aria-pressed=true] {background:#cae9df;border-color:#288a73;color:#125a49;}
+[data-theme=light] .primary {background:#297e6b;color:#fff;border-color:#297e6b;}
+[data-theme=light] .primary:hover {background:#206b5b;}
+[data-theme=light] .hint,[data-theme=light] footer,[data-theme=light] .task-preparation > summary,[data-theme=light] #whiteboardInsert > summary,[data-theme=light] #whiteboardEdit > summary {color:#4e6877;}
+[data-theme=light] .menu-heading,[data-theme=light] .world-picker-heading,[data-theme=light] .phase-heading,[data-theme=light] .phase-dialog-actions {background:#eff5f8;border-color:#b1c6d1;color:#183748;}
+[data-theme=light] textarea:not(.whiteboard-text-field),[data-theme=light] .workspace-menu input:not([type=checkbox]):not([type=range]):not([type=color]),[data-theme=light] #phaseFields input,[data-theme=light] .lesson-plan-tools input,[data-theme=light] #countdownMinutes {background:#fff;color:#183748;border-color:#b1c6d1;}
+[data-theme=light] .follow-up-box {background:#e3f2ed;border-color:#7ba99b;}
+[data-theme=light] .work-mode-badge {background:#e5eef4;color:#244456;border-color:#a8becb;}
+[data-theme=light] #countdownDisplay {color:#146b59;}
+[data-theme=light] #countdownRing {stroke:#278e79;}[data-theme=light] #countdownBarFill {fill:#278e79;}
+[data-theme=light] .brand-mark path {fill:#e3edf2;stroke:#28495d;}
+[data-theme=light] .brand h1 small {color:#146b59;}
+[data-theme=light] .compact-colors[open] .whiteboard-palette {background:#f8fbfd;border-color:#a8becb;}
+[data-theme=light] .move-grip,[data-theme=light] .module-properties,[data-theme=light] .module-size {background:#d6e5ec;color:#28465b;}
+[data-theme=light] #status {color:#244456;}
+
+.toolbar-compact-icon {display:none;width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;}
+@media(max-width:650px){.masthead .toolbar-label{display:none;}.masthead .toolbar-compact-icon{display:block;}.masthead #menuToggle,.masthead #fullscreen{display:inline-flex;align-items:center;justify-content:center;min-width:32px;width:32px;padding:5px;}}
+
+#taskLabel,#countdownLabel {margin-left:34px;}
+.floating-module {padding-bottom:36px;}
+.floating-module[data-collapsed=true] {padding-bottom:8px;overflow:hidden;}
+[data-theme=light] .game-footer .discovery,[data-theme=light] .game-footer #roundSettings {background:#f8fbfd;color:#183748;}
+[data-theme=light] .world {color:#f0f7fc;}
+[data-theme=light] .hud strong {color:#f0f7fc;}[data-theme=light] .hud span {color:#c2d7e4;}
+[data-theme=light] #moduleChoices label,[data-theme=light] .stats > div {background:#e5eef4;color:#244456;}
+
+[data-theme=light] .menu-grid h2 {color:#355a6d;}
+[data-theme=light] .menu-grid details {background:#f8fbfd;color:#183748;border-color:#a8becb;}
+[data-theme=light] #viewName,[data-theme=light] #savedViews,[data-theme=light] #shareLink {background:#fff;color:#183748;border-color:#b1c6d1;}
+[data-theme=light] #announcement {color:#216d5d;}

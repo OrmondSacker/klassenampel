@@ -8,7 +8,7 @@
   let boardRevision=0;
   let objects=[],selected=null,gesture=null;
   const undo=[];
-  const status=message=>$('whiteboardStatus').textContent=message;
+  const status=message=>{$('whiteboardStatus').textContent=message;$('whiteboardStatus').hidden=!message;};
   function snapshot(){return {version:1,objects:structuredClone(objects),eraserMode:$('whiteboardEraserMode').value};}
   function remember(){undo.push(structuredClone(objects));if(undo.length>30)undo.shift();}
   function persist(){
@@ -155,7 +155,16 @@
     objects=objects.filter(obj=>obj!==hit);selected=null;status('Objekt entfernt. Rückgängig stellt es wieder her.');
   }
   function draw(){
-    $('whiteboardEraserControls').hidden=$('whiteboardTool').value!=='eraser';
+    const tool=$('whiteboardTool').value;
+    $('whiteboardModule').dataset.tool=tool;
+    $('whiteboardEraserControls').hidden=tool!=='eraser';
+    const colorNeeded=['pen','marker','chalk','text'].includes(tool)||['text','stroke'].includes(selected?.type);
+    $('whiteboardColor').hidden=!colorNeeded;$('whiteboardColors').hidden=!colorNeeded;
+    $('whiteboardWidth').hidden=!(['pen','marker','chalk'].includes(tool)||(tool==='eraser'&&$('whiteboardEraserMode').value==='pixel')||selected?.type==='stroke');
+    $('whiteboardSelectionTools').hidden=!selected&&tool!=='text';
+    $('whiteboardAlphaControls').hidden=!selected;$('whiteboardDelete').hidden=!selected;
+    $('whiteboardEdit').hidden=!objects.some(obj=>!obj.erase);
+
     g.setTransform(2,0,0,2,0,0);g.clearRect(0,0,1000,600);
     renderRasterLayers();
     if(selected&&selected.type!=='text'&&objects.includes(selected)){

@@ -19,7 +19,8 @@
   function render(){
     const current=plan.items[plan.active], hasPlan=plan.items.length>0;
     $('phaseJump').replaceChildren(new Option('Ablauf · '+plan.items.length+' Phasen','-1'),...plan.items.map((p,i)=>new Option((i+1)+' / '+plan.items.length+' · '+(p.name.trim()||'Phase '+(i+1)),String(i))));$('phaseJump').value=String(plan.active);$('phaseJump').hidden=!hasPlan;$('phaseBar').dataset.planned=String(hasPlan);
-    $('phaseCurrent').textContent=hasPlan?'✎':'Phasen vorbereiten';
+    $('phaseCurrent').textContent=hasPlan?'Bearbeiten':'Phasen anlegen';
+    $('phaseBar').hidden=!hasPlan;
     $('phaseCurrent').title='Phasenplan bearbeiten';
     $('phaseCurrent').setAttribute('aria-label',current?'Aktuelle Phase: '+current.name+'. Phasenplanung öffnen.':'Unterrichtsphasen vorbereiten');
     $('phasePrevious').hidden=$('phaseNext').hidden=!hasPlan;
@@ -60,11 +61,12 @@
     $('phaseUp').disabled=selected<=0;$('phaseDown').disabled=selected<0||selected>=draft.length-1;
   }
   function open(){
+    $('phasePreparation').open=true;
     capture();draft=structuredClone(plan.items);selected=plan.active>=0?plan.active:draft.length?0:-1;
     $('workspaceMenu').hidden=true;$('menuToggle').setAttribute('aria-expanded','false');
     editor();dialog.showModal();(draft.length?$('phaseName'):$('phaseAdd')).focus();
   }
-  $('phaseSetup').onclick=$('phaseCurrent').onclick=open;
+  $('phaseCurrent').onclick=open;
   $('phaseJump').onchange=()=>{activate(Number($('phaseJump').value));render();};
   $('phasePrevious').onclick=()=>activate(plan.active-1);
   $('phaseNext').onclick=()=>activate(plan.active+1);
