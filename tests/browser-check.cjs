@@ -107,6 +107,29 @@ async function verify() {
     assert.equal(await value('penDelay'),'5');
     assert.equal(await value('penStrength'),'medium');
     assert.equal(await value('penCooldown'),'20');
+    if(process.env.BOARD_STABILITY_ONLY) {
+      await click('#swapFocus');await evaluate('whiteboard.restore({version:1,objects:[]})');
+      const rect=()=>evaluate('(()=>{const r=document.getElementById("whiteboardCanvas").getBoundingClientRect();return {top:r.top,left:r.left,width:r.width,height:r.height}})()');
+      await evaluate('document.getElementById("whiteboardCanvas").scrollIntoView({block:"center"})');const before=await rect();
+      const point={x:before.left+before.width*.3,y:before.top+before.height*.4};await send('Input.dispatchMouseEvent',{type:'mousePressed',...point,button:'left',clickCount:1});await sleep(100);assert.deepEqual(await rect(),before);await send('Input.dispatchMouseEvent',{type:'mouseMoved',x:point.x+60,y:point.y,button:'left',buttons:1});await send('Input.dispatchMouseEvent',{type:'mouseReleased',x:point.x+60,y:point.y,button:'left',clickCount:1});const stroke=await evaluate('whiteboard.snapshot().objects[0]');assert(Math.abs(stroke.points[0].y-stroke.points.at(-1).y)<1);
+      for(const width of [1280,360]){
+        await send('Emulation.setDeviceMetricsOverride',{width,height:900,deviceScaleFactor:1,mobile:width<500});await sleep(200);const baseline=await rect();
+        for(const tool of ['text','select','eraser','pen','chalk']){await change('whiteboardTool','value',tool);assert.deepEqual(await rect(),baseline);}
+        await change('whiteboardTool','value','select');await change('whiteboardObjects','value','0');assert.equal(await evaluate('document.getElementById("whiteboardAlphaControls").hidden'),false);assert.deepEqual(await rect(),baseline);await change('whiteboardTool','value','pen');assert.equal(await evaluate('document.getElementById("whiteboardAlphaControls").hidden'),true);assert.deepEqual(await rect(),baseline);
+        for(const id of ['whiteboardInsert','whiteboardEdit','whiteboardColors']){await evaluate('document.getElementById('+JSON.stringify(id)+').open=true');await sleep(100);assert.deepEqual(await rect(),baseline);await evaluate('document.getElementById('+JSON.stringify(id)+').open=false');await sleep(100);assert.deepEqual(await rect(),baseline);}
+      }
+      await shot('board-stable-toolbar');assert.deepEqual(errors,[]);console.log('BOARD_STABILITY_ONLY: first real stroke stays horizontal; tool, transparency and advanced folds keep drawing rectangle fixed on desktop/mobile.');return;
+    }
+    if(process.env.ROUND_FOLD_ONLY) {
+      const metrics=()=>evaluate('(()=>{const e=document.querySelector("[data-board=mainScreen]"),b=document.querySelector("[data-board=whiteboard]"),w=e.querySelector(".world");return {open:document.getElementById("roundSettings").open,world:w.getBoundingClientRect().height,game:e.getBoundingClientRect().height,top:moduleLayout.snapshot().items.mainScreen.y,gap:b.getBoundingClientRect().top-e.getBoundingClientRect().bottom}})()');
+      for(const reverse of [false,true]){
+        await evaluate('document.getElementById("roundSettings").open=false');await sleep(100);const items={mainScreen:{x:.02,y:100,width:.65,height:650,z:1},whiteboard:{x:.02,y:762,width:.65,height:350,z:2}};if(reverse)items.mainScreen.dock={target:'whiteboard',side:'top'};else items.whiteboard.dock={target:'mainScreen',side:'bottom'};await evaluate('moduleLayout.restore('+JSON.stringify({version:2,items,visible:{mainScreen:true,whiteboard:true,task:false,countdown:false,microphone:false}})+')');await sleep(100);const before=await metrics();
+        for(let n=0;n<6;n++){
+          const mouse=await evaluate('(()=>{const e=document.getElementById("roundSettings").querySelector("summary");e.scrollIntoView({block:"center"});const r=e.getBoundingClientRect();return {x:r.x+40,y:r.y+r.height/2};})()');await send('Input.dispatchMouseEvent',{type:'mousePressed',...mouse,button:'left',clickCount:1});await send('Input.dispatchMouseEvent',{type:'mouseReleased',...mouse,button:'left',clickCount:1});await sleep(150);const after=await metrics();assert.equal(after.open,n%2===0);assert(Math.abs(after.world-before.world)<1);assert.equal(after.top,before.top);assert(Math.abs(after.gap-12)<1);if(n%2)assert.equal(after.game,before.game);
+        }
+      }
+      assert.deepEqual(errors,[]);console.log('ROUND_FOLD_ONLY: repeated real summary clicks preserve scene height/top and move both dock orientations immediately.');return;
+    }
     if(process.env.COLLAPSE_CHAIN_ONLY) {
       await evaluate('document.getElementById("taskFollowUp").open=false');await sleep(150);
       const rect=selector=>evaluate('(()=>{const r=document.querySelector('+JSON.stringify(selector)+').getBoundingClientRect();return {x:r.x,y:r.y,height:r.height,bottom:r.bottom}})()');const item=(x,y,width,height,z=25)=>({x,y,width,height,z});
@@ -118,7 +141,7 @@ async function verify() {
       await evaluate('document.getElementById("details-microphone").open=true');await evaluate('moduleLayout.restore('+JSON.stringify({version:2,visible:layout.visible,items:{microphone:item(.05,100,.32,400),task:{...item(.05,512,.32,600),dock:{target:'microphone',side:'bottom'}},countdown:{...item(.05,1124,.32,350),dock:{target:'task',side:'bottom'}}}})+')');await sleep(100);await evaluate('document.getElementById("details-microphone").open=false');await sleep(150);assert((await rect('[data-board=microphone]')).height<60);assert(Math.abs((await rect('#taskModule')).y-(await rect('[data-board=microphone]')).bottom-12)<1);await evaluate('document.getElementById("details-microphone").open=true');await sleep(150);assert.equal((await rect('[data-board=microphone]')).height,400);assert(Math.abs((await rect('#countdownModule')).y-(await rect('#taskModule')).bottom-12)<1);await shot('collapse-followers');
       await evaluate('document.getElementById("phasePreparation").open=true');await sleep(100);await evaluate('moduleLayout.restore('+JSON.stringify({version:2,visible:{mainScreen:false,whiteboard:false,task:true,countdown:true,microphone:false},items:{task:item(.05,100,.32,170),countdown:{...item(.05,282,.32,350),dock:{target:'task',side:'bottom'}}}})+')');await sleep(100);await evaluate('document.getElementById("phasePreparation").open=false');await sleep(100);await evaluate('document.getElementById("phasePreparation").open=true');await sleep(100);assert.equal((await rect('#taskModule')).height,170,'Fold round trip preserves a manually tight module');
       await evaluate('moduleLayout.restore('+JSON.stringify({version:2,visible:{mainScreen:true,whiteboard:true,task:true,countdown:false,microphone:false},items:{whiteboard:item(.03,100,.5,900,2),mainScreen:{...item(.03,1012,.5,700,1),dock:{target:'whiteboard',side:'bottom'}},task:{...item(.03,1724,.5,300),dock:{target:'mainScreen',side:'bottom'}}}})+')');await sleep(100);
-      for(const [id,owner]of [['whiteboardInsert','whiteboardModule'],['roundSettings',null]]){const target=owner?'#'+owner:'[data-board=mainScreen]',before=await rect(target),follower=await rect('#taskModule');await evaluate('document.getElementById('+JSON.stringify(id)+').open=true');await sleep(150);assert((await rect(target)).height>before.height);assert((await rect('#taskModule')).y>follower.y);await evaluate('document.getElementById('+JSON.stringify(id)+').open=false');await sleep(150);assert(Math.abs((await rect(target)).height-before.height)<1);assert(Math.abs((await rect('#taskModule')).y-follower.y)<1);}
+      for(const [id,owner]of [['whiteboardInsert','whiteboardModule'],['roundSettings',null]]){const target=owner?'#'+owner:'[data-board=mainScreen]',before=await rect(target),follower=await rect('#taskModule');await evaluate('document.getElementById('+JSON.stringify(id)+').open=true');await sleep(150);if(owner){assert.equal((await rect(target)).height,before.height);assert.equal((await rect('#taskModule')).y,follower.y);}else{assert((await rect(target)).height>before.height);assert((await rect('#taskModule')).y>follower.y);}await evaluate('document.getElementById('+JSON.stringify(id)+').open=false');await sleep(150);assert(Math.abs((await rect(target)).height-before.height)<1);assert(Math.abs((await rect('#taskModule')).y-follower.y)<1);}
       const positions=await evaluate('moduleLayout.snapshot().items');await click('#themeToggle');assert.deepEqual(await evaluate('moduleLayout.snapshot().items'),positions);assert.deepEqual(errors,[]);console.log('COLLAPSE_CHAIN_ONLY: full task/mic folds, nested preparation/follow-up, both directions, attached chains and export restore verified.');return;
     }
     if(process.env.PALETTE_ONLY) {
@@ -670,7 +693,7 @@ async function verify() {
       assert.deepEqual(errors,[]);console.log('Bibliothek: mehrere Ansichten, direktes Öffnen mit Tafel/Layout/Timer, Rückgängig, Umbenennen/Ersetzen/Löschen, Speicherfehler, Neustart und Altdatenübernahme geprüft.');return;
     }
     if(process.env.VERSION5_ONLY) {
-      assert.equal(await evaluate("document.title"),'KlassenAmpel 0.9.2');
+      assert.equal(await evaluate("document.title"),'KlassenAmpel 0.9.3');
       assert.equal(await evaluate("document.querySelectorAll('[data-board]').length"),5);
       assert(await evaluate("document.querySelector('[data-board=mainScreen]').contains(document.getElementById('roundSettings'))"));
       assert(await evaluate("document.querySelector('[data-board=mainScreen]').contains(document.querySelector('.discovery'))"));

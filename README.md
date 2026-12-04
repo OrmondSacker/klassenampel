@@ -1,5 +1,14 @@
 # KlassenAmpel
 
+## Version 0.9.3 – stabile Schreibfläche und Spielrunden-Faltung
+
+Umgesetzt am 4. Dezember 2026: Die Tafelwerkzeuge haben einen festen Bereich oberhalb der Zeichenfläche. Farb-/Text-/Transparenz-/Objektwerkzeuge und Hinweise wechseln innerhalb dieses Bereichs; zusätzliche Werkzeuge lassen sich darin aufklappen und bei Bedarf scrollen. Ihre Sichtbarkeit verschiebt oder skaliert die Schreibfläche nicht mehr. Die Tafel bleibt als Modul wie bisher beweglich und skalierbar; die Korrektur betrifft ihren inneren Zeichenbereich.
+
+Aufklappungen verändern die Modulhöhe direkt über native Toggle-Ereignisse. ResizeObserver misst nur noch und löst keine Falt-Rückkopplung aus. Nach oben gerichtete Magnetketten werden beim Falten von oben nach unten ausgerichtet: Die obere Position und die Spielfeldhöhe bleiben erhalten, angeheftete Module folgen unmittelbar nach unten/oben. Wiederholte echte Klicks in beiden Magnetorientierungen geprüft.
+
+Geprüft: unverrückte Zeichenfläche beim ersten echten Stiftstrich, bei Transparenz-/Werkzeugwechseln sowie inneren Faltungen auf Desktop und schmalem Bildschirm; bestehende Tafel-/Foto-/PDF-/Text-/Ebenenfunktionen und Faltketten.
+
+
 ## Version 0.9.2 – Stadteingänge und Spielwelt-Ampel
 
 Umgesetzt am 4. Dezember 2026: Die Grafikstile heißen „Normal“ und „Retro“. Die bestehenden Speicherkennungen primary/college und die unabhängigen Renderer bleiben kompatibel. In der normalen Stadt ist der Eingang des schmalen Schulflügels jetzt innerhalb der Fassade; Hauseingänge, Schulvordach und Fensterbereiche sind getrennt. Das Hochhaus besitzt einen bodenbündigen Eingang. Im Retro-Stil werden Fenster nicht mehr hinter Türen gezeichnet; die Bäckerei hat getrennte Tür- und Schaufensterflächen. Alle 25 Stadtstände je Stil visuell geprüft.
@@ -142,7 +151,7 @@ Stand der Welten: Aquarium 24 dauerhafte Ausbaustufen, Städtebau/Weltraum/Fanta
 Umgesetzt: Die Spielrunde bietet „Ohne Zeitlimit“ und zeigt dann die verstrichene Spielzeit. Pause, Wiederherstellung und Ansichtsexport erhalten diese Wahl; alte Ansichten bleiben zeitbegrenzt. Der separate Aufgaben-Countdown bleibt unverändert. Das Aquarium besitzt 24 dauerhafte Freischaltungen, weiterhin alle 30 Grünpunkte. Fischschwarm, Röhrenwürmer, Seesterne, Anemonenwiese, Putzerfische, Fächerkorallen, Höhlenbewohner, Quallenpaar, Seeigel, Schildkrötenjunges, Schwarmnachwuchs und lebendiges Riff ergänzen die bisherigen zwölf Stufen. Beide Grafikstile stellen diese eigenständig dar. Die Grotte gehört zur Felsbank. Freischaltungen lösen keine wiederkehrenden kurzzeitigen Schwärme mehr aus. Nach vollständigem Ausbau bleiben Bewohner und Dekoration erhalten; Punkte und Spielzeit laufen weiter. Die anderen vier Spielwelten behalten ihre zwölf Ausbaustufen, ohne wiederholte Scheinfreischaltungen. Mehr langfristige Ausbaustufen dieser Welten sind noch offen.
 
 
-Version 0.9.2, Stand 4. Dezember 2026. Die bisherige Version 0.4 wurde in fünf zusammengehörige Arbeitsmodule und ein zentrales Menü überführt.
+Version 0.9.3, Stand 4. Dezember 2026. Die bisherige Version 0.4 wurde in fünf zusammengehörige Arbeitsmodule und ein zentrales Menü überführt.
 
 Die KlassenAmpel ist eine deutschsprachige Web-App für den Unterricht. Sie verbindet eine Mikrofon-Lautstärkeampel mit einer Spielrunde, gemeinsamem Fortschritt, Aufgabenfeld und unabhängigem Aufgaben-Countdown. Sie richtet sich an unterschiedliche Lerngruppen und soll auf Unterrichtsrechnern, interaktiven Tafeln sowie mobilen Geräten nutzbar sein.
 

@@ -26,6 +26,7 @@
   const large=id=>['mainScreen','whiteboard'].includes(id);
   const shown=entry=>!entry.el.hidden&&getComputedStyle(entry.el).display!=='none'&&entry.el.getBoundingClientRect().width>0;
   let restoring=true,gripFocus=null,layoutRevision=0;
+  const folded=new Map();
   function canDock(id,target){
     const visited=new Set([id]);
     for(let next=target;next;next=items[next]?.dock?.target??items[next]?.parent?.target??entries.find(e=>e.id===next)?.el.parentElement?.closest('[data-board]')?.dataset.board){
@@ -447,6 +448,7 @@
       topLayer=Math.max(topLayer,items[id].z);
     }
     $('layoutPreset').value=preset;syncFocusButton();restoring=wasRestoring;refresh();
+    for(const [el]of folded)folded.set(el,foldState(el));
   }
   let menuReturnFocus=null,settingsSession=null;
   function endSettingsSession(){
@@ -523,6 +525,7 @@
   function contentChanged(id,collapsed){
     id=id==='taskModule'?'task':id==='countdownModule'?'countdown':id;
     const entry=entries.find(e=>e.id===id),p=items[id];if(!entry||!p)return;
+    normalizeColumn(entry);
     if(collapsed){p.expandedHeight??=p.height;p.height=minimumHeight(entry);}
     else if(Number.isFinite(p.expandedHeight)){const expanded=p.expandedHeight;if(expanded<minimum[id][1]){entry.el.style.height='auto';p.height=Math.max(minimumHeight(entry),entry.el.getBoundingClientRect().height);}else p.height=Math.max(minimumHeight(entry),expanded);delete p.expandedHeight;}
     else return;
@@ -531,22 +534,30 @@
   window.moduleLayout={contentChanged,restore:saved=>{load(saved);history.length=0;$('layoutUndo').disabled=true;syncChoices();selectAppearance($('appearanceTarget').value);persist();},snapshot,prepareExport,isFree:id=>Boolean(items[id==='taskModule'?'task':id==='countdownModule'?'countdown':id]),reset,autoArrange};
   $('resetLayout').addEventListener('click',()=>{reset();syncChoices();});$('autoArrange').onclick=()=>autoArrange();
   let timer;window.addEventListener('resize',event=>{refresh();clearTimeout(timer);if(automatic)timer=setTimeout(()=>autoArrange(false),80);else if(event.isTrusted&&Object.keys(items).length&&!document.body.classList.contains('projector')&&!document.body.classList.contains('screensaver'))timer=setTimeout(()=>{detachVisible();settle();persist();},80);});
-  // Nested folds resize the owning module; attached lower chains follow its true edge.
-  const folded=new Map();
+  // Native toggle events drive layout. ResizeObserver only refreshes measurements,
+  // avoiding resize-feedback loops that defer a second click until another interaction.
+  function foldState(el){const r=el.getBoundingClientRect();return {height:r.height,width:r.width,open:el.open,revision:layoutRevision};}
+  function applyFold(el){
+    const entry=entries.find(e=>e.el===el.closest('[data-board]')),old=folded.get(el),state=foldState(el);
+    folded.set(el,{...state,reopenDelta:old?.revision===layoutRevision?old.reopenDelta:undefined});
+    if(el.closest('.whiteboard-controls'))return;
+    if(!entry||!old||old.revision!==layoutRevision||old.open===el.open||!shown(entry)||entry.el.querySelector(':scope > .module-body')?.hidden||Math.abs(old.width-state.width)>1)return;
+    const p=items[entry.id];if(!p)return;
+    normalizeColumn(entry);
+    const before=p.height,delta=el.open&&Number.isFinite(old.reopenDelta)?old.reopenDelta:state.height-old.height;
+    p.height=clamp(p.height+delta,minimumHeight(entry),3000);
+    if(!el.open)folded.get(el).reopenDelta=before-p.height;
+    refresh();persist();
+  }
   const foldObserver=new ResizeObserver(records=>{
-    let changed=false;
-    for(const record of records){
-      const el=record.target,entry=entries.find(e=>e.el===el.closest('[data-board]')),old=folded.get(el),r=el.getBoundingClientRect();
-      const state={height:r.height,width:r.width,open:el.open,revision:layoutRevision,reopenDelta:old?.revision===layoutRevision?old.reopenDelta:undefined};folded.set(el,state);
-      if(!entry||!old||old.revision!==layoutRevision||old.open===el.open||!shown(entry)||entry.el.querySelector(':scope > .module-body')?.hidden||Math.abs(old.width-r.width)>1)continue;
-      const p=items[entry.id];if(!p)continue;
-      const before=p.height,delta=el.open&&Number.isFinite(old.reopenDelta)?old.reopenDelta:r.height-old.height;
-      p.height=clamp(p.height+delta,minimumHeight(entry),3000);if(!el.open)state.reopenDelta=before-p.height;changed=true;
-    }
-    if(changed){refresh();persist();}
+    for(const {target:el}of records){const old=folded.get(el),state=foldState(el);if(!old||old.open===state.open)folded.set(el,{...state,reopenDelta:old?.revision===layoutRevision?old.reopenDelta:undefined});}
   });
   for(const entry of entries){if(entry.el.tagName==='DETAILS'){let open=entry.el.open;entry.el.addEventListener('toggle',()=>{if(open===entry.el.open)return;open=entry.el.open;contentChanged(entry.id,!open);});}}
-  for(const entry of entries)for(const el of [...entry.el.querySelectorAll('details')].filter(el=>el.tagName==='DETAILS'&&!el.closest('dialog'))){const r=el.getBoundingClientRect();folded.set(el,{height:r.height,width:r.width,open:el.open,revision:layoutRevision});foldObserver.observe(el);}
+  for(const entry of entries)for(const el of [...entry.el.querySelectorAll('details')].filter(el=>!el.closest('dialog'))){
+    folded.set(el,foldState(el));foldObserver.observe(el);
+    el.addEventListener('click',event=>{if(event.target.closest('summary')!==el.querySelector(':scope > summary'))return;normalizeColumn(entry);const old=folded.get(el);folded.set(el,{...foldState(el),reopenDelta:old?.reopenDelta});},true);
+    el.addEventListener('toggle',()=>applyFold(el));
+  }
   window.addEventListener('themechange',()=>{for(const entry of entries){entry.el.style.backgroundColor='';baseColors.set(entry.id,getComputedStyle(entry.el).backgroundColor);}refresh();});
   document.querySelectorAll('#showTask,#showCountdown').forEach(el=>el.addEventListener('change',()=>{syncChoices();if(automatic)autoArrange(false);}));
   let observationTimer;

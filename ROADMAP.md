@@ -1,5 +1,14 @@
 # Weiterentwicklung
 
+## Version 0.9.3 – stabile Schreibfläche und Spielrunden-Faltung
+
+Umgesetzt am 4. Dezember 2026: Die Tafelwerkzeuge haben einen festen Bereich oberhalb der Zeichenfläche. Farb-/Text-/Transparenz-/Objektwerkzeuge und Hinweise wechseln innerhalb dieses Bereichs; zusätzliche Werkzeuge lassen sich darin aufklappen und bei Bedarf scrollen. Ihre Sichtbarkeit verschiebt oder skaliert die Schreibfläche nicht mehr. Die Tafel bleibt als Modul wie bisher beweglich und skalierbar; die Korrektur betrifft ihren inneren Zeichenbereich.
+
+Aufklappungen verändern die Modulhöhe direkt über native Toggle-Ereignisse. ResizeObserver misst nur noch und löst keine Falt-Rückkopplung aus. Nach oben gerichtete Magnetketten werden beim Falten von oben nach unten ausgerichtet: Die obere Position und die Spielfeldhöhe bleiben erhalten, angeheftete Module folgen unmittelbar nach unten/oben. Wiederholte echte Klicks in beiden Magnetorientierungen geprüft.
+
+Geprüft: unverrückte Zeichenfläche beim ersten echten Stiftstrich, bei Transparenz-/Werkzeugwechseln sowie inneren Faltungen auf Desktop und schmalem Bildschirm; bestehende Tafel-/Foto-/PDF-/Text-/Ebenenfunktionen und Faltketten.
+
+
 ## Version 0.9.2 – Stadteingänge und Spielwelt-Ampel
 
 Umgesetzt am 4. Dezember 2026: Die Grafikstile heißen „Normal“ und „Retro“. Die bestehenden Speicherkennungen primary/college und die unabhängigen Renderer bleiben kompatibel. In der normalen Stadt ist der Eingang des schmalen Schulflügels jetzt innerhalb der Fassade; Hauseingänge, Schulvordach und Fensterbereiche sind getrennt. Das Hochhaus besitzt einen bodenbündigen Eingang. Im Retro-Stil werden Fenster nicht mehr hinter Türen gezeichnet; die Bäckerei hat getrennte Tür- und Schaufensterflächen. Alle 25 Stadtstände je Stil visuell geprüft.

@@ -600,3 +600,8 @@ button {transition:background-color .12s,border-color .12s;}
 @media(max-width:500px){.game-lights{right:9px;bottom:9px;gap:4px;padding:6px;}.game-lights i{width:18px;height:18px;}}
 
 .world:has(.game-lights:not([hidden])) .hud{margin-right:48px;}
+
+/* Context tools may change inside this reserved area, never move the drawing surface. */
+.whiteboard-controls{height:184px;min-height:184px;overflow-y:auto;overflow-x:hidden;scrollbar-gutter:stable;box-sizing:border-box;position:relative;}
+.whiteboard-controls #whiteboardStatus{margin:6px 0;font-size:.78rem;}
+@media(max-width:650px){.whiteboard-controls{height:232px;min-height:232px;}}
