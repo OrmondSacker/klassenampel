@@ -444,16 +444,18 @@ function createWorldRenderer(canvas) {
       box(x,top,width,5,charcoal);
       box(x,base-7,width,7,'#738383');
       if(kind===0) {
-        box(x+8,top+12,24,height-23,accent);
-        windows(x+38,top+17,width-43,3,3,22);
-        box(x+49,base-25,17,25,charcoal);
-        for(let i=0;i<3;i++) {
-          box(x+37,top+30+i*22,width-39,3,'#f8f1dd');
-          box(x+37,top+33+i*22,width-39,2,'#647a7f');
+        // The narrow school wing needs its own entrance and window grid.
+        if(width<70){
+          box(x+4,top+10,7,height-18,accent);windows(x+12,top+16,width-15,3,1,20);
+          box(x+(width-10)/2,base-22,10,22,charcoal);
+        }else{
+          box(x+8,top+12,24,height-23,accent);windows(x+38,top+17,width-43,2,3,22);
+          for(let i=0;i<2;i++){box(x+37,top+30+i*22,width-39,3,'#f8f1dd');box(x+37,top+33+i*22,width-39,2,'#647a7f');}
+          box(x+49,base-25,17,25,charcoal);
         }
       } else if(kind===1) {
         box(x,top+6,width,13,accent);
-        box(x+9,top+26,width-18,25,blue);
+        box(x+9,top+26,width-48,25,blue);
         for(let i=0;i<4;i++) box(x+14+i*23,top+27,2,23,'#e1d7be');
         box(x-5,top+22,width+10,5,yellow);
         box(x+width-27,base-27,19,27,charcoal);
@@ -461,10 +463,10 @@ function createWorldRenderer(canvas) {
       } else if(kind===3) {
         box(x,top+8,width,18,blue);
         windows(x,top+11,width,1,7);
-        windows(x+4,top+40,width-8,2,7,18);
+        windows(x+44,top+40,width-50,1,3,18);
         box(x+width-27,top+30,18,height-36,accent);
-        box(x-12,base-24,56,5,yellow);
-        box(x-7,base-19,3,19,charcoal);
+        box(x+12,base-22,18,22,charcoal);
+        box(x+7,base-27,28,5,yellow);
       } else if(kind===4) {
         box(x+8,top+8,27,height-12,red);
         oval(x+21,top+28,8,8,cream);
@@ -486,6 +488,7 @@ function createWorldRenderer(canvas) {
             [x+width+depth-5,top-rise+24+row*17],[x+width,top+23+row*17]],night?'#d2b573':'#4c7580');
         }
         box(x+width*.4,top-16,3,16,charcoal);
+        box(x+width*.42,base-22,12,22,charcoal);
       }
     }
     if(count>=5) block(455,359,130,97,24,yellow,4);

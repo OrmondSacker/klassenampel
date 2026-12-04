@@ -590,3 +590,13 @@ button {transition:background-color .12s,border-color .12s;}
 .file-save-dialog{width:min(560px,calc(100vw - 24px));max-height:calc(100dvh - 24px);overflow:auto;padding:20px;background:#192c42;color:#edf6f6;border:1px solid #64879b;border-radius:14px;}
 .file-save-dialog::backdrop{background:#06121cb8;}.file-save-dialog h2{font-size:1.1rem;}.file-save-dialog .actions{flex-wrap:wrap;}
 #phaseStorageStatus:empty{display:none;}
+
+/* A plain traffic light, independent of HUD visibility and module controls. */
+.game-lights{position:absolute;right:14px;bottom:14px;display:flex;flex-direction:column;gap:6px;padding:8px;background:#14202b;border:1px solid #79919d;border-radius:14px;z-index:3;pointer-events:none;color:initial;}
+.game-lights i{display:block;width:22px;height:22px;border-radius:50%;border:1px solid #ffffff36;background:#38424a;}
+.game-lights[data-signal=red] [data-light=red]{background:#ff5a71;box-shadow:0 0 10px #ff5a7180;}
+.game-lights[data-signal=yellow] [data-light=yellow]{background:#ffd05c;box-shadow:0 0 10px #ffd05c80;}
+.game-lights[data-signal=green] [data-light=green]{background:#73e5b3;box-shadow:0 0 10px #73e5b380;}
+@media(max-width:500px){.game-lights{right:9px;bottom:9px;gap:4px;padding:6px;}.game-lights i{width:18px;height:18px;}}
+
+.world:has(.game-lights:not([hidden])) .hud{margin-right:48px;}

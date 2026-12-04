@@ -5,7 +5,7 @@
   const defaults={taskModule:{x:.03,y:.14},countdownModule:{x:.72,y:.14}};
   const moduleState={taskModule:{collapsed:false,outside:true},countdownModule:{collapsed:false,outside:true}};
   let layout=structuredClone(defaults), remaining=300, countdownTotal=300, deadline=0, running=false, draggingId=null;
-  const controls=['age','penaltyProfile','work','duration','sensitivity','threshold','yellowLimit','penEnabled','penPoints','penWorld','penDelay','penStrength','penCooldown','showTask','showCountdown','showHud','showWorldName','showDiscovery','fontFamily','uiFontSize','taskFontSize','clockFontSize','neutralAnimation','countdownSound','showWorkMode','showFollowUp','showCountdownProgress','countdownMode'];
+  const controls=['age','penaltyProfile','work','duration','sensitivity','threshold','yellowLimit','penEnabled','penPoints','penWorld','penDelay','penStrength','penCooldown','showTask','showCountdown','showHud','showGameLights','showWorldName','showDiscovery','fontFamily','uiFontSize','taskFontSize','clockFontSize','neutralAnimation','countdownSound','showWorkMode','showFollowUp','showCountdownProgress','countdownMode'];
   function applyTheme(theme){
     const light=theme==='light';document.documentElement.dataset.theme=light?'light':'dark';document.querySelector('meta[name=theme-color]').content=light?'#e8eff3':'#102337';
     $('themeToggle').querySelector('[data-theme-icon=sun]').toggleAttribute('hidden',light);$('themeToggle').querySelector('[data-theme-icon=moon]').toggleAttribute('hidden',!light);
@@ -105,7 +105,7 @@
     for(const [id,value] of Object.entries(fontDefaults)) $(id).value=value;
     saveFonts();
   };
-  const modules={showWorldName:$('worldText'),showTask:$('taskModule'),showCountdown:$('countdownModule'),showHud:document.querySelector('.hud'),showDiscovery:document.querySelector('.discovery')};
+  const modules={showWorldName:$('worldText'),showTask:$('taskModule'),showCountdown:$('countdownModule'),showHud:document.querySelector('.hud'),showGameLights:$('gameLights'),showDiscovery:document.querySelector('.discovery')};
   function notice(text) { $('viewStatus').textContent=text; }
   function countdownPresentation(){
     const mode=$('countdownMode').value;
@@ -313,7 +313,7 @@
   function snapshot() {
     countdown();
     return {
-      version:1,appVersion:'0.9.1',followUpPreferenceVersion:1,theme:document.documentElement.dataset.theme,task:task.value,followUpTask:$('followUpTask').value,layout,moduleState,countdownMinutes:Number($('countdownMinutes').value),remaining,countdownTotal,countdownRunning:running,
+      version:1,appVersion:'0.9.2',followUpPreferenceVersion:1,theme:document.documentElement.dataset.theme,task:task.value,followUpTask:$('followUpTask').value,layout,moduleState,countdownMinutes:Number($('countdownMinutes').value),remaining,countdownTotal,countdownRunning:running,
       game:window.klassenampel.snapshot(),
       phases:window.lessonPhases?.snapshot()??{version:1,items:[],active:-1},
       controls:Object.fromEntries(controls.map(id=>[id,$(id).type==='checkbox'?$(id).checked:$(id).value])),
@@ -334,6 +334,7 @@
     window.initialWhiteboardState=config.whiteboard??{version:1,objects:[]};
     $('followUpTask').value=typeof config.followUpTask==='string'?config.followUpTask.slice(0,2000):'';
     $('showWorldName').checked=config.controls?.showWorldName===true;
+    $('showGameLights').checked=config.controls?.showGameLights!==false;
     $('showWorkMode').checked=config.controls?.showWorkMode!==false;
     $('showFollowUp').checked=config.controls?.showFollowUp!==false;
     $('showCountdownProgress').checked=config.controls?.showCountdownProgress!==false;
@@ -507,5 +508,7 @@
       }
     }catch{}
   }
+  $('showGameLights').addEventListener('change',()=>{try{localStorage.setItem('klassenampel-game-lights',String($('showGameLights').checked));}catch{}});
+  if(!config)try{$('showGameLights').checked=localStorage.getItem('klassenampel-game-lights')!=='false';}catch{}
   applyFonts();visibility();countdown();syncNeutralOptions();
 })();

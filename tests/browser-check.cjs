@@ -154,6 +154,19 @@ async function verify() {
       const saved=await evaluate('classroomView.snapshot()');fs.writeFileSync(path.join(__dirname,'lesson-flow-test.html'),await evaluate('classroomView.exportHtml()'));await send('Page.navigate',{url:pathToFileURL(path.join(__dirname,'lesson-flow-test.html')).href});await sleep(700);assert.deepEqual(await evaluate('lessonPhases.snapshot()'),saved.phases);
       await send('Emulation.setDeviceMetricsOverride',{width:320,height:900,deviceScaleFactor:1,mobile:true});await sleep(150);assert.equal(await evaluate('document.documentElement.scrollWidth'),320);await shot('lesson-flow-mobile');const zeroPlan={...plan,items:[plan.items[0],{...plan.items[1],minutes:0,autoNext:true}]};await evaluate('lessonPhases.restore('+JSON.stringify(zeroPlan)+')');await change('phaseJump','value','0');await evaluate('window.zeroNow=Date.now();Date.now=()=>zeroNow');await click('#countdownStart');await evaluate('zeroNow+=61000');await sleep(250);assert.equal(await evaluate('lessonPhases.snapshot().active'),1);assert.equal(await label('countdownDisplay'),'00:00');assert.equal(await label('countdownStart'),'Erneut starten');await evaluate('zeroNow+=600000');await sleep(250);assert.equal(await evaluate('lessonPhases.snapshot().active'),1);assert.deepEqual(errors,[]);console.log('LESSON_FLOW_ONLY: editable overview, edge navigation, optional/per-phase automatic countdown, background catch-up, plan/HTML persistence and mobile verified.');return;
     }
+    if(process.env.CITY_LIGHTS_ONLY) {
+      assert.deepEqual(await evaluate('Array.from(document.getElementById("age").options,o=>o.text)'),['Normal','Retro']);assert.equal(await label('styleName'),'Normal');assert.equal(await evaluate('document.getElementById("gameLights").textContent.trim()'),'');assert.equal(await evaluate('document.getElementById("gameLights").children.length'),3);
+      await click('#demo');for(const signal of ['green','yellow','red']){await click('[data-demo="'+signal+'"]');await step(.2);assert.equal(await evaluate('document.getElementById("gameLights").dataset.signal'),signal);}
+      await change('showHud','checked',false);assert.equal(await evaluate('document.getElementById("gameLights").hidden'),false);await change('showGameLights','checked',false);assert.equal(await evaluate('document.getElementById("gameLights").hidden'),true);
+      await click('#saveView');await change('showGameLights','checked',true);await click('#loadView');assert.equal(await evaluate('document.getElementById("gameLights").hidden'),true);await click('#shareView');const sharedLights=await value('shareLink');const saved=await evaluate('classroomView.snapshot()');fs.writeFileSync(path.join(__dirname,'city-lights-test.html'),await evaluate('classroomView.exportHtml()'));await send('Page.navigate',{url:pathToFileURL(path.join(__dirname,'city-lights-test.html')).href});await sleep(700);assert.equal(await evaluate('document.getElementById("gameLights").hidden'),true);await change('showGameLights','checked',true);await change('showHud','checked',true);
+      await click('[data-world=city]');
+      for(const style of ['primary','college']){
+        await change('age','value',style);await evaluate('window.sheet=document.createElement("canvas");sheet.width=1600;sheet.height=1060;window.sheetContext=sheet.getContext("2d")');
+        for(let stage=0;stage<=24;stage++){await change('unlockPreview','value',String(stage));await step(.2);await evaluate('(()=>{const x='+stage+'%5*320,y=Math.floor('+stage+'/5)*212;sheetContext.fillStyle="#142337";sheetContext.fillRect(x,y,320,212);sheetContext.drawImage(document.getElementById("scene"),x,y,320,192);sheetContext.fillStyle="white";sheetContext.font="14px sans-serif";sheetContext.fillText("Stufe '+stage+'",x+8,y+207);})()');}
+        fs.writeFileSync(path.join(__dirname,'city-review-'+style+'.png'),Buffer.from((await evaluate('sheet.toDataURL()')).split(',')[1],'base64'));await shot('city-lights-'+style);
+      }
+      await send('Emulation.setDeviceMetricsOverride',{width:360,height:800,deviceScaleFactor:1,mobile:true});await sleep(150);await step(.1);assert.equal(await evaluate('document.documentElement.scrollWidth'),360);assert(await evaluate('(()=>{const a=document.getElementById("gameLights").getBoundingClientRect(),w=document.querySelector(".world").getBoundingClientRect();return a.right<=w.right&&a.bottom<=w.bottom&&a.left>=w.left;})()'));await shot('city-lights-mobile');await send('Page.navigate',{url:sharedLights});await sleep(700);assert.equal(await evaluate('document.getElementById("gameLights").hidden'),true);const old=await evaluate('classroomView.snapshot()');delete old.controls.showGameLights;await send('Page.navigate',{url:'about:blank'});await send('Page.navigate',{url:url+'#ansicht='+encodeURIComponent(JSON.stringify(old))});await sleep(700);assert.equal(await evaluate('document.getElementById("gameLights").hidden'),false);assert.deepEqual(errors,[]);console.log('CITY_LIGHTS_ONLY: all 25 city stages in both styles, Normal/Retro labels, plain synced lights, independent toggle, HTML persistence and mobile verified.');return;
+    }
     if(process.env.SAVE_LOCATION_ONLY) {
       await click('#phaseCurrent');
       await evaluate('window.downloads=[];window.savedFiles=[];window.pickerCalls=0;HTMLAnchorElement.prototype.click=function(){downloads.push(this.download)};window.showSaveFilePicker=async options=>{pickerCalls++;return {name:options.suggestedName,createWritable:async()=>({write:async blob=>savedFiles.push(await blob.text()),close:async()=>{},abort:async()=>{}})}}');
@@ -395,7 +408,7 @@ async function verify() {
       assert.equal(errors.length,0,JSON.stringify(errors));console.log('AQUARIUM_ONLY passed: unlimited, pause, restore, finite migration, 25 stages x 2 styles, penalty/undo');return;
     }
     if(process.env.RETRO_ONLY) {
-      assert.deepEqual(await evaluate("[...document.getElementById('age').options].map(option=>option.textContent)"),['Verspielt','Retro']);
+      assert.deepEqual(await evaluate("[...document.getElementById('age').options].map(option=>option.textContent)"),['Normal','Retro']);
       await change('penStrength','value','mild');await change('penEnabled','checked',false);await click('#demo');await click('#play');await click('#countdownStart');
       await change('age','value','college');await step(.1);assert.equal(await label('styleName'),'Retro');assert.equal(await evaluate("document.getElementById('scene').dataset.renderer"),'retro');
       assert.equal(await evaluate("document.getElementById('penEnabled').checked"),false);assert.equal(await value('penStrength'),'mild');assert.equal(await label('play'),'Pause');assert.equal(await label('countdownStart'),'Countdown pausieren');
@@ -421,7 +434,7 @@ async function verify() {
       await send('Emulation.setEmulatedMedia',{features:[{name:'prefers-reduced-motion',value:'no-preference'}]});
       for(const world of ['aquarium','city','space','fantasy','nature']){
         await click('[data-world='+world+']');await change('unlockPreview','value','12');await step(.1);const before=await evaluate("document.getElementById('scene').toDataURL()");await step(1);assert.notEqual(await evaluate("document.getElementById('scene').toDataURL()"),before,world+' animates');await click('#worldAction');await step(.1);assert((await label('actionStatus')).length>10);
-        await change('age','value','primary');await step(.1);assert.equal(await label('styleName'),'Verspielt');assert.equal(await evaluate("document.getElementById('scene').dataset.renderer"),'playful');assert.notEqual(await evaluate("document.getElementById('scene').toDataURL()"),before);await change('age','value','college');await step(7);
+        await change('age','value','primary');await step(.1);assert.equal(await label('styleName'),'Normal');assert.equal(await evaluate("document.getElementById('scene').dataset.renderer"),'playful');assert.notEqual(await evaluate("document.getElementById('scene').toDataURL()"),before);await change('age','value','college');await step(7);
       }
       await evaluate("document.getElementById('viewName').value='Retro-Vorlage'");await click('#saveView');await click('#shareView');const shared=await value('shareLink');const saved=await evaluate('classroomView.snapshot()');
       fs.writeFileSync(path.join(__dirname,'retro-test.html'),await evaluate('classroomView.exportHtml()'));await send('Page.navigate',{url:pathToFileURL(path.join(__dirname,'retro-test.html')).href});await sleep(600);assert.equal(await label('styleName'),'Retro');assert.equal(await value('penStrength'),'mild');assert.equal(await evaluate("document.getElementById('penEnabled').checked"),false);
@@ -657,7 +670,7 @@ async function verify() {
       assert.deepEqual(errors,[]);console.log('Bibliothek: mehrere Ansichten, direktes Öffnen mit Tafel/Layout/Timer, Rückgängig, Umbenennen/Ersetzen/Löschen, Speicherfehler, Neustart und Altdatenübernahme geprüft.');return;
     }
     if(process.env.VERSION5_ONLY) {
-      assert.equal(await evaluate("document.title"),'KlassenAmpel 0.9.1');
+      assert.equal(await evaluate("document.title"),'KlassenAmpel 0.9.2');
       assert.equal(await evaluate("document.querySelectorAll('[data-board]').length"),5);
       assert(await evaluate("document.querySelector('[data-board=mainScreen]').contains(document.getElementById('roundSettings'))"));
       assert(await evaluate("document.querySelector('[data-board=mainScreen]').contains(document.querySelector('.discovery'))"));
@@ -1235,7 +1248,7 @@ async function verify() {
     await click('#projector');
     assert.equal(await evaluate("getComputedStyle(document.querySelector('[data-board=microphone]')).display"),'none');
     await click('#projector');
-    await send('Emulation.setDeviceMetricsOverride',{width:360,height:800,deviceScaleFactor:1,mobile:true});
+    await send('Emulation.setDeviceMetricsOverride',{width:360,height:800,deviceScaleFactor:1,mobile:true});await sleep(150);
     await change('age','value','college');
     await click('[data-world=fantasy]');
     await step(.1);

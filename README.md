@@ -1,5 +1,12 @@
 # KlassenAmpel
 
+## Version 0.9.2 – Stadteingänge und Spielwelt-Ampel
+
+Umgesetzt am 4. Dezember 2026: Die Grafikstile heißen „Normal“ und „Retro“. Die bestehenden Speicherkennungen primary/college und die unabhängigen Renderer bleiben kompatibel. In der normalen Stadt ist der Eingang des schmalen Schulflügels jetzt innerhalb der Fassade; Hauseingänge, Schulvordach und Fensterbereiche sind getrennt. Das Hochhaus besitzt einen bodenbündigen Eingang. Im Retro-Stil werden Fenster nicht mehr hinter Türen gezeichnet; die Bäckerei hat getrennte Tür- und Schaufensterflächen. Alle 25 Stadtstände je Stil visuell geprüft.
+
+Eine reine Ampel mit drei Leuchten steht unten rechts innerhalb der Spielszene – ohne Text, Pegelwert oder Bedienelemente. Sie folgt derselben Mikrofon-/Demomessung wie das Ampelmodul und ist unabhängig vom HUD und der Sichtbarkeit des Mikrofonmoduls. Unter „Anzeigen im Detail → Ampel in der Spielwelt“ abschaltbar. Standard an, auch bei alten Ansichten ohne Einstellung. Sichtbarkeit lokal und in Bibliothek, HTML und Link erhalten. Die HUD-Fläche hält rechts Platz frei.
+
+
 ## Version 0.9.1 – Speicherort direkt beim Plan wählen
 
 Umgesetzt am 4. Dezember 2026: Die Phasenplanung besitzt einen direkten Knopf „Speicherordner wählen …“ und zeigt den aktuellen Zielordner samt Speicherstatus. Ohne festen Ordner öffnet die Dateiablage „Speichern unter“, sofern die Browser-Schnittstelle vorhanden ist; sonst wird eine verfügbare Alternative ausdrücklich angeboten. Gewählte Ordner gelten weiterhin für Plan-Dateien, HTML und Sicherungen und bleiben gerätegebunden gemerkt. Ein fehlender/gesperrter Ordner verursacht keinen automatischen Download mehr. Abbruch startet ebenfalls keinen Download. Browser-Downloads müssen über „Downloads verwenden“ oder im Fallback-Dialog bewusst gewählt werden. Der Dialog erklärt bei fehlender Browserunterstützung die Abfrage des Zielordners in den Download-Einstellungen.
@@ -135,7 +142,7 @@ Stand der Welten: Aquarium 24 dauerhafte Ausbaustufen, Städtebau/Weltraum/Fanta
 Umgesetzt: Die Spielrunde bietet „Ohne Zeitlimit“ und zeigt dann die verstrichene Spielzeit. Pause, Wiederherstellung und Ansichtsexport erhalten diese Wahl; alte Ansichten bleiben zeitbegrenzt. Der separate Aufgaben-Countdown bleibt unverändert. Das Aquarium besitzt 24 dauerhafte Freischaltungen, weiterhin alle 30 Grünpunkte. Fischschwarm, Röhrenwürmer, Seesterne, Anemonenwiese, Putzerfische, Fächerkorallen, Höhlenbewohner, Quallenpaar, Seeigel, Schildkrötenjunges, Schwarmnachwuchs und lebendiges Riff ergänzen die bisherigen zwölf Stufen. Beide Grafikstile stellen diese eigenständig dar. Die Grotte gehört zur Felsbank. Freischaltungen lösen keine wiederkehrenden kurzzeitigen Schwärme mehr aus. Nach vollständigem Ausbau bleiben Bewohner und Dekoration erhalten; Punkte und Spielzeit laufen weiter. Die anderen vier Spielwelten behalten ihre zwölf Ausbaustufen, ohne wiederholte Scheinfreischaltungen. Mehr langfristige Ausbaustufen dieser Welten sind noch offen.
 
 
-Version 0.9.1, Stand 4. Dezember 2026. Die bisherige Version 0.4 wurde in fünf zusammengehörige Arbeitsmodule und ein zentrales Menü überführt.
+Version 0.9.2, Stand 4. Dezember 2026. Die bisherige Version 0.4 wurde in fünf zusammengehörige Arbeitsmodule und ein zentrales Menü überführt.
 
 Die KlassenAmpel ist eine deutschsprachige Web-App für den Unterricht. Sie verbindet eine Mikrofon-Lautstärkeampel mit einer Spielrunde, gemeinsamem Fortschritt, Aufgabenfeld und unabhängigem Aufgaben-Countdown. Sie richtet sich an unterschiedliche Lerngruppen und soll auf Unterrichtsrechnern, interaktiven Tafeln sowie mobilen Geräten nutzbar sein.
 

@@ -64,6 +64,7 @@
     if ($('status').textContent!==label) $('status').textContent=label;
     $('worldSignal').textContent={green:'Grün',yellow:'Gelb',red:'Rot',idle:'Ampel bereit'}[state.signal];
     $('worldSignal').dataset.signal=state.signal;
+    $('gameLights').dataset.signal=state.signal;$('gameLights').setAttribute('aria-label','Lautstärkeampel: '+label);
     $('play').textContent={ready:'Runde starten',running:'Pause',paused:'Fortsetzen',done:'Neue Runde'}[state.phase];
     $('duration').disabled=state.phase==='running'||state.phase==='paused';
     const penaltyLabel=!pen.enabled?'Konsequenzen ausgeschaltet.'
@@ -326,7 +327,7 @@
   }
   function setMode() {
     document.body.classList.toggle('pixel',$('age').value==='college');
-    $('styleName').textContent=state.age==='college'?'Retro':'Verspielt';
+    $('styleName').textContent=state.age==='college'?'Retro':'Normal';
     document.querySelectorAll('[data-quick-style]').forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.quickStyle===state.age)));
   }
   $('age').value=state.age;
