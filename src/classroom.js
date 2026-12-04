@@ -313,7 +313,7 @@
   function snapshot() {
     countdown();
     return {
-      version:1,appVersion:'0.9.0',followUpPreferenceVersion:1,theme:document.documentElement.dataset.theme,task:task.value,followUpTask:$('followUpTask').value,layout,moduleState,countdownMinutes:Number($('countdownMinutes').value),remaining,countdownTotal,countdownRunning:running,
+      version:1,appVersion:'0.9.1',followUpPreferenceVersion:1,theme:document.documentElement.dataset.theme,task:task.value,followUpTask:$('followUpTask').value,layout,moduleState,countdownMinutes:Number($('countdownMinutes').value),remaining,countdownTotal,countdownRunning:running,
       game:window.klassenampel.snapshot(),
       phases:window.lessonPhases?.snapshot()??{version:1,items:[],active:-1},
       controls:Object.fromEntries(controls.map(id=>[id,$(id).type==='checkbox'?$(id).checked:$(id).value])),

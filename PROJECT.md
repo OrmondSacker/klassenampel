@@ -1,5 +1,12 @@
 # Projektstand und Entscheidungen
 
+## Version 0.9.1 – Speicherort direkt beim Plan wählen
+
+Umgesetzt am 4. Dezember 2026: Die Phasenplanung besitzt einen direkten Knopf „Speicherordner wählen …“ und zeigt den aktuellen Zielordner samt Speicherstatus. Ohne festen Ordner öffnet die Dateiablage „Speichern unter“, sofern die Browser-Schnittstelle vorhanden ist; sonst wird eine verfügbare Alternative ausdrücklich angeboten. Gewählte Ordner gelten weiterhin für Plan-Dateien, HTML und Sicherungen und bleiben gerätegebunden gemerkt. Ein fehlender/gesperrter Ordner verursacht keinen automatischen Download mehr. Abbruch startet ebenfalls keinen Download. Browser-Downloads müssen über „Downloads verwenden“ oder im Fallback-Dialog bewusst gewählt werden. Der Dialog erklärt bei fehlender Browserunterstützung die Abfrage des Zielordners in den Download-Einstellungen.
+
+Geprüft: direkter Plan-Ordnerzugang, Speichern-unter-Auswahl, Abbruch, verweigerte Freigabe und ausdrücklicher Download. Echte Browser-Dateihandles im privaten Testdateisystem wurden geschrieben, über IndexedDB gespeichert und nach Neuladen wiederverwendet; Namenskollisionen erhalten getrennte Dateien. Native Betriebssystem-Dialoge wurden simuliert, nicht auf dem Nutzergerät bedient. Die zuvor im UX-Review festgestellten anderen Bedienprobleme sind durch diese gezielte Korrektur nicht behoben.
+
+
 ## Version 0.9.0 – Ablaufansicht, automatische Phasen und Speicherordner
 
 Umgesetzt am 2. Dezember 2026:
