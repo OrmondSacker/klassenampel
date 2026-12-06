@@ -225,7 +225,14 @@
       const p=items[entry.id];
       if(!p)continue;
       const size=Math.min(width,Math.max(Math.min(width,minimum[entry.id][0]),p.width*width));
-      entry.el.style.width=size+'px';entry.el.style.height=Math.max(minimumHeight(entry),p.height)+'px';
+      entry.el.style.width=size+'px';
+      if(entry.id==='mainScreen'){
+        const footer=entry.el.querySelector('.game-footer');
+        if(!Number.isFinite(p.sceneHeight))p.sceneHeight=Math.max(240,p.height-footer.offsetHeight-2);
+        entry.el.style.setProperty('--game-scene-height',p.sceneHeight+'px');
+        p.height=p.sceneHeight+footer.offsetHeight+2;
+      }
+      entry.el.style.height=Math.max(minimumHeight(entry),p.height)+'px';
       entry.el.style.left=clamp(p.x*width,0,Math.max(0,width-size))+'px';
       entry.el.style.top=p.y+'px';
       entry.el.style.zIndex=large(entry.id)?(entry.id==='mainScreen'?1:2):Math.max(20,p.z);
@@ -291,6 +298,7 @@
     entry.home.before(entry.el);entry.home.remove();entry.home=null;
     entry.el.classList.remove('free-module');
     for(const key of ['width','height','left','top','zIndex'])entry.el.style[key]='';
+    entry.el.style.removeProperty('--game-scene-height');
   }
   function reset(){
     remember();automatic=false;
@@ -316,7 +324,7 @@
       let column=0,y=Infinity;
       for(let start=0;start<=columns-span;start++){const top=Math.max(...heights.slice(start,start+span));if(top<y){y=top;column=start;}}
       const size=cell*span+gap*(span-1);p.width=size/width;p.x=(margin+column*(cell+gap))/width;p.y=y;
-      entry.el.style.width=size+'px';entry.el.style.height='auto';
+      entry.el.style.width=size+'px';entry.el.style.height='auto';delete p.sceneHeight;entry.el.style.removeProperty('--game-scene-height');
       p.height=Math.max(minimumHeight(entry),entry.el.getBoundingClientRect().height);
       for(let i=column;i<column+span;i++)heights[i]=y+p.height+gap;
     }
@@ -355,6 +363,7 @@
       }
       if(resize&&!event.altKey)snap(entry,true);
       else if(event.altKey)delete p.dock;
+      if(resize&&entry.id==='mainScreen'){entry.el.style.width=p.width*width+'px';p.sceneHeight=Math.max(240,p.height-entry.el.querySelector('.game-footer').offsetHeight-2);}
       refresh();if(!resize)assignParent(entry,{x:event.clientX,y:event.clientY});refresh();
       const inserted=!resize&&!large(entry.id)&&insertion(entry,drag.rects,drag.excluded);if(!inserted&&!event.altKey&&!resize){snap(entry,false,Boolean(parentFor(entry)),drag.excluded);if(!p.dock)assignParent(entry);}
       refresh();if(!large(entry.id))settle(entry);dropTargets(entry);
@@ -409,7 +418,7 @@
       if(home&&el){home.before(el);home.remove();}
       if(el){
         el.classList.remove('free-module','movable-module','module-snapped','module-connected','module-solo');delete el.dataset.connection;
-        for(const key of ['width','height','left','top','zIndex'])el.style[key]='';
+        for(const key of ['width','height','left','top','zIndex'])el.style[key]='';el.style.removeProperty('--game-scene-height');
         el.style.removeProperty('--connection-color');el.style.removeProperty('--module-opacity');el.style.removeProperty('--module-accent');el.style.removeProperty('background-color');el.classList.remove('module-selected','module-locked');
       }
     }
@@ -436,6 +445,7 @@
       const p=saved?.items?.[id];
       if(![1,2].includes(saved?.version)||!p||![p.x,p.y,p.width,p.height,p.z].every(Number.isFinite))continue;
       detach(entry);items[id]={x:clamp(p.x,0,1),y:clamp(p.y,0,20000),width:clamp(p.width,.1,1),height:clamp(p.height,minimumHeight(entry),3000),z:clamp(p.z,1,10000)};
+      if(id==='mainScreen'&&Number.isFinite(p.sceneHeight))items[id].sceneHeight=clamp(p.sceneHeight,240,3000);
       if(p.dock&&entries.some(e=>e.id===p.dock.target)&&['left','right','top','bottom'].includes(p.dock.side))items[id].dock={target:p.dock.target,side:p.dock.side,...(Number.isFinite(p.dock.offset)?{offset:clamp(p.dock.offset,0,1)}:{})};
       if(['mainScreen','whiteboard'].includes(p.parent?.target)&&p.parent.target!==id&&Number.isFinite(p.parent.x)&&Number.isFinite(p.parent.y)){
         if(large(id)){if(!items[id].dock)items[id].dock={target:p.parent.target,side:'bottom'};}
@@ -512,7 +522,7 @@
     const primary={x:clamp(activeRect.left/root.clientWidth,0,1),y:top,width:Math.max(.5,activeRect.width/root.clientWidth),height:Math.max(600,activeRect.height)};
     const secondary=wasHidden||nextRect.width<100||items[next.id]?.parent?{...primary,y:top+primary.height+12}:{x:nextRect.left/root.clientWidth,y:Math.max(top+primary.height+12,nextRect.top),width:nextRect.width/root.clientWidth,height:Math.max(300,nextRect.height)};
     for(const entry of [game,board]){delete items[entry.id].dock;delete items[entry.id].parent;}
-    Object.assign(items[next.id],primary);Object.assign(items[active.id],secondary);
+    Object.assign(items[next.id],primary);Object.assign(items[active.id],secondary);delete items.mainScreen.sceneHeight;
     preset=toBoard?'board':'world';$('layoutPreset').value=preset;syncFocusButton();refresh();persist();syncChoices();
     window.scrollTo({top:0,behavior:'instant'});
   };
@@ -541,6 +551,7 @@
     const entry=entries.find(e=>e.el===el.closest('[data-board]')),old=folded.get(el),state=foldState(el);
     folded.set(el,{...state,reopenDelta:old?.revision===layoutRevision?old.reopenDelta:undefined});
     if(el.closest('.whiteboard-controls'))return;
+    if(entry?.id==='mainScreen'&&shown(entry)){normalizeColumn(entry);refresh();persist();return;}
     if(!entry||!old||old.revision!==layoutRevision||old.open===el.open||!shown(entry)||entry.el.querySelector(':scope > .module-body')?.hidden||Math.abs(old.width-state.width)>1)return;
     const p=items[entry.id];if(!p)return;
     normalizeColumn(entry);

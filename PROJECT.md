@@ -1,5 +1,14 @@
 # Projektstand und Entscheidungen
 
+## Version 0.9.4 – eigenständige Szenenhöhe und dauerhaftes Transparenzfeld
+
+Die Spielszene hat jetzt eine eigene gespeicherte Höhe (sceneHeight), unabhängig von der Höhe des Fußbereichs. Sie darf im Flex-Layout nicht schrumpfen. Aufklappen der Spielrunde berechnet die Gesamthöhe aus unveränderter Szene plus Bedienelementen; vorhandene Magnetketten folgen nach unten. Das gilt auch vor Verarbeitung des Toggle-Ereignisses, bei kleinen Modulhöhen, in der Standardanordnung und beim wiederholten Auf-/Zuklappen. Bewusstes manuelles Vergrößern/Verkleinern sowie automatische Anordnung berechnen die Szenenhöhe neu. Alte Ansichten werden aus ihrer Gesamthöhe übernommen; neue Ansichten erhalten die Szenenhöhe ausdrücklich.
+
+Das Transparenzfeld der Tafel bleibt dauerhaft sichtbar. Ohne ausgewähltes Objekt ist der Regler deaktiviert. Der feste Werkzeugbereich und die stabile Schreibfläche bleiben erhalten.
+
+Geprüft: wiederholte echte Mausklicks bei drei Modulhöhen und beiden Magnetrichtungen; unveränderte Szenenhöhe auch im MutationObserver vor dem Toggle-Handler; Standardanordnung; stabile Tafel einschließlich permanentem Transparenzfeld; Andocken, Größenänderung und Speicherwege.
+
+
 ## Version 0.9.3 – stabile Schreibfläche und Spielrunden-Faltung
 
 Umgesetzt am 4. Dezember 2026: Die Tafelwerkzeuge haben einen festen Bereich oberhalb der Zeichenfläche. Farb-/Text-/Transparenz-/Objektwerkzeuge und Hinweise wechseln innerhalb dieses Bereichs; zusätzliche Werkzeuge lassen sich darin aufklappen und bei Bedarf scrollen. Ihre Sichtbarkeit verschiebt oder skaliert die Schreibfläche nicht mehr. Die Tafel bleibt als Modul wie bisher beweglich und skalierbar; die Korrektur betrifft ihren inneren Zeichenbereich.

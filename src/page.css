@@ -284,7 +284,7 @@ details.movable-module > summary { padding-left: 30px; padding-right: 24px; min-
 #roundSettings .stats > div:not(:last-child) {display:none;}
 #roundSettings .hint {font-size:.75rem;}
 .game-module.free-module {display:flex;flex-direction:column;overflow:auto;}
-.game-module.free-module > .world {flex:1;min-height:240px;height:auto;}
+.game-module.free-module > .world {flex:none;min-height:240px;height:var(--game-scene-height,clamp(350px,42vw,530px));}
 .game-module.free-module > .game-footer {flex:none;}
 .game-module .hud {position:absolute;bottom:14px;left:18px;right:18px;pointer-events:none;}
 .game-module .world-heading {padding-left:12px;padding-top:4px;}
@@ -605,3 +605,7 @@ button {transition:background-color .12s,border-color .12s;}
 .whiteboard-controls{height:184px;min-height:184px;overflow-y:auto;overflow-x:hidden;scrollbar-gutter:stable;box-sizing:border-box;position:relative;}
 .whiteboard-controls #whiteboardStatus{margin:6px 0;font-size:.78rem;}
 @media(max-width:650px){.whiteboard-controls{height:232px;min-height:232px;}}
+
+.game-module > .world{flex-shrink:0;}
+#whiteboardModule #whiteboardAlphaControls{display:inline-flex!important;}
+#whiteboardModule #whiteboardOpacity,#whiteboardModule label[for=whiteboardOpacity]{display:inline-block!important;}

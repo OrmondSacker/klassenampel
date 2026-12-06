@@ -1,5 +1,14 @@
 # KlassenAmpel
 
+## Version 0.9.4 – eigenständige Szenenhöhe und dauerhaftes Transparenzfeld
+
+Die Spielszene hat jetzt eine eigene gespeicherte Höhe (sceneHeight), unabhängig von der Höhe des Fußbereichs. Sie darf im Flex-Layout nicht schrumpfen. Aufklappen der Spielrunde berechnet die Gesamthöhe aus unveränderter Szene plus Bedienelementen; vorhandene Magnetketten folgen nach unten. Das gilt auch vor Verarbeitung des Toggle-Ereignisses, bei kleinen Modulhöhen, in der Standardanordnung und beim wiederholten Auf-/Zuklappen. Bewusstes manuelles Vergrößern/Verkleinern sowie automatische Anordnung berechnen die Szenenhöhe neu. Alte Ansichten werden aus ihrer Gesamthöhe übernommen; neue Ansichten erhalten die Szenenhöhe ausdrücklich.
+
+Das Transparenzfeld der Tafel bleibt dauerhaft sichtbar. Ohne ausgewähltes Objekt ist der Regler deaktiviert. Der feste Werkzeugbereich und die stabile Schreibfläche bleiben erhalten.
+
+Geprüft: wiederholte echte Mausklicks bei drei Modulhöhen und beiden Magnetrichtungen; unveränderte Szenenhöhe auch im MutationObserver vor dem Toggle-Handler; Standardanordnung; stabile Tafel einschließlich permanentem Transparenzfeld; Andocken, Größenänderung und Speicherwege.
+
+
 ## Version 0.9.3 – stabile Schreibfläche und Spielrunden-Faltung
 
 Umgesetzt am 4. Dezember 2026: Die Tafelwerkzeuge haben einen festen Bereich oberhalb der Zeichenfläche. Farb-/Text-/Transparenz-/Objektwerkzeuge und Hinweise wechseln innerhalb dieses Bereichs; zusätzliche Werkzeuge lassen sich darin aufklappen und bei Bedarf scrollen. Ihre Sichtbarkeit verschiebt oder skaliert die Schreibfläche nicht mehr. Die Tafel bleibt als Modul wie bisher beweglich und skalierbar; die Korrektur betrifft ihren inneren Zeichenbereich.
@@ -151,7 +160,7 @@ Stand der Welten: Aquarium 24 dauerhafte Ausbaustufen, Städtebau/Weltraum/Fanta
 Umgesetzt: Die Spielrunde bietet „Ohne Zeitlimit“ und zeigt dann die verstrichene Spielzeit. Pause, Wiederherstellung und Ansichtsexport erhalten diese Wahl; alte Ansichten bleiben zeitbegrenzt. Der separate Aufgaben-Countdown bleibt unverändert. Das Aquarium besitzt 24 dauerhafte Freischaltungen, weiterhin alle 30 Grünpunkte. Fischschwarm, Röhrenwürmer, Seesterne, Anemonenwiese, Putzerfische, Fächerkorallen, Höhlenbewohner, Quallenpaar, Seeigel, Schildkrötenjunges, Schwarmnachwuchs und lebendiges Riff ergänzen die bisherigen zwölf Stufen. Beide Grafikstile stellen diese eigenständig dar. Die Grotte gehört zur Felsbank. Freischaltungen lösen keine wiederkehrenden kurzzeitigen Schwärme mehr aus. Nach vollständigem Ausbau bleiben Bewohner und Dekoration erhalten; Punkte und Spielzeit laufen weiter. Die anderen vier Spielwelten behalten ihre zwölf Ausbaustufen, ohne wiederholte Scheinfreischaltungen. Mehr langfristige Ausbaustufen dieser Welten sind noch offen.
 
 
-Version 0.9.3, Stand 4. Dezember 2026. Die bisherige Version 0.4 wurde in fünf zusammengehörige Arbeitsmodule und ein zentrales Menü überführt.
+Version 0.9.4. Die bisherige Version 0.4 wurde in fünf zusammengehörige Arbeitsmodule und ein zentrales Menü überführt.
 
 Die KlassenAmpel ist eine deutschsprachige Web-App für den Unterricht. Sie verbindet eine Mikrofon-Lautstärkeampel mit einer Spielrunde, gemeinsamem Fortschritt, Aufgabenfeld und unabhängigem Aufgaben-Countdown. Sie richtet sich an unterschiedliche Lerngruppen und soll auf Unterrichtsrechnern, interaktiven Tafeln sowie mobilen Geräten nutzbar sein.
 

@@ -161,8 +161,8 @@
     const colorNeeded=['pen','marker','chalk','text'].includes(tool)||['text','stroke'].includes(selected?.type);
     $('whiteboardColor').hidden=!colorNeeded;$('whiteboardColors').hidden=!colorNeeded;
     $('whiteboardWidth').hidden=!(['pen','marker','chalk'].includes(tool)||(tool==='eraser'&&$('whiteboardEraserMode').value==='pixel')||selected?.type==='stroke');
-    $('whiteboardSelectionTools').hidden=!selected&&tool!=='text';
-    $('whiteboardAlphaControls').hidden=!selected;$('whiteboardDelete').hidden=!selected;
+    $('whiteboardSelectionTools').hidden=false;
+    $('whiteboardAlphaControls').hidden=false;$('whiteboardDelete').hidden=!selected;
     $('whiteboardEdit').hidden=!objects.some(obj=>!obj.erase);
 
     g.setTransform(2,0,0,2,0,0);g.clearRect(0,0,1000,600);
