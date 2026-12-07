@@ -609,3 +609,7 @@ button {transition:background-color .12s,border-color .12s;}
 .game-module > .world{flex-shrink:0;}
 #whiteboardModule #whiteboardAlphaControls{display:inline-flex!important;}
 #whiteboardModule #whiteboardOpacity,#whiteboardModule label[for=whiteboardOpacity]{display:inline-block!important;}
+
+#whiteboardShapeControls{display:inline-flex;align-items:center;gap:6px;flex-wrap:wrap;}
+#whiteboardShapeFillLabel{display:inline-flex;align-items:center;gap:4px;font-size:.84rem;}
+#whiteboardShapeFill{width:18px;height:18px;margin:0;}

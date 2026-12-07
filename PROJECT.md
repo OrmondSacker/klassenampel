@@ -1,5 +1,14 @@
 # Projektstand und Entscheidungen
 
+## Version 0.10.0 – Formenwerkzeug für die Tafel
+
+Umgesetzt am 7. Dezember 2026: Unter Tafel → Werkzeug → Formen stehen Rechteck, Ellipse, Linie und Pfeil bereit. Mit Ziehen aufziehen; Umschalt erzeugt Quadrate, Kreise oder Linien in 45°-Schritten. Escape bricht eine laufende Zeichnung ab. Rechteck und Ellipse können gefüllt werden.
+
+Formen bleiben einzelne bearbeitbare Objekte: auswählen, verschieben, über Eckgriffe skalieren, Farbe, Strichstärke und Transparenz ändern sowie nach vorn/hinten stellen oder löschen. Beide Radierer und Rückgängig funktionieren auch mit Formen. Bibliothek, HTML-Export und Freigabelink erhalten Formgeometrie und Gestaltung; bisherige Ansichten bleiben ladbar. Die feste Zeichenfläche und alle bisherigen Werkzeuge bleiben erhalten.
+
+Geprüft: vier Formen, Zeichenrichtung, Umschalt, Abbruch, Auswahl/Bewegen/Skalieren, Farbe/Füllung/Stärke/Transparenz/Ebenen, tatsächliche Pixelradierung und Objektradierung, Rückgängig, Bibliothek/HTML/Link sowie stabile Zeichenfläche auf Desktop und bei 360 Pixel Breite. Bestehende Text-, Bild-, PDF-, Stift-/Kreide- und Radierfunktionen separat geprüft.
+
+
 ## Version 0.9.6 – kein Zwischenbild mit internem Scrollbalken
 
 Umgesetzt am 7. Dezember 2026: Die 0.9.5-Prüfungen erfassten den Höhen-/Breitensprung bei inkonsistenten Dock-Breiten, aber noch nicht die kurzzeitig veränderte Szenenbreite im nativen Aufklapp-Zwischenzustand. Ein MutationObserver zeigte beim Öffnen einen internen Scrollbalken: Die Szene wurde vor dem Toggle-Handler von 820,25 auf 805,25 Pixel schmaler und anschließend wieder breiter.

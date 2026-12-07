@@ -1,5 +1,14 @@
 # KlassenAmpel
 
+## Version 0.10.0 – Formenwerkzeug für die Tafel
+
+Umgesetzt am 7. Dezember 2026: Unter Tafel → Werkzeug → Formen stehen Rechteck, Ellipse, Linie und Pfeil bereit. Mit Ziehen aufziehen; Umschalt erzeugt Quadrate, Kreise oder Linien in 45°-Schritten. Escape bricht eine laufende Zeichnung ab. Rechteck und Ellipse können gefüllt werden.
+
+Formen bleiben einzelne bearbeitbare Objekte: auswählen, verschieben, über Eckgriffe skalieren, Farbe, Strichstärke und Transparenz ändern sowie nach vorn/hinten stellen oder löschen. Beide Radierer und Rückgängig funktionieren auch mit Formen. Bibliothek, HTML-Export und Freigabelink erhalten Formgeometrie und Gestaltung; bisherige Ansichten bleiben ladbar. Die feste Zeichenfläche und alle bisherigen Werkzeuge bleiben erhalten.
+
+Geprüft: vier Formen, Zeichenrichtung, Umschalt, Abbruch, Auswahl/Bewegen/Skalieren, Farbe/Füllung/Stärke/Transparenz/Ebenen, tatsächliche Pixelradierung und Objektradierung, Rückgängig, Bibliothek/HTML/Link sowie stabile Zeichenfläche auf Desktop und bei 360 Pixel Breite. Bestehende Text-, Bild-, PDF-, Stift-/Kreide- und Radierfunktionen separat geprüft.
+
+
 ## Version 0.9.6 – kein Zwischenbild mit internem Scrollbalken
 
 Umgesetzt am 7. Dezember 2026: Die 0.9.5-Prüfungen erfassten den Höhen-/Breitensprung bei inkonsistenten Dock-Breiten, aber noch nicht die kurzzeitig veränderte Szenenbreite im nativen Aufklapp-Zwischenzustand. Ein MutationObserver zeigte beim Öffnen einen internen Scrollbalken: Die Szene wurde vor dem Toggle-Handler von 820,25 auf 805,25 Pixel schmaler und anschließend wieder breiter.
@@ -178,7 +187,7 @@ Stand der Welten: Aquarium 24 dauerhafte Ausbaustufen, Städtebau/Weltraum/Fanta
 Umgesetzt: Die Spielrunde bietet „Ohne Zeitlimit“ und zeigt dann die verstrichene Spielzeit. Pause, Wiederherstellung und Ansichtsexport erhalten diese Wahl; alte Ansichten bleiben zeitbegrenzt. Der separate Aufgaben-Countdown bleibt unverändert. Das Aquarium besitzt 24 dauerhafte Freischaltungen, weiterhin alle 30 Grünpunkte. Fischschwarm, Röhrenwürmer, Seesterne, Anemonenwiese, Putzerfische, Fächerkorallen, Höhlenbewohner, Quallenpaar, Seeigel, Schildkrötenjunges, Schwarmnachwuchs und lebendiges Riff ergänzen die bisherigen zwölf Stufen. Beide Grafikstile stellen diese eigenständig dar. Die Grotte gehört zur Felsbank. Freischaltungen lösen keine wiederkehrenden kurzzeitigen Schwärme mehr aus. Nach vollständigem Ausbau bleiben Bewohner und Dekoration erhalten; Punkte und Spielzeit laufen weiter. Die anderen vier Spielwelten behalten ihre zwölf Ausbaustufen, ohne wiederholte Scheinfreischaltungen. Mehr langfristige Ausbaustufen dieser Welten sind noch offen.
 
 
-Version 0.9.6. Die bisherige Version 0.4 wurde in fünf zusammengehörige Arbeitsmodule und ein zentrales Menü überführt.
+Version 0.10.0. Die bisherige Version 0.4 wurde in fünf zusammengehörige Arbeitsmodule und ein zentrales Menü überführt.
 
 Die KlassenAmpel ist eine deutschsprachige Web-App für den Unterricht. Sie verbindet eine Mikrofon-Lautstärkeampel mit einer Spielrunde, gemeinsamem Fortschritt, Aufgabenfeld und unabhängigem Aufgaben-Countdown. Sie richtet sich an unterschiedliche Lerngruppen und soll auf Unterrichtsrechnern, interaktiven Tafeln sowie mobilen Geräten nutzbar sein.
 
