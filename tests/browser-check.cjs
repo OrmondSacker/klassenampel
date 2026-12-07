@@ -120,6 +120,18 @@ async function verify() {
       }
       await shot('board-stable-toolbar');assert.deepEqual(errors,[]);console.log('BOARD_STABILITY_ONLY: first real stroke stays horizontal; tool, transparency and advanced folds keep drawing rectangle fixed on desktop/mobile.');return;
     }
+    if(process.env.ROUND_FIRST_CLICK_ONLY) {
+      const metrics=()=>evaluate('(()=>{const e=document.querySelector("[data-board=mainScreen]"),p=moduleLayout.snapshot().items.mainScreen;return {open:document.getElementById("roundSettings").open,height:e.getBoundingClientRect().height,scene:e.querySelector(".world").getBoundingClientRect().height,top:p.y,pageHeight:document.documentElement.scrollHeight}})()');
+      for(const width of [.25,.45,.8])for(const reverse of [false,true]){
+        await evaluate('document.getElementById("roundSettings").open=false');await sleep(100);
+        const layout={version:2,items:{mainScreen:{x:.02,y:100,width:.9,height:650,z:1},whiteboard:{x:.02,y:762,width,height:400,z:2}},visible:{mainScreen:true,whiteboard:true,task:false,countdown:false,microphone:false}};if(reverse)layout.items.mainScreen.dock={target:'whiteboard',side:'top'};else layout.items.whiteboard.dock={target:'mainScreen',side:'bottom'};
+        await evaluate('moduleLayout.restore('+JSON.stringify(layout)+')');const before=await metrics();
+        await evaluate('document.getElementById("roundSettings").querySelector("summary").dispatchEvent(new PointerEvent("pointerdown",{bubbles:true}))');assert.deepEqual(await metrics(),before,'Pointer-down must not resize or move a closed game');
+        const mouse=await evaluate('(()=>{const e=document.getElementById("roundSettings").querySelector("summary");e.scrollIntoView({block:"center"});const r=e.getBoundingClientRect();return {x:r.x+40,y:r.y+r.height/2};})()');await send('Input.dispatchMouseEvent',{type:'mousePressed',...mouse,button:'left',clickCount:1});assert.deepEqual(await metrics(),before);await send('Input.dispatchMouseEvent',{type:'mouseReleased',...mouse,button:'left',clickCount:1});await sleep(100);const opened=await metrics();assert.equal(opened.open,true);assert.equal(opened.scene,before.scene);assert.equal(opened.top,before.top);assert(opened.height>before.height);
+        await click('#roundSettings summary');await sleep(100);assert.deepEqual(await metrics(),before);await evaluate('document.getElementById("taskText").dispatchEvent(new PointerEvent("pointerdown",{bubbles:true}))');assert.deepEqual(await metrics(),before);
+      }
+      assert.deepEqual(errors,[]);console.log('ROUND_FIRST_CLICK_ONLY: mixed legacy dock widths stay unchanged on press, open on first click, grow only below scene, and restore exactly.');return;
+    }
     if(process.env.ROUND_FOLD_ONLY) {
       const metrics=()=>evaluate('(()=>{const e=document.querySelector("[data-board=mainScreen]"),b=document.querySelector("[data-board=whiteboard]"),w=e.querySelector(".world");return {open:document.getElementById("roundSettings").open,world:w.getBoundingClientRect().height,game:e.getBoundingClientRect().height,top:moduleLayout.snapshot().items.mainScreen.y,gap:b.getBoundingClientRect().top-e.getBoundingClientRect().bottom}})()');
       for(const reverse of [false,true])for(const height of [450,650,1000]){
@@ -694,7 +706,7 @@ async function verify() {
       assert.deepEqual(errors,[]);console.log('Bibliothek: mehrere Ansichten, direktes Öffnen mit Tafel/Layout/Timer, Rückgängig, Umbenennen/Ersetzen/Löschen, Speicherfehler, Neustart und Altdatenübernahme geprüft.');return;
     }
     if(process.env.VERSION5_ONLY) {
-      assert.equal(await evaluate("document.title"),'KlassenAmpel 0.9.4');
+      assert.equal(await evaluate("document.title"),'KlassenAmpel 0.9.5');
       assert.equal(await evaluate("document.querySelectorAll('[data-board]').length"),5);
       assert(await evaluate("document.querySelector('[data-board=mainScreen]').contains(document.getElementById('roundSettings'))"));
       assert(await evaluate("document.querySelector('[data-board=mainScreen]').contains(document.querySelector('.discovery'))"));

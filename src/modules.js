@@ -18,7 +18,7 @@
   const minimumHeight=entry=>{
     if(entry.el.tagName==='DETAILS'&&!entry.el.open)return 54;
     if(entry.el.querySelector(':scope > .module-body')?.hidden)return 48;
-    if(entry.id==='mainScreen')return Math.max(300,240+(entry.el.querySelector('.game-footer')?.offsetHeight||0)+2);
+    if(entry.id==='mainScreen')return Math.max(300,240+(entry.el.querySelector('.game-footer')?.getBoundingClientRect().height||0)+2);
     return minimum[entry.id][1];
   };
   const baseColors=new Map(entries.map(entry=>[entry.id,getComputedStyle(entry.el).backgroundColor]));
@@ -189,7 +189,7 @@
   function dockGroup(id){
     const result=new Set(),queue=[id];while(queue.length){const next=queue.shift();if(result.has(next))continue;result.add(next);if(items[next]?.dock)queue.push(items[next].dock.target);for(const other of entries)if(items[other.id]?.dock?.target===next)queue.push(other.id);}return result;
   }
-  function normalizeColumn(entry){
+  function normalizeColumn(entry,redraw=true){
     // Older layouts may attach the upper box to the lower one. Orient the same
     // visible column from top to bottom so dragging its top always carries it.
     const component=new Set(),queue=[entry.id];
@@ -199,7 +199,7 @@
     for(const other of column){const p=items[other.id];if(p?.dock&&['top','bottom'].includes(p.dock.side))delete p.dock;delete p.parent;}
     if(parent){const first=column[0],host=entries.find(other=>other.id===parent.target),r=areaRect(first.el),hr=areaRect(parent.surface?host.el.querySelector(host.id==='mainScreen'?'.world':'#whiteboardSurface'):host.el);items[first.id].parent={...parent,x:(r.left-hr.left)/hr.width,y:(r.top-hr.top)/hr.height};}
     for(let i=1;i<column.length;i++)items[column[i].id].dock={target:column[i-1].id,side:'bottom'};
-    refresh();
+    if(redraw)refresh();
   }
   function extractOne(entry){
     const p=items[entry.id],r=areaRect(entry.el),upper=p.dock?.side==='bottom'?p.dock.target:null;
@@ -219,18 +219,29 @@
     try{localStorage.setItem('klassenampel-modules',JSON.stringify(snapshot()));}catch{}
   }
   function refresh(){
-    const width=root.clientWidth;
+    for(const entry of entries)applyAppearance(entry);
+    const width=root.clientWidth,widths=new Map();
+    // Resolve shared dock widths before measuring wrapping footer content.
+    function resolvedWidth(entry,visiting=new Set()){
+      if(widths.has(entry.id))return widths.get(entry.id);
+      const p=items[entry.id];if(!p)return entry.el.getBoundingClientRect().width;
+      let size=Math.min(width,Math.max(Math.min(width,minimum[entry.id][0]),p.width*width));
+      if(!visiting.has(entry.id)&&p.dock&&['top','bottom'].includes(p.dock.side)){
+        const target=entries.find(other=>other.id===p.dock.target);
+        if(target&&shown(target)){const next=new Set(visiting);next.add(entry.id);const shared=resolvedWidth(target,next);if(shared>0)size=shared;}
+      }
+      widths.set(entry.id,size);return size;
+    }
     for(const entry of entries) {
-      applyAppearance(entry);
       const p=items[entry.id];
       if(!p)continue;
-      const size=Math.min(width,Math.max(Math.min(width,minimum[entry.id][0]),p.width*width));
+      const size=resolvedWidth(entry);if(p.dock&&['top','bottom'].includes(p.dock.side))p.width=size/width;
       entry.el.style.width=size+'px';
       if(entry.id==='mainScreen'){
         const footer=entry.el.querySelector('.game-footer');
-        if(!Number.isFinite(p.sceneHeight))p.sceneHeight=Math.max(240,p.height-footer.offsetHeight-2);
+        if(!Number.isFinite(p.sceneHeight))p.sceneHeight=Math.max(240,p.height-footer.getBoundingClientRect().height-2);
         entry.el.style.setProperty('--game-scene-height',p.sceneHeight+'px');
-        p.height=p.sceneHeight+footer.offsetHeight+2;
+        p.height=p.sceneHeight+footer.getBoundingClientRect().height+2;
       }
       entry.el.style.height=Math.max(minimumHeight(entry),p.height)+'px';
       entry.el.style.left=clamp(p.x*width,0,Math.max(0,width-size))+'px';
@@ -410,7 +421,7 @@
     entry.el.addEventListener('pointerdown',()=>{entries.forEach(e=>e.el.classList.toggle('module-selected',e===entry));});
     bind(handle,entry,false);bind(size,entry,true);
   }
-  document.addEventListener('pointerdown',event=>{if(!event.target.closest('.move-grip')){gripFocus=null;refresh();}},true);
+  document.addEventListener('pointerdown',event=>{if(!event.target.closest('.move-grip')){gripFocus=null;syncConnections();}},true);
   function prepareExport(clone){
     for(const entry of [...entries].reverse()){
       const home=clone.querySelector('[data-module-home="'+entry.id+'"]');
@@ -566,7 +577,7 @@
   for(const entry of entries){if(entry.el.tagName==='DETAILS'){let open=entry.el.open;entry.el.addEventListener('toggle',()=>{if(open===entry.el.open)return;open=entry.el.open;contentChanged(entry.id,!open);});}}
   for(const entry of entries)for(const el of [...entry.el.querySelectorAll('details')].filter(el=>!el.closest('dialog'))){
     folded.set(el,foldState(el));foldObserver.observe(el);
-    el.addEventListener('click',event=>{if(event.target.closest('summary')!==el.querySelector(':scope > summary'))return;normalizeColumn(entry);const old=folded.get(el);folded.set(el,{...foldState(el),reopenDelta:old?.reopenDelta});},true);
+    el.addEventListener('click',event=>{if(event.target.closest('summary')!==el.querySelector(':scope > summary'))return;normalizeColumn(entry,false);const old=folded.get(el);folded.set(el,{...foldState(el),reopenDelta:old?.reopenDelta});},true);
     el.addEventListener('toggle',()=>applyFold(el));
   }
   window.addEventListener('themechange',()=>{for(const entry of entries){entry.el.style.backgroundColor='';baseColors.set(entry.id,getComputedStyle(entry.el).backgroundColor);}refresh();});

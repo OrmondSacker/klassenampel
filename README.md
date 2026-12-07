@@ -1,5 +1,14 @@
 # KlassenAmpel
 
+## Version 0.9.5 – kein Größensprung vor dem Aufklappen
+
+Umgesetzt am 7. Dezember 2026: Bei verschieden breiten, senkrecht angedockten Modulen wird zuerst die endgültige gemeinsame Breite aufgelöst. Erst danach werden Fußbereich und Szenenhöhe gemessen. Zuvor konnten schmale Dock-Partner den Fußbereich umbrechen, während die gespeicherte Höhe noch für die vorherige breite Darstellung galt. Ein bloßer Pointerdown löste dann eine Nachberechnung aus: Das geschlossene Spielmodul wurde größer und rückte bei umgekehrter Verbindung nach oben. Dieser Zustand ist mit einem 40-Pixel-Sprung reproduziert worden.
+
+Bloße Auswahlklicks aktualisieren nur Verbindungsmarkierungen und lösen keine Größenberechnung mehr aus. Die Normalisierung der Magnetrichtung beim Klick auf einen Aufklapppfeil verändert vor dem tatsächlichen Toggle keine Geometrie. Sichtbare Szene, Modulgröße und Seitenhöhe bleiben vor dem Öffnen stabil; der erste Klick öffnet direkt. Die getrennte Szenenhöhe und das dauerhafte Transparenzfeld bleiben erhalten.
+
+Geprüft: drei unterschiedliche Dock-Breiten in beiden Magnetrichtungen, ausdrücklich vor dem Drücken/nach Pointerdown/nach dem ersten Loslassen, exakte Rückkehr beim Schließen und keine Größenänderung beim Klick in ein anderes Modul.
+
+
 ## Version 0.9.4 – eigenständige Szenenhöhe und dauerhaftes Transparenzfeld
 
 Die Spielszene hat jetzt eine eigene gespeicherte Höhe (sceneHeight), unabhängig von der Höhe des Fußbereichs. Sie darf im Flex-Layout nicht schrumpfen. Aufklappen der Spielrunde berechnet die Gesamthöhe aus unveränderter Szene plus Bedienelementen; vorhandene Magnetketten folgen nach unten. Das gilt auch vor Verarbeitung des Toggle-Ereignisses, bei kleinen Modulhöhen, in der Standardanordnung und beim wiederholten Auf-/Zuklappen. Bewusstes manuelles Vergrößern/Verkleinern sowie automatische Anordnung berechnen die Szenenhöhe neu. Alte Ansichten werden aus ihrer Gesamthöhe übernommen; neue Ansichten erhalten die Szenenhöhe ausdrücklich.
@@ -160,7 +169,7 @@ Stand der Welten: Aquarium 24 dauerhafte Ausbaustufen, Städtebau/Weltraum/Fanta
 Umgesetzt: Die Spielrunde bietet „Ohne Zeitlimit“ und zeigt dann die verstrichene Spielzeit. Pause, Wiederherstellung und Ansichtsexport erhalten diese Wahl; alte Ansichten bleiben zeitbegrenzt. Der separate Aufgaben-Countdown bleibt unverändert. Das Aquarium besitzt 24 dauerhafte Freischaltungen, weiterhin alle 30 Grünpunkte. Fischschwarm, Röhrenwürmer, Seesterne, Anemonenwiese, Putzerfische, Fächerkorallen, Höhlenbewohner, Quallenpaar, Seeigel, Schildkrötenjunges, Schwarmnachwuchs und lebendiges Riff ergänzen die bisherigen zwölf Stufen. Beide Grafikstile stellen diese eigenständig dar. Die Grotte gehört zur Felsbank. Freischaltungen lösen keine wiederkehrenden kurzzeitigen Schwärme mehr aus. Nach vollständigem Ausbau bleiben Bewohner und Dekoration erhalten; Punkte und Spielzeit laufen weiter. Die anderen vier Spielwelten behalten ihre zwölf Ausbaustufen, ohne wiederholte Scheinfreischaltungen. Mehr langfristige Ausbaustufen dieser Welten sind noch offen.
 
 
-Version 0.9.4. Die bisherige Version 0.4 wurde in fünf zusammengehörige Arbeitsmodule und ein zentrales Menü überführt.
+Version 0.9.5. Die bisherige Version 0.4 wurde in fünf zusammengehörige Arbeitsmodule und ein zentrales Menü überführt.
 
 Die KlassenAmpel ist eine deutschsprachige Web-App für den Unterricht. Sie verbindet eine Mikrofon-Lautstärkeampel mit einer Spielrunde, gemeinsamem Fortschritt, Aufgabenfeld und unabhängigem Aufgaben-Countdown. Sie richtet sich an unterschiedliche Lerngruppen und soll auf Unterrichtsrechnern, interaktiven Tafeln sowie mobilen Geräten nutzbar sein.
 

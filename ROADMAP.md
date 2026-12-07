@@ -1,5 +1,14 @@
 # Weiterentwicklung
 
+## Version 0.9.5 – kein Größensprung vor dem Aufklappen
+
+Umgesetzt am 7. Dezember 2026: Bei verschieden breiten, senkrecht angedockten Modulen wird zuerst die endgültige gemeinsame Breite aufgelöst. Erst danach werden Fußbereich und Szenenhöhe gemessen. Zuvor konnten schmale Dock-Partner den Fußbereich umbrechen, während die gespeicherte Höhe noch für die vorherige breite Darstellung galt. Ein bloßer Pointerdown löste dann eine Nachberechnung aus: Das geschlossene Spielmodul wurde größer und rückte bei umgekehrter Verbindung nach oben. Dieser Zustand ist mit einem 40-Pixel-Sprung reproduziert worden.
+
+Bloße Auswahlklicks aktualisieren nur Verbindungsmarkierungen und lösen keine Größenberechnung mehr aus. Die Normalisierung der Magnetrichtung beim Klick auf einen Aufklapppfeil verändert vor dem tatsächlichen Toggle keine Geometrie. Sichtbare Szene, Modulgröße und Seitenhöhe bleiben vor dem Öffnen stabil; der erste Klick öffnet direkt. Die getrennte Szenenhöhe und das dauerhafte Transparenzfeld bleiben erhalten.
+
+Geprüft: drei unterschiedliche Dock-Breiten in beiden Magnetrichtungen, ausdrücklich vor dem Drücken/nach Pointerdown/nach dem ersten Loslassen, exakte Rückkehr beim Schließen und keine Größenänderung beim Klick in ein anderes Modul.
+
+
 ## Version 0.9.4 – eigenständige Szenenhöhe und dauerhaftes Transparenzfeld
 
 Die Spielszene hat jetzt eine eigene gespeicherte Höhe (sceneHeight), unabhängig von der Höhe des Fußbereichs. Sie darf im Flex-Layout nicht schrumpfen. Aufklappen der Spielrunde berechnet die Gesamthöhe aus unveränderter Szene plus Bedienelementen; vorhandene Magnetketten folgen nach unten. Das gilt auch vor Verarbeitung des Toggle-Ereignisses, bei kleinen Modulhöhen, in der Standardanordnung und beim wiederholten Auf-/Zuklappen. Bewusstes manuelles Vergrößern/Verkleinern sowie automatische Anordnung berechnen die Szenenhöhe neu. Alte Ansichten werden aus ihrer Gesamthöhe übernommen; neue Ansichten erhalten die Szenenhöhe ausdrücklich.
