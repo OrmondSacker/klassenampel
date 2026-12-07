@@ -283,7 +283,7 @@ details.movable-module > summary { padding-left: 30px; padding-right: 24px; min-
 #roundSettings summary {font-size:.85rem;}
 #roundSettings .stats > div:not(:last-child) {display:none;}
 #roundSettings .hint {font-size:.75rem;}
-.game-module.free-module {display:flex;flex-direction:column;overflow:auto;}
+.game-module.free-module {display:flex;flex-direction:column;overflow:hidden;}
 .game-module.free-module > .world {flex:none;min-height:240px;height:var(--game-scene-height,clamp(350px,42vw,530px));}
 .game-module.free-module > .game-footer {flex:none;}
 .game-module .hud {position:absolute;bottom:14px;left:18px;right:18px;pointer-events:none;}

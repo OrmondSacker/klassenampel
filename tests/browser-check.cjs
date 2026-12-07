@@ -74,8 +74,8 @@ async function verify() {
     await send('Emulation.setDeviceMetricsOverride',{width:1280,height:900,deviceScaleFactor:1,mobile:false});
     const {identifier}=await send('Page.addScriptToEvaluateOnNewDocument',{source:`
       let virtualNow=0, nextFrame;
-      Object.defineProperty(performance,'now',{value:()=>virtualNow});
-      requestAnimationFrame=fn=>{nextFrame=fn; return 1;};
+      if(!${Boolean(process.env.ROUND_REAL_ONLY)}){Object.defineProperty(performance,'now',{value:()=>virtualNow});
+      requestAnimationFrame=fn=>{nextFrame=fn; return 1;};}
       window.step=(seconds)=>{
         for(let ms=0;ms<seconds*1000;ms+=100){virtualNow+=100; nextFrame(virtualNow);}
       };
@@ -119,6 +119,22 @@ async function verify() {
         for(const id of ['whiteboardInsert','whiteboardEdit','whiteboardColors']){await evaluate('document.getElementById('+JSON.stringify(id)+').open=true');await sleep(100);assert.deepEqual(await rect(),baseline);await evaluate('document.getElementById('+JSON.stringify(id)+').open=false');await sleep(100);assert.deepEqual(await rect(),baseline);}
       }
       await shot('board-stable-toolbar');assert.deepEqual(errors,[]);console.log('BOARD_STABILITY_ONLY: first real stroke stays horizontal; tool, transparency and advanced folds keep drawing rectangle fixed on desktop/mobile.');return;
+    }
+    if(process.env.ROUND_REAL_ONLY) {
+      async function loaded(previousOrigin){for(let i=0;i<100;i++){await sleep(100);try{if(await evaluate('Boolean(window.classroomView&&window.moduleLayout&&window.whiteboard)&&performance.timeOrigin!=='+JSON.stringify(previousOrigin)))return;}catch{}}throw Error('App loading timed out');}
+      const sample='(()=>{const e=document.querySelector("[data-board=mainScreen]"),w=e.querySelector(".world").getBoundingClientRect();return {width:w.width,height:w.height,x:w.x,y:w.y,scroll:e.scrollTop,pageScroll:scrollY,open:document.getElementById("roundSettings").open}})()';
+      for(const layoutMode of ['native','free'])for(const style of ['primary','college'])for(const world of ['aquarium','city','space','fantasy','nature']){
+        const layout={version:2,items:{mainScreen:{x:.02,y:100,width:.65,height:650,z:1,sceneHeight:440}},visible:{mainScreen:true,whiteboard:false,task:false,countdown:false,microphone:false}};
+        if(layoutMode==='native')layout.items={};
+        await evaluate('localStorage.removeItem("klassenampel-view");localStorage.setItem("klassenampel-v02",'+JSON.stringify(JSON.stringify({score:180,world,age:style,work:'silent'}))+');localStorage.setItem("klassenampel-modules",'+JSON.stringify(JSON.stringify(layout))+')');const previousOrigin=await evaluate('performance.timeOrigin');await send('Page.reload');await loaded(previousOrigin);await sleep(150);assert.equal(await evaluate('klassenampel.snapshot().world'),world);assert.equal(await value('age'),style);
+        const before=await evaluate(sample);assert.equal(before.open,false);
+        await evaluate('window.firstClickStates=[];window.firstClickSpy=new MutationObserver(()=>firstClickStates.push('+sample+'));firstClickSpy.observe(document.getElementById("roundSettings"),{attributes:true,attributeFilter:["open"]})');
+        const mouse=await evaluate('(()=>{const r=document.getElementById("roundSettings").querySelector("summary").getBoundingClientRect();return {x:r.x+40,y:r.y+r.height/2};})()');await send('Input.dispatchMouseEvent',{type:'mousePressed',...mouse,button:'left',clickCount:1});await send('Input.dispatchMouseEvent',{type:'mouseReleased',...mouse,button:'left',clickCount:1});
+        const frames=await evaluate('(async()=>{const out=[];for(let i=0;i<8;i++){await new Promise(requestAnimationFrame);out.push('+sample+');}return out})()');const states=[...await evaluate('firstClickStates'),...frames];assert(states.length>0);for(const r of states){assert.equal(r.open,true);for(const key of ['width','height','x','y','scroll','pageScroll'])assert.equal(r[key],before[key],layoutMode+'/'+world+'/'+style+' '+key+' changed during the FIRST opening');}
+        await click('#roundSettings summary');await sleep(100);assert.deepEqual(await evaluate(sample),before);
+      }
+      await evaluate('document.getElementById("roundSettings").querySelector("summary").focus({preventScroll:true})');for(const code of [13,32]){const key=code===13?'Enter':' ',name=code===13?'Enter':'Space';await send('Input.dispatchKeyEvent',{type:'keyDown',key,code:name,windowsVirtualKeyCode:code});await send('Input.dispatchKeyEvent',{type:'keyUp',key,code:name,windowsVirtualKeyCode:code});await sleep(100);assert.equal(await evaluate('document.getElementById("roundSettings").open'),code===13);}
+      assert.deepEqual(errors,[]);console.log('ROUND_REAL_ONLY: fresh reload of all five worlds in both styles, real animation frames and mutation timing preserve size/position/scroll on FIRST click; Enter/Space toggle once.');return;
     }
     if(process.env.ROUND_FIRST_CLICK_ONLY) {
       const metrics=()=>evaluate('(()=>{const e=document.querySelector("[data-board=mainScreen]"),p=moduleLayout.snapshot().items.mainScreen;return {open:document.getElementById("roundSettings").open,height:e.getBoundingClientRect().height,scene:e.querySelector(".world").getBoundingClientRect().height,top:p.y,pageHeight:document.documentElement.scrollHeight}})()');
@@ -706,7 +722,7 @@ async function verify() {
       assert.deepEqual(errors,[]);console.log('Bibliothek: mehrere Ansichten, direktes Öffnen mit Tafel/Layout/Timer, Rückgängig, Umbenennen/Ersetzen/Löschen, Speicherfehler, Neustart und Altdatenübernahme geprüft.');return;
     }
     if(process.env.VERSION5_ONLY) {
-      assert.equal(await evaluate("document.title"),'KlassenAmpel 0.9.5');
+      assert.equal(await evaluate("document.title"),'KlassenAmpel 0.9.6');
       assert.equal(await evaluate("document.querySelectorAll('[data-board]').length"),5);
       assert(await evaluate("document.querySelector('[data-board=mainScreen]').contains(document.getElementById('roundSettings'))"));
       assert(await evaluate("document.querySelector('[data-board=mainScreen]').contains(document.querySelector('.discovery'))"));

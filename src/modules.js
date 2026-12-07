@@ -555,14 +555,14 @@
   window.moduleLayout={contentChanged,restore:saved=>{load(saved);history.length=0;$('layoutUndo').disabled=true;syncChoices();selectAppearance($('appearanceTarget').value);persist();},snapshot,prepareExport,isFree:id=>Boolean(items[id==='taskModule'?'task':id==='countdownModule'?'countdown':id]),reset,autoArrange};
   $('resetLayout').addEventListener('click',()=>{reset();syncChoices();});$('autoArrange').onclick=()=>autoArrange();
   let timer;window.addEventListener('resize',event=>{refresh();clearTimeout(timer);if(automatic)timer=setTimeout(()=>autoArrange(false),80);else if(event.isTrusted&&Object.keys(items).length&&!document.body.classList.contains('projector')&&!document.body.classList.contains('screensaver'))timer=setTimeout(()=>{detachVisible();settle();persist();},80);});
-  // Native toggle events drive layout. ResizeObserver only refreshes measurements,
-  // avoiding resize-feedback loops that defer a second click until another interaction.
+  // Game-summary activation commits open state and geometry in one event.
+  // Native toggles handle other/programmatic folds; observers only measure.
   function foldState(el){const r=el.getBoundingClientRect();return {height:r.height,width:r.width,open:el.open,revision:layoutRevision};}
   function applyFold(el){
     const entry=entries.find(e=>e.el===el.closest('[data-board]')),old=folded.get(el),state=foldState(el);
     folded.set(el,{...state,reopenDelta:old?.revision===layoutRevision?old.reopenDelta:undefined});
     if(el.closest('.whiteboard-controls'))return;
-    if(entry?.id==='mainScreen'&&shown(entry)){normalizeColumn(entry);refresh();persist();return;}
+    if(entry?.id==='mainScreen'&&shown(entry)){if(!old||old.open!==state.open||old.revision!==state.revision){normalizeColumn(entry);refresh();persist();}return;}
     if(!entry||!old||old.revision!==layoutRevision||old.open===el.open||!shown(entry)||entry.el.querySelector(':scope > .module-body')?.hidden||Math.abs(old.width-state.width)>1)return;
     const p=items[entry.id];if(!p)return;
     normalizeColumn(entry);
@@ -577,8 +577,9 @@
   for(const entry of entries){if(entry.el.tagName==='DETAILS'){let open=entry.el.open;entry.el.addEventListener('toggle',()=>{if(open===entry.el.open)return;open=entry.el.open;contentChanged(entry.id,!open);});}}
   for(const entry of entries)for(const el of [...entry.el.querySelectorAll('details')].filter(el=>!el.closest('dialog'))){
     folded.set(el,foldState(el));foldObserver.observe(el);
-    el.addEventListener('click',event=>{if(event.target.closest('summary')!==el.querySelector(':scope > summary'))return;normalizeColumn(entry,false);const old=folded.get(el);folded.set(el,{...foldState(el),reopenDelta:old?.reopenDelta});},true);
+    el.addEventListener('click',event=>{if(event.target.closest('summary')!==el.querySelector(':scope > summary'))return;normalizeColumn(entry,false);const old=folded.get(el);folded.set(el,{...foldState(el),reopenDelta:old?.reopenDelta});if(entry.id==='mainScreen'){event.preventDefault();el.open=!el.open;applyFold(el);}},true);
     el.addEventListener('toggle',()=>applyFold(el));
+    if(entry.id==='mainScreen'){const summary=el.querySelector(':scope > summary');summary.addEventListener('keydown',event=>{if(!['Enter',' '].includes(event.key))return;event.preventDefault();if(!event.repeat)summary.click();});}
   }
   window.addEventListener('themechange',()=>{for(const entry of entries){entry.el.style.backgroundColor='';baseColors.set(entry.id,getComputedStyle(entry.el).backgroundColor);}refresh();});
   document.querySelectorAll('#showTask,#showCountdown').forEach(el=>el.addEventListener('change',()=>{syncChoices();if(automatic)autoArrange(false);}));

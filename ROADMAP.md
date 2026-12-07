@@ -1,5 +1,14 @@
 # Weiterentwicklung
 
+## Version 0.9.6 – kein Zwischenbild mit internem Scrollbalken
+
+Umgesetzt am 7. Dezember 2026: Die 0.9.5-Prüfungen erfassten den Höhen-/Breitensprung bei inkonsistenten Dock-Breiten, aber noch nicht die kurzzeitig veränderte Szenenbreite im nativen Aufklapp-Zwischenzustand. Ein MutationObserver zeigte beim Öffnen einen internen Scrollbalken: Die Szene wurde vor dem Toggle-Handler von 820,25 auf 805,25 Pixel schmaler und anschließend wieder breiter.
+
+Das Spielmodul erzeugt diesen internen Scrollcontainer nicht mehr. Der Klick auf die Spielrunden-Zusammenfassung ändert Aufklappzustand und Modulgeometrie synchron innerhalb desselben Ereignisses. Native Toggle-Ereignisse decken weiterhin programmatische Zustandsänderungen ab; doppelte Nachberechnung wird vermieden. Enter/Leertaste aktivieren denselben Weg einmalig. Alle Bedienelemente bleiben über die nach unten wachsende Modul-/Seitenhöhe erreichbar.
+
+Geprüft: frisch geladenes Aquarium, Stadt, Weltraum, Fantasy und Natur, jeweils Normal/Retro in Standard- und freier Anordnung (20 Erstzustände); echte Animation statt simulierter Einzelbilder; Breite, Höhe, Position und interne/externe Scrollposition sowohl im MutationObserver als auch über acht echte Animationsframes unmittelbar nach dem ersten Klick. Zusätzlich Tastatur und bisherige Erstklick-/Dock-Breitenfälle geprüft.
+
+
 ## Version 0.9.5 – kein Größensprung vor dem Aufklappen
 
 Umgesetzt am 7. Dezember 2026: Bei verschieden breiten, senkrecht angedockten Modulen wird zuerst die endgültige gemeinsame Breite aufgelöst. Erst danach werden Fußbereich und Szenenhöhe gemessen. Zuvor konnten schmale Dock-Partner den Fußbereich umbrechen, während die gespeicherte Höhe noch für die vorherige breite Darstellung galt. Ein bloßer Pointerdown löste dann eine Nachberechnung aus: Das geschlossene Spielmodul wurde größer und rückte bei umgekehrter Verbindung nach oben. Dieser Zustand ist mit einem 40-Pixel-Sprung reproduziert worden.
