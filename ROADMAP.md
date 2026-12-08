@@ -1,5 +1,14 @@
 # Weiterentwicklung
 
+## Version 0.11.0 – Farbeimer und Farbpipette
+
+Umgesetzt am 8. Dezember 2026: Tafel → Werkzeug → Füllen färbt die zusammenhängende Fläche unter dem Klick in der gewählten Zeichenfarbe. Geschlossene Form- und Stiftkonturen begrenzen den Bereich; getrennte gleichfarbige Bereiche bleiben unverändert. Offene Konturen lassen die Farbe entsprechend durch. Die Farbpipette neben dem Farbfeld nimmt per Klick oder Touch eine Farbe von der Tafel auf, einschließlich Bildern/PDF-Seiten und sichtbarer Transparenz. Danach ist wieder das vorherige Werkzeug aktiv; Escape bricht die Pipette ab. Bei ausgewählten Zeichen-/Textobjekten übernimmt die normale Farbauswahl die aufgenommene Farbe.
+
+Füllungen sind eigenständige transparente Rasterobjekte namens „Füllung“ im vorhandenen Bildformat, keine neue Modulart. Sie lassen sich löschen, verschieben, skalieren und in der Transparenz ändern; Konturänderungen berechnen eine bereits erzeugte Füllung nicht automatisch neu. Rückgängig, Radierer und Bibliothek/HTML/Link bleiben nutzbar. Auswahlrahmen und Werkzeuggriffe werden nicht in die Farbaufnahme einbezogen. Transparente Bild-/Füllbereiche blockieren die Auswahl darunterliegender Objekte nicht. Textfelder werden für die Komposition ohne Bediengriffe angenähert gerastert; automatischer Textumbruch kann vom Browser geringfügig abweichen.
+
+Geprüft: Begrenzung durch Formen/freie Striche, getrennte Bereiche, Außenfüllung mit transparenten Aussparungen, gleiche Farbe ohne zusätzliches Objekt, Bildfarben und Teilflächen, Pipettenabbruch, Touch bei 360 Pixel Breite, Rückgängig und Bibliothek/HTML/Link. Vorhandene Formen, Text/Bild/PDF, Stift/Kreide/Radierer und die feste Schreibfläche separat geprüft. Keine externen Dienste oder Bildschirmfreigabe für diese Werkzeuge erforderlich.
+
+
 ## Version 0.10.0 – Formenwerkzeug für die Tafel
 
 Umgesetzt am 7. Dezember 2026: Unter Tafel → Werkzeug → Formen stehen Rechteck, Ellipse, Linie und Pfeil bereit. Mit Ziehen aufziehen; Umschalt erzeugt Quadrate, Kreise oder Linien in 45°-Schritten. Escape bricht eine laufende Zeichnung ab. Rechteck und Ellipse können gefüllt werden.

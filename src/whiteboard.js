@@ -5,7 +5,7 @@
   const clamp=(n,min,max)=>Math.max(min,Math.min(max,n));
   const images=new Map();
   const textFields=new Map(),rasterLayers=new Map();
-  let boardRevision=0;
+  let boardRevision=0,pickingColor=false,pixelOperation=false;
   let objects=[],selected=null,gesture=null;
   const undo=[];
   const shapeNames={rectangle:'Rechteck',ellipse:'Ellipse',line:'Linie',arrow:'Pfeil'};
@@ -93,7 +93,7 @@
       box.classList.toggle('selected',selected===obj);
       const input=box.querySelector('textarea');
       if(input.value!==obj.text)input.value=obj.text;
-      box.style.zIndex=objects.indexOf(obj)*2+2;box.style.pointerEvents=['select','text'].includes($('whiteboardTool').value)?'auto':'none';
+      box.style.zIndex=objects.indexOf(obj)*2+2;box.style.pointerEvents=!pickingColor&&['select','text'].includes($('whiteboardTool').value)?'auto':'none';
       input.style.fontSize=obj.size*scale+'px';input.style.color=obj.color;input.style.fontFamily=obj.fontFamily||'inherit';input.style.fontWeight=obj.bold?'700':'400';input.style.fontStyle=obj.italic?'italic':'normal';input.style.textDecoration=obj.underline?'underline':'none';input.style.textAlign=obj.align||'left';
       input.style.opacity=obj.opacity??1;
       box.style.backgroundColor='rgba(251,246,233,'+(.92*(obj.opacity??1))+')';
@@ -172,10 +172,62 @@
       for(const erase of objects.slice(index+1).filter(o=>o.type==='stroke'&&o.erase)){ctx.globalCompositeOperation='destination-out';ctx.globalAlpha=erase.opacity??1;paintStroke(ctx,erase);}
     });
   }
+  // Compose content only: selection outlines and resize handles must never be sampled.
+  async function boardPixels(){
+    const revision=boardRevision,state=JSON.stringify(objects);
+    await Promise.all(objects.filter(o=>o.type==='image').map(o=>{const image=imageFor(o.src);return image.decode().catch(()=>{});}));
+    if(revision!==boardRevision||state!==JSON.stringify(objects))return null;
+    draw();const bitmap=document.createElement('canvas');bitmap.width=1000;bitmap.height=600;const ctx=bitmap.getContext('2d',{willReadFrequently:true});
+    ctx.fillStyle=getComputedStyle(canvas).backgroundColor;ctx.fillRect(0,0,1000,600);
+    for(const obj of objects){
+      if(obj.erase)continue;
+      if(obj.type!=='text'){
+        const layer=rasterLayers.get(obj);if(!layer)continue;
+        ctx.drawImage(layer,parseFloat(layer.style.left)*10,parseFloat(layer.style.top)*6,parseFloat(layer.style.width)*10,parseFloat(layer.style.height)*6);continue;
+      }
+      const box=textFields.get(obj),input=box?.querySelector('textarea');if(!input)continue;
+      const base=canvas.getBoundingClientRect(),r=input.getBoundingClientRect(),scale=1000/base.width,style=getComputedStyle(input),x=(r.left-base.left)*scale,y=(r.top-base.top)*scale,w=r.width*scale,h=r.height*scale;
+      ctx.save();ctx.beginPath();ctx.rect(x,y,w,h);ctx.clip();ctx.fillStyle=getComputedStyle(box).backgroundColor;ctx.fillRect(x,y,w,h);ctx.globalAlpha=obj.opacity??1;
+      ctx.fillStyle=obj.color;ctx.font=(obj.italic?'italic ':'')+(obj.bold?'700 ':'400 ')+obj.size+'px '+style.fontFamily;ctx.textBaseline='top';ctx.textAlign=obj.align||'left';
+      const padding=parseFloat(style.paddingLeft)*scale,maxWidth=w-padding*2,lineHeight=parseFloat(style.lineHeight)*scale||obj.size*1.25,lines=[];
+      for(const paragraph of obj.text.split('\n')){let line='';for(const character of paragraph){if(line&&ctx.measureText(line+character).width>maxWidth){lines.push(line);line='';}line+=character;}lines.push(line);}
+      const tx=ctx.textAlign==='center'?x+w/2:ctx.textAlign==='right'?x+w-padding:x+padding;
+      lines.forEach((line,i)=>ctx.fillText(line,tx,y+parseFloat(style.paddingTop)*scale+i*lineHeight-input.scrollTop*scale));ctx.restore();
+    }
+    return ctx.getImageData(0,0,1000,600);
+  }
+  async function sampleColor(p){
+    if(pixelOperation)return;pixelOperation=true;
+    try{const bitmap=await boardPixels();if(!bitmap||!pickingColor)return;const i=(clamp(Math.floor(p.y),0,599)*1000+clamp(Math.floor(p.x),0,999))*4;
+      $('whiteboardColor').value='#'+Array.from(bitmap.data.slice(i,i+3),v=>v.toString(16).padStart(2,'0')).join('');pickingColor=false;
+      $('whiteboardColor').dispatchEvent(new Event('change'));draw();status('Farbe übernommen.');
+    }catch{pickingColor=false;draw();status('Die Farbe konnte nicht aufgenommen werden.');}finally{pixelOperation=false;}
+  }
+  async function fillAt(p){
+    if(pixelOperation)return;pixelOperation=true;
+    try{const bitmap=await boardPixels();if(!bitmap||$('whiteboardTool').value!=='fill')return;
+      const data=bitmap.data,start=clamp(Math.floor(p.y),0,599)*1000+clamp(Math.floor(p.x),0,999),seed=Array.from(data.slice(start*4,start*4+3)),color=$('whiteboardColor').value.match(/[0-9a-f]{2}/gi).map(v=>parseInt(v,16));
+      if(seed.every((v,i)=>v===color[i])){status('Diese Fläche hat bereits die gewählte Farbe.');return;}
+      const seen=new Uint8Array(600000),queue=new Int32Array(600000);let head=0,tail=1,minX=999,minY=599,maxX=0,maxY=0;queue[0]=start;seen[start]=1;
+      const matches=n=>seed.every((v,i)=>Math.abs(data[n*4+i]-v)<=24);
+      while(head<tail){const n=queue[head++],x=n%1000,y=Math.floor(n/1000);minX=Math.min(minX,x);maxX=Math.max(maxX,x);minY=Math.min(minY,y);maxY=Math.max(maxY,y);
+        for(const next of [x>0?n-1:-1,x<999?n+1:-1,y>0?n-1000:-1,y<599?n+1000:-1])if(next>=0&&!seen[next]&&matches(next)){seen[next]=1;queue[tail++]=next;}
+      }
+      const mask=document.createElement('canvas');mask.width=maxX-minX+1;mask.height=maxY-minY+1;const ctx=mask.getContext('2d'),pixels=ctx.createImageData(mask.width,mask.height);
+      for(let j=0;j<tail;j++){const n=queue[j],i=((Math.floor(n/1000)-minY)*mask.width+n%1000-minX)*4;pixels.data.set([...color,255],i);}ctx.putImageData(pixels,0,0);
+      remember();selected={type:'image',src:mask.toDataURL('image/png'),sourceName:'Füllung',x:minX,y:minY,width:mask.width,height:mask.height,opacity:1};objects.push(selected);draw();persist();status('Fläche gefüllt. Rückgängig entfernt die Füllung.');
+    }catch{status('Die Fläche konnte nicht gefüllt werden.');}finally{pixelOperation=false;}
+  }
+  function imageHit(obj,p){
+    const layer=rasterLayers.get(obj);if(!layer)return false;
+    const x=(p.x-parseFloat(layer.style.left)*10)*2,y=(p.y-parseFloat(layer.style.top)*6)*2;
+    return x>=0&&y>=0&&x<layer.width&&y<layer.height&&layer.getContext('2d').getImageData(Math.floor(x),Math.floor(y),1,1).data[3]>0;
+  }
   function eraseObjectAt(p){
     const hit=[...objects].reverse().find(obj=>{
       if(obj.erase)return false;
       if(obj.type==='shape')return shapeHit(obj,p);
+      if(obj.type==='image')return imageHit(obj,p);
       if(obj.type!=='stroke'){const r=bounds(obj);return p.x>=r.x&&p.x<=r.x+r.width&&p.y>=r.y&&p.y<=r.y+r.height;}
       const radius=obj.width*(obj.brush==='marker'?1.8:obj.brush==='chalk'?1.25:1)/2+4;
       return obj.points.some((b,i)=>{const a=obj.points[Math.max(0,i-1)],dx=b.x-a.x,dy=b.y-a.y,len=dx*dx+dy*dy,t=len?clamp(((p.x-a.x)*dx+(p.y-a.y)*dy)/len,0,1):0;return Math.hypot(p.x-a.x-t*dx,p.y-a.y-t*dy)<=radius;});
@@ -186,12 +238,12 @@
   }
   function draw(){
     const tool=$('whiteboardTool').value;
-    $('whiteboardModule').dataset.tool=tool;
+    $('whiteboardModule').dataset.tool=pickingColor?'pipette':tool;
     $('whiteboardEraserControls').hidden=tool!=='eraser';
     $('whiteboardShapeControls').hidden=tool!=='shape'&&selected?.type!=='shape';if(selected?.type==='shape'){$('whiteboardShape').value=selected.kind;$('whiteboardShapeFill').checked=selected.filled;}
     $('whiteboardShapeFillLabel').hidden=!['rectangle','ellipse'].includes($('whiteboardShape').value);
-    const colorNeeded=['pen','marker','chalk','text','shape'].includes(tool)||['text','stroke','shape'].includes(selected?.type);
-    $('whiteboardColor').hidden=!colorNeeded;$('whiteboardColors').hidden=!colorNeeded;
+    const colorNeeded=pickingColor||['pen','marker','chalk','text','shape','fill'].includes(tool)||['text','stroke','shape'].includes(selected?.type);
+    $('whiteboardEyedropper').hidden=!colorNeeded;$('whiteboardEyedropper').setAttribute('aria-pressed',String(pickingColor));$('whiteboardColor').hidden=!colorNeeded;$('whiteboardColors').hidden=!colorNeeded;
     $('whiteboardWidth').hidden=!(['pen','marker','chalk','shape'].includes(tool)||(tool==='eraser'&&$('whiteboardEraserMode').value==='pixel')||['stroke','shape'].includes(selected?.type));
     $('whiteboardSelectionTools').hidden=false;
     $('whiteboardAlphaControls').hidden=false;$('whiteboardDelete').hidden=!selected;
@@ -220,7 +272,7 @@
     const choices=$('whiteboardObjects');choices.replaceChildren();const empty=document.createElement('option');empty.value='';empty.textContent='Objekt auswählen …';choices.append(empty);
     objects.forEach((obj,index)=>{if(obj.erase)return;const option=document.createElement('option');option.value=String(index);option.textContent=obj.type==='text'?'Text: '+(obj.text.slice(0,32)||'Leer'):obj.type==='image'?(obj.sourceName||'Foto '+(index+1)):obj.type==='shape'?shapeNames[obj.kind]+' '+(index+1):'Strich '+(index+1);choices.append(option);});
     choices.value=selected?String(objects.indexOf(selected)):'';
-    const selection=$('whiteboardImageSelection');selection.hidden=!['image','shape'].includes(selected?.type);selection.setAttribute('aria-label',selected?.type==='shape'?'Formgröße ändern':'Bildgröße ändern');
+    const selection=$('whiteboardImageSelection');selection.hidden=pickingColor||!['image','shape'].includes(selected?.type);selection.setAttribute('aria-label',selected?.type==='shape'?'Formgröße ändern':'Bildgröße ändern');
     if(!selection.hidden){selection.style.left=selected.x/10+'%';selection.style.top=selected.y/6+'%';selection.style.width=selected.width/10+'%';selection.style.height=selected.height/6+'%';}
     syncTextFields();
   }
@@ -241,6 +293,8 @@
     if(event.button!==0)return;
     const p=point(event),tool=$('whiteboardTool').value;
     canvas.focus({preventScroll:true});
+    if(pickingColor){event.preventDefault();void sampleColor(p);return;}
+    if(tool==='fill'){event.preventDefault();void fillAt(p);return;}
     if(tool==='select'&&selected?.type==='image'&&Math.abs(p.x-selected.x-selected.width)<18&&Math.abs(p.y-selected.y-selected.height)<18){
       remember();gesture={type:'image-resize',p,initial:structuredClone(selected)};
       canvas.setPointerCapture(event.pointerId);event.preventDefault();return;
@@ -252,6 +306,7 @@
       selected=[...objects].reverse().find(obj=>{
         if(obj.erase)return false;
         if(obj.type==='shape')return shapeHit(obj,p);
+      if(obj.type==='image')return imageHit(obj,p);
         const r=bounds(obj);return p.x>=r.x&&p.x<=r.x+r.width&&p.y>=r.y&&p.y<=r.y+r.height;
       })||null;
       if(selected){
@@ -291,7 +346,9 @@
     gesture=null;draw();persist();
   };
   canvas.onpointerup=finish;canvas.onpointercancel=finish;canvas.onlostpointercapture=finish;
-  $('whiteboardTool').onchange=()=>{selected=null;draw();if($('whiteboardTool').value==='shape')status('Form mit Ziehen aufziehen. Umschalt: Quadrat, Kreis oder gerader Winkel.');};
+  $('whiteboardTool').onchange=()=>{pickingColor=false;selected=null;draw();if($('whiteboardTool').value==='fill')status('In eine geschlossene Fläche klicken, um sie zu füllen.');if($('whiteboardTool').value==='shape')status('Form mit Ziehen aufziehen. Umschalt: Quadrat, Kreis oder gerader Winkel.');};
+  $('whiteboardEyedropper').onclick=()=>{pickingColor=!pickingColor;draw();status(pickingColor?'Farbe auf der Tafel anklicken. Escape bricht ab.':'');};
+  document.addEventListener('keydown',event=>{if(event.key==='Escape'&&pickingColor){event.preventDefault();pickingColor=false;draw();status('');}});
   $('whiteboardEraserMode').onchange=()=>{selected=null;draw();persist();};
   $('whiteboardAddText').onclick=()=>textAt({x:80,y:90});
   $('whiteboardFontSize').onchange=()=>{
@@ -491,7 +548,7 @@
   function restore(saved){
     $('whiteboardShape').value=Object.hasOwn(shapeNames,saved?.shapeKind)?saved.shapeKind:'rectangle';$('whiteboardShapeFill').checked=saved?.shapeFilled===true;
     $('whiteboardEraserMode').value=saved?.eraserMode==='object'?'object':'pixel';
-    boardRevision++;importQueue.length=0;closePdf();closeCrop();clearDrop();objects=[];selected=null;gesture=null;undo.length=0;images.clear();
+    boardRevision++;pickingColor=false;importQueue.length=0;closePdf();closeCrop();clearDrop();objects=[];selected=null;gesture=null;undo.length=0;images.clear();
   if(saved?.version===1&&Array.isArray(saved.objects)){
     for(const obj of saved.objects){
       if(obj.type==='stroke'&&Array.isArray(obj.points)&&Number.isFinite(obj.width)&&/^#[0-9a-f]{6}$/i.test(obj.color)){

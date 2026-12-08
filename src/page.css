@@ -613,3 +613,8 @@ button {transition:background-color .12s,border-color .12s;}
 #whiteboardShapeControls{display:inline-flex;align-items:center;gap:6px;flex-wrap:wrap;}
 #whiteboardShapeFillLabel{display:inline-flex;align-items:center;gap:4px;font-size:.84rem;}
 #whiteboardShapeFill{width:18px;height:18px;margin:0;}
+
+#whiteboardEyedropper{display:inline-flex;align-items:center;justify-content:center;padding:6px;min-width:32px;}
+#whiteboardEyedropper[aria-pressed="true"]{outline:2px solid var(--accent,#8de8dc);}
+#whiteboardModule[data-tool="pipette"] #whiteboardSurface,#whiteboardModule[data-tool="pipette"] .whiteboard-object-layer{cursor:crosshair;}
+#whiteboardModule[data-tool="fill"] #whiteboardSurface,#whiteboardModule[data-tool="fill"] .whiteboard-object-layer{cursor:crosshair;}
